@@ -1,0 +1,235 @@
+<?php
+  session_start();
+  include("../../connection/connection.php");
+  if(isset($_SESSION['username'])&&$_SESSION['department']=="accubend"){
+	   include("include/cookie.php");
+	   include("include/functions.php");
+	   /***LNKS***/
+	   include("include/header_part.php");
+	   include("include/header.php");
+	   include("include/sidebar.php");
+	   /***HEADER CONTENT***/
+	   include("include/content_header.php");
+       include("include/quick_action.php"); ?>
+	   <style>
+		label, input, button, select, textarea {
+			font-size: 14px;
+			font-weight: normal;
+			line-height: 20px;
+			margin-bottom: 18px;
+		}
+	</style>
+	   <div id="accu-body">
+	   </div>
+
+   
+  <?php
+	include("include/footer.php");
+	include("include/script.php");
+
+ ?>
+<script>
+	accu2Fload()
+	//checkIfSessionActive();
+	function removeActive(){
+		$('.ul').children().each(function(){
+				$(this).removeAttr('class');
+			})
+		
+	}
+	function accu2Fload(){
+		$.ajax({
+				type:'post',
+				url:'control_number.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+		})
+	}
+	function checkIfSessionActive(){
+			setInterval(
+				function loadIfActive(){
+					$.ajax({
+						type:'post',
+						url:'process/check_session.php',
+						success:function(data){
+							if(data==1){
+								window.location = "../../user/logout.php";
+							}
+						}
+					})			
+				}
+			,1000)
+		}
+	$(document).ready(function(){
+		$('#control_number').click(function(){
+			accu2Fload();
+			removeActive();
+			$(this).attr('class','active');
+		})
+		$('#assigned_list').click(function(){
+			$.ajax({
+				type:'post',
+				url:'list_of_assigned.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+			removeActive();
+			$(this).attr('class','active');
+		})
+		$('#view_files').click(function(){
+			$.ajax({
+				type:'post',
+				url:'view_files.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+			removeActive();
+			$(this).attr('class','active');
+		})
+		$('#estimated-finished').click(function(){
+			$.ajax({
+				type:'post',
+				url:'estimated-date-finished.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+			removeActive()
+			$(this).attr('class','active');
+		})
+		$('#delayed-control').click(function(){
+			$.ajax({
+				type:'post',
+				url:'delayed-control-number.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+			removeActive()
+			$(this).attr('class','active');
+		})
+		$('#ctrl_list').click(function(){
+			$.ajax({
+				type:'post',
+				url:'ctrl_list.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+			removeActive()
+			$(this).attr('class','active');
+		})
+		$('#accept_ctrlnumber').click(function(){
+			$.ajax({
+				type:'post',
+				url:'accept_ctrlnumber.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+		})
+		$('#rushed_item').click(function(){
+			$.ajax({
+				type:'post',
+				url:'rushed_item.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+		})
+		$('#uncreceived_item').click(function(){
+			$.ajax({
+				type:'post',
+				url:'unreceived_items.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+			removeActive()
+			$(this).attr('class','active');
+		})
+		$('.accubend-settings').click(function(){
+			$.ajax({
+				type:'post',
+				url:'accubend-settings.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+		})
+		$('#overall').click(function(){
+			window.open("../../../ongoing");
+		})
+		$('#machine').click(function(){
+			$.ajax({
+				type:'post',
+				url:'machine.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+			removeActive()
+			$(this).attr('class','active');
+		})
+		$('#fhe_targetdate').click(function(){
+			$.ajax({
+				type:'post',
+				url:'fhe_calendar.php',
+				success:function(data){
+					$('#accu-body').html("");
+					$('#accu-body').html(data)
+				},beforeSend:function(){
+					$('#accu-body').html("Loading.....")
+				}
+			})
+			removeActive()
+			$(this).attr('class','active');
+		})
+		
+	})
+</script>
+
+</body>
+</html>
+<?php
+  }else{
+	  header("location:../index.php");
+  }
+?>
+

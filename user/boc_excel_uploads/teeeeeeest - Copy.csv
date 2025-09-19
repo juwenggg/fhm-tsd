@@ -1,0 +1,47 @@
+ITEM NO.,QTY,,DESCRIPTION,,,,BRAND
+1.),1,assy,LVSG-ET-A,,,,
+,,,"400/230VAC, 3Ø, 4W+G, 60Hz",,,,
+,,,ATS-Main:,,,,
+,,,2-,ACB,AS-40E,"4000AT/4000AF, 4P, 400V, 85KAIC",LS Electric
+,,,,,,"Draw-out Type, Electrically Operated, LSIG",
+,,,,,,With extended busbar,
+,,,Controls:,,,,
+,,,1-,ATS,ATS-_45,ATS Controller,FUJIHAYA
+,,,1-,27/59,EP4-2 6,"AC220V, Under/Over Voltage Relay",ANLY
+,,,1-,LOT,,Intelligent Circuit,
+,,,2-,CS,NS387/2HB,Control Switch NP:OFF-ON,FUJI
+,,,8-,PL,YW1P,Pilot Light AC230V (ON-OFF-TRIP-POWER),IDEC
+,,,4-,MCB,BKN-b,"3AT/63AF, 1P, 230V, 10KAIC",LS Electric
+,,,Metering and protection:,,,,
+,,,1-,TVSS,SPY1-120S,"120kA/mode, 4W+G, AC220/380V",LS Electric
+,,,1-,MCCB,ABS103c,"30AT/125AF, 3P, 400V, 37KAIC",LS Electric
+,,,2-,DM,GIMAC,"Digital Multimeter, AC230V 60Hz",LS Electric
+,,,6-,CT,,"4000/5A, 15VA, Class 1.0, Current Transformer",Dong Woo
+,,,6-,MCB,BKN-b,"3AT/63AF, 1P, 230V, 10KAIC",LS Electric
+,,,Branches:,,,,
+,,,1-,ACB,AS-32E,"3200AT/3200AF, 4P, 400V, 85KAIC",LS Electric
+,,,,,,"Draw-out Type, Electrically Operated, LSIG",
+,,,,,,With extended busbar,
+,,,2-,ACB,AN-16D,"1200AT/1600AF, 4P, 400V, 65KAIC",LS Electric
+,,,,,,"Draw-out Type, Electrically Operated, LSIG",
+,,,,,,With extended busbar,
+,,,1-,ACB,AN-13D,"1000AT/1250AF, 4P, 400V, 65KAIC",LS Electric
+,,,,,,"Draw-out Type, Electrically Operated, LSIG",
+,,,Metering:,,,,
+,,,1-,DM,GIMAC,"Digital Multimeter, AC230V 60Hz",LS Electric
+,,,3-,CT,MBO-170,"1200/5A, 10VA, Class 1.0, Current Transformer",FUJI-HAYA
+,,,3-,MCB,BKN-b,"3AT/63AF, 1P, 230V, 10KAIC",LS Electric
+,,,Controls:,,,,
+,,,4-,CS,NS387/2HB,Control Switch NP:OFF-ON,FUJI
+,,,16-,PL,YW1P,Pilot Light AC230V (ON-OFF-TRIP-POWER),IDEC
+,,,8-,MCB,BKN-b,"3AT/63AF, 1P, 230V, 10KAIC",LS Electric
+,,,1-,ENCL,NEMA 3R,"Free standing, Powder Coated",NEMA 3R
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,
+,,,,,,,

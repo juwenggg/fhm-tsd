@@ -1,0 +1,17 @@
+PURCHASING
+ ✔  re-code table3 @created(24-07-08 13:19) @done (24-07-08 13:19)
+ ✔  add a new tab and name it table 5(OPEN P.O) @created(24-07-08 13:19) @done (24-07-08 13:20)
+ ✔  go back to remove the auto delete in the mer_po(remove the auto deleting of mer_po?) @created(24-07-08 13:19) @done (24-07-08 13:23)
+ ✔  fix table 2 tab 2 modal @created(24-07-08 13:19) @done (24-07-08 13:23)
+ ✔  bumalik yun error nun delete sa modal(sa ver 5 oky pero sa ver 7 and pls 1 hindi n oky) @created(24-07-08 13:19) @done (24-07-08 13:23)
+ ✔  check the code again and clear @created(24-07-08 13:19) @done (24-07-08 13:23)
+ ✘  try to not include the po_number for the merchandising_task @created(24-07-08 13:19) @cancelled (24-07-08 13:23)
+ ✔  check table 2 modals again @created(24-07-08 13:21) @done (24-07-08 13:23)
+ ✔  add something to retain in the tab like session(i used hash onclick) @created(24-07-08 13:21) @done (24-07-08 13:23)
+ ✔ css re-align @created(24-07-08 13:21) @done (24-07-08 13:23)
+ ✔ put checkbox first before lock @created(24-07-08 13:22) @done (24-07-08 13:23)
+OTHERS
+ ✔  remove buttons of check all for the table 3 and tab3 @created(24-07-08 13:22) @done (24-07-08 13:23)
+ ✔  change bo_remarks to 10 - > 200 (table too sa database) @created(24-07-08 13:22) @done (24-07-08 13:23)
+ ✔  the form is not retaining for the tabs @created(24-07-08 13:22) @done (24-07-08 13:23)
+ ✔  make sure to not update an empty po_number in tab3 @created(24-07-08 13:23) @done (24-07-08 13:23)

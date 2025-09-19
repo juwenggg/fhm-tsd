@@ -1,0 +1,305 @@
+.loading-spinner {
+  text-align: center;
+  padding: 20px;
+}
+
+.detail-row {
+  background-color: rgb(255, 255, 255);
+}
+
+.item-details table {
+  margin-bottom: 0;
+}
+
+.editable-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+h1 {
+  font-size: 2.5rem;
+  padding-bottom: 1rem;
+  color: #2a6086;
+}
+
+.widget-title h5 {
+  font-size: 0.9rem;
+  color: #2a6086;
+}
+
+.btn-generate {
+  display: inline-block;
+  font-size: 1rem;
+  color: #fff !important;
+  background: rgb(var(--vs-primary) / 100%);
+  padding: 13px 25px;
+  border-radius: 10px;
+  transition: background-color 0.1s ease;
+  box-sizing: border-box;
+  transition: all 0.25s ease;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 10px 20px -10px rgb(var(--vs-primary) / 50%);
+  background-color: #006aff;
+  border-color: #006aff;
+}
+
+.btn-save {
+  display: inline-block;
+  font-size: 1rem;
+  color: #fff !important;
+  background: rgb(var(--vs-primary) / 100%);
+  padding: 13px 25px;
+  border-radius: 10px;
+  transition: background-color 0.1s ease;
+  box-sizing: border-box;
+  transition: all 0.25s ease;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 10px 20px -10px rgb(var(--vs-primary) / 50%);
+  background-color: #228b22;
+  border-color: #228b22;
+}
+
+.btn-danger {
+  display: inline-block;
+  font-size: 1rem;
+  color: #fff !important;
+  background: rgb(var(--vs-primary) / 100%);
+  padding: 13px 25px;
+  border-radius: 10px;
+  transition: background-color 0.1s ease;
+  box-sizing: border-box;
+  transition: all 0.25s ease;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 10px 20px -10px rgb(var(--vs-primary) / 50%);
+  background-color: #dc143c;
+  border-color: #dc143c;
+}
+
+#tab2 .table thead {
+  min-width: 8rem;
+  max-width: 8rem;
+  position: sticky !important;
+  top: 0;
+  background-color: #fff;
+  z-index: 9; /* Ensures header stays on top */
+}
+
+#tab2 .table th,
+#tab2 .table td {
+  min-width: 8rem;
+  max-width: 8rem;
+}
+
+/* Checkbox */
+#tab2 .table thead tr:nth-child(1) th:nth-child(1),
+#tab2 .table td:nth-child(1) {
+  position: sticky;
+  left: 0;
+  background-color: #fff;
+  z-index: 8;
+}
+
+/* No */
+#tab2 .table thead tr:nth-child(1) th:nth-child(2),
+#tab2 .table td:nth-child(2) {
+  position: sticky;
+  left: 150px;
+  background-color: #fff;
+  z-index: 7;
+}
+
+/* SYMBOL */
+#tab2 .table thead tr:nth-child(1) th:nth-child(3),
+#tab2 .table td:nth-child(3) {
+  position: sticky;
+  left: 300px;
+  background-color: #fff;
+  z-index: 6;
+}
+
+/* ORDERING CODE */
+#tab2 .table thead tr:nth-child(1) th:nth-child(4),
+#tab2 .table td:nth-child(4) {
+  position: sticky;
+  left: 450px;
+  background-color: #fff;
+  z-index: 5;
+}
+
+/* DESCRIPTION */
+#tab2 .table thead tr:nth-child(1) th:nth-child(5),
+#tab2 .table td:nth-child(5) {
+  position: sticky;
+  left: 600px;
+  background-color: #fff;
+  z-index: 4;
+}
+
+/* BRAND */
+#tab2 .table thead tr:nth-child(1) th:nth-child(6),
+#tab2 .table td:nth-child(6) {
+  position: sticky;
+  left: 750px;
+  background-color: #fff;
+  z-index: 3;
+}
+
+/* ORDERING UNIT */
+#tab2 .table thead tr:nth-child(1) th:nth-child(7),
+#tab2 .table td:nth-child(7) {
+  position: sticky;
+  left: 900px;
+  background-color: #fff;
+  z-index: 2;
+}
+
+/* Item # */
+#tab2 .table thead tr:nth-child(1) th:nth-child(8),
+#tab2 .table td:nth-child(8) {
+  position: sticky;
+  left: 1050px;
+  background-color: #fff;
+  z-index: 1;
+  border-right: 5px solid #8c8c8c !important;
+}
+
+/* QTY */
+#tab2 #bom-items-table thead tr:nth-child(2) th:nth-child(1) {
+  position: sticky;
+  left: 1050px;
+  background-color: #fff;
+  z-index: 1;
+  border-right: 5px solid #8c8c8c !important;
+}
+
+/* Total */
+#tab2 #bom-items-table thead tr:nth-child(3) th:nth-child(1) {
+  position: sticky;
+  left: 1050px;
+  background-color: #fff;
+  z-index: 1;
+  border-right: 5px solid #8c8c8c !important;
+}
+
+#tab3 .table thead {
+  min-width: 8rem;
+  max-width: 8rem;
+  position: sticky !important;
+  top: 0;
+  background-color: #fff;
+  z-index: 10; /* Ensures header stays on top */
+}
+
+#tab3 .table th,
+#tab3 .table td {
+  min-width: 8rem;
+  max-width: 8rem;
+}
+
+/* Checkbox */
+#tab3 .table thead tr:nth-child(1) th:nth-child(1),
+#tab3 .table td:nth-child(1) {
+  position: sticky;
+  left: 0;
+  background-color: #fff;
+  z-index: 8;
+}
+
+/* No */
+#tab3 .table thead tr:nth-child(1) th:nth-child(2),
+#tab3 .table td:nth-child(2) {
+  position: sticky;
+  left: 150px;
+  background-color: #fff;
+  z-index: 7;
+}
+
+/* SYMBOL */
+#tab3 .table thead tr:nth-child(1) th:nth-child(3),
+#tab3 .table td:nth-child(3) {
+  position: sticky;
+  left: 300px;
+  background-color: #fff;
+  z-index: 6;
+}
+
+/* ORDERING CODE */
+#tab3 .table thead tr:nth-child(1) th:nth-child(4),
+#tab3 .table td:nth-child(4) {
+  position: sticky;
+  left: 450px;
+  background-color: #fff;
+  z-index: 5;
+}
+
+/* DESCRIPTION */
+#tab3 .table thead tr:nth-child(1) th:nth-child(5),
+#tab3 .table td:nth-child(5) {
+  position: sticky;
+  left: 600px;
+  background-color: #fff;
+  z-index: 4;
+}
+
+/* ORDERING UNIT */
+#tab3 .table thead tr:nth-child(1) th:nth-child(6),
+#tab3 .table td:nth-child(6) {
+  position: sticky;
+  left: 750px;
+  background-color: #fff;
+  z-index: 3;
+}
+
+/* ADDITIVE/DEDUCTIVE */
+#tab3 .table thead tr:nth-child(1) th:nth-child(7),
+#tab3 .table td:nth-child(7) {
+  position: sticky;
+  left: 900px;
+  background-color: #fff;
+  z-index: 2;
+}
+
+/* TOTAL (NEW) */
+#tab3 .table thead tr:nth-child(1) th:nth-child(8),
+#tab3 .table td:nth-child(8) {
+  position: sticky;
+  left: 1050px;
+  background-color: #fff;
+  z-index: 2;
+}
+
+/* Item # */
+#tab3 .table thead tr:nth-child(1) th:nth-child(9),
+#tab3 .table td:nth-child(9) {
+  position: sticky;
+  left: 1200px;
+  background-color: #fff;
+  z-index: 1;
+  border-right: 5px solid #8c8c8c !important;
+}
+
+/* QTY */
+#tab3 #bom-addendum-items-table thead tr:nth-child(2) th:nth-child(1) {
+  position: sticky;
+  left: 1200px;
+  background-color: #fff;
+  z-index: 1;
+  border-right: 5px solid #8c8c8c !important;
+}
+
+/* Total */
+#tab3 #bom-addendum-items-table thead tr:nth-child(3) th:nth-child(1) {
+  position: sticky;
+  left: 1200px;
+  background-color: #fff;
+  z-index: 1;
+  border-right: 5px solid #8c8c8c !important;
+}

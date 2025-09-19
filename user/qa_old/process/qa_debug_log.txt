@@ -1,0 +1,40 @@
+-------- 2025-03-11 08:59:39 --------
+SO: 24-0068
+ITM: 2
+finalData: Array
+(
+    [0] => Array
+        (
+            [type] => OUT
+            [category] => OUT
+            [data] => Array
+                (
+                    [0] => Array
+                        (
+                            [0] => 1
+                            [1] => fea
+                            [2] => 3
+                            [3] => pc
+                            [4] => 
+                            [5] => 
+                            [6] => 
+                        )
+
+                )
+
+        )
+
+)
+
+Item ID: 39080, Qty: 50
+QA Header ID: 3
+Deleted 0 rows from missing_materials
+Processing category: OUT, Type: OUT
+Found 1 items in this category
+Item: fea, Required: 3, Lacking: 0
+Skipping insert because lacking <= 0
+Total records inserted: 0
+Updated 1 rows in qa_header
+Transaction committed successfully
+----------------------------------------
+

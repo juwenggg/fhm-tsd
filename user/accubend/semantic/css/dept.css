@@ -1,0 +1,82 @@
+		#example td:nth-child(-n+7) {
+			background-color:#80E7E5;
+		}
+		#example td:nth-child(7),#example td:nth-child(8),#example td:nth-child(9),#example td:nth-child(10),#example td:nth-child(11),#example td:nth-child(12),#example td:nth-child(12),#example td:nth-child(13),#example td:nth-child(14),#example td:nth-child(15),#example td:nth-child(18),#example td:nth-child(19),#example td:nth-child(20),#example td:nth-child(21),#example td:nth-child(22),#example td:nth-child(23),#example td:nth-child(24),#example td:nth-child(25),#example td:nth-child(26){
+			background-color:#F9EE85;
+		}
+		/**************ACCOUNTING************/
+		#example td:nth-child(16),#example td:nth-child(17){
+			background-color:rgba(255,150,251,1.00);
+		}
+		#example td:nth-child(27){
+			background-color:#EED1F0;
+		}
+		#example td:nth-child(28),#example td:nth-child(29),#example td:nth-child(30) {
+			background-color:#99E8BC;
+		}
+		/*****MFG ****/
+		#example td:nth-child(31),#example td:nth-child(32),#example td:nth-child(33),#example td:nth-child(34),#example td:nth-child(35){
+			background-color:#EED1F0;
+		}
+		/*****ACCUBEND***/
+		#example td:nth-child(36),td:nth-child(37),td:nth-child(38),td:nth-child(39){
+			background-color:#D9A7FA;
+		}
+		#example td:nth-child(40){
+			background-color:#EED1F0;
+		}
+		#example td:nth-child(41){
+			background-color:rgba(255,150,251,1.00);
+		}
+		#example td:nth-child(42),td:nth-child(43){
+			background-color:#EED1F0;
+		}
+		#example td:nth-child(44),td:nth-child(45){
+			background-color:rgba(255,150,251,1.00);
+		}
+		#example td:nth-child(46){
+			background-color:#EED1F0;
+		}
+		/*#example td:nth-child(13),#example td:nth-child(14){
+			background-color:rgba(255,150,251,1.00);
+		}
+		#example td:nth-child(6),#example td:nth-child(7),#example td:nth-child(8),#example td:nth-child(9),#example td:nth-child(10),#example td:nth-child(11),#example td:nth-child(12),#example td:nth-child(15),#example td:nth-child(16),#example td:nth-child(17),#example td:nth-child(18),#example td:nth-child(19),#example td:nth-child(20),#example td:nth-child(21),#example td:nth-child(22){
+			background-color:#F9EE85;
+		}
+		
+		#example td:nth-child(23),#example td:nth-child(24) {
+			background-color:#ffc5aa;
+		}
+		
+		#example td:nth-child(25),#example td:nth-child(26),#example td:nth-child(27) {
+			background-color:#99E8BC;
+		}
+		
+		#example td:nth-child(28),#example td:nth-child(29){
+			background-color:#EED1F0;
+		}
+		
+		#example td:nth-child(30),#example td:nth-child(31),#example td:nth-child(32){
+			background-color:#FAB1D7;
+		}
+		
+		#example td:nth-child(33){
+			background-color:#EED1F0;
+		}
+		
+		#example td:nth-child(34){
+			background-color:rgba(193,180,180,1.00);
+		}
+		
+		#example td:nth-child(35){
+			background-color:#D9A7FA;
+		}
+		
+		#example td:nth-child(36){
+			background-color:rgba(255,150,251,1.00);
+		}
+		
+		#example td:nth-child(37),#example td:nth-child(38){
+			background-color:#D9A7FA;
+		}*/
+			

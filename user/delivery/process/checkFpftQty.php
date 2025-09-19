@@ -1,0 +1,14 @@
+<?php
+	session_start();
+	include("../../../connection/connection.php");
+	
+	$items = $_POST['items'];
+	$so = $_POST['so'];
+	
+	
+	$sql = "Select sum(fpft_actual) from fpft WHERE item_number ='$items' and so_number = '$so'";
+	$result1 = mysqli_query($con,$sql);
+	$data = mysqli_fetch_row($result1);
+	echo $data[0];
+	
+	

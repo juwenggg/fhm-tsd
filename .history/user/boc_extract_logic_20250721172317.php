@@ -1,0 +1,1611 @@
+<?php
+use PhpOffice\PhpSpreadsheet\IOFactory;
+  session_start();
+  include("../connection/connection.php");
+  if($_SESSION['department']=="tsd"){
+
+    $userId = $_SESSION['id']; 
+
+// include("../connection/connection.php");
+// Autoload the PHPSpreadsheet library
+require 'vendor/autoload.php';
+
+// $host = "localhost";
+// $username = "root";
+// $password = "";
+// $dbname = "fhe_mer";
+
+try {
+// Create a PDO connection
+$pdo = new PDO("mysql:host=$servername;dbname=$db", $username, $pw);
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+} catch (PDOException $e) {
+die("Could not connect to the database: " . $e->getMessage());
+}
+
+function allowedFile($filename) {
+$allowedExtensions = ['xls', 'xlsx'];
+$fileExtension = pathinfo($filename, PATHINFO_EXTENSION);
+return in_array(strtolower($fileExtension), $allowedExtensions);
+}
+
+// Extract Item of the Metadata
+function extractItemMetadata($sheet, $startIdx) {
+$rawItemNo = $sheet->getCell("A{$startIdx}")->getValue();
+
+$itemNo = preg_replace('/[^\d]/', '', $rawItemNo); // remove everything except digits in Item No.
+
+return [
+    'ITEM NO.' => $itemNo,
+    'QTY' => $sheet->getCell("B{$startIdx}")->getValue(),
+    'Unit of pcs' => $sheet->getCell("C{$startIdx}")->getValue(),
+    'Panel Name' => $sheet->getCell("D{$startIdx}")->getValue(),
+    'Panel Name Description' => $sheet->getCell("D" . ($startIdx + 1))->getValue(),
+];
+}
+
+function extractSectionData($sheet, $startIdx, &$sections) {
+$sectionData = array_fill_keys($sections, []);
+$sectionData['Null'] = [];
+$currentSection = null;
+
+// Get the highest row number in the sheet
+$highestRow = $sheet->getHighestRow();
+
+// Loop through the rows starting from startIdx and stopping when we reach a row with no section
+for ($idx = $startIdx + 2; $idx <= $highestRow; $idx++) {
+    $row = $sheet->rangeToArray("A$idx:H$idx", NULL, TRUE, FALSE)[0];
+
+    // Check if the row contains a section header
+    $isSectionHeader = false;
+    foreach ($sections as $section) {
+        if (strpos($row[3] ?? '', $section) !== false) {  // Check for section in Column D
+            $currentSection = $section;
+            $isSectionHeader = true;
+            break;
+        }
+    }
+
+    // If no existing section is found, check for new sections
+    if (!$isSectionHeader) {
+        foreach ($row as $cellValue) {
+            if (is_string($cellValue) && preg_match('/^[A-Za-z\s]+:$/', $cellValue)) {
+                $newSection = trim($cellValue);
+                if (!in_array($newSection, $sections)) {
+                    $sections[] = $newSection;
+                    $sectionData[$newSection] = [];
+                    $currentSection = $newSection;
+                    $isSectionHeader = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    // Skip the section header row and continue to the next row
+    if ($isSectionHeader) {
+        continue;
+    }
+
+    // Now collect actual section data rows
+    if ($currentSection) {
+        // Check if the row contains data
+        if (!empty(array_filter(array_slice($row, 3)))) { // Only consider rows with data from column D onwards
+            $itemInfo = array_fill(0, 6, '');  // Initialize array with 6 empty values
+            $itemInfo[1] = $row[4] ?? '';  // Type 
+            $itemInfo[2] = $row[5] ?? '';  // Model 
+            $itemInfo[3] = $row[6] ?? '';  // Description
+            $itemInfo[4] = $row[7] ?? '';   // Brand 
+            $itemInfo[0] = $row[3] ?? '';  // Item QTY
+
+            // Initialize remarks variable
+            $remarks = '';
+
+            // Check if the next row has only remarks
+            while (true) {
+                if ($idx + 1 > $highestRow) {
+                    break; // Exit the loop if the next row is out of bounds
+                }
+                $nextRow = $sheet->rangeToArray("A" . ($idx + 1) . ":H" . ($idx + 1), NULL, TRUE, FALSE)[0];
+                // Check if the next row contains only remarks
+                if (empty(trim($nextRow[3])) && empty(trim($nextRow[4])) && empty(trim($nextRow[5])) && empty(trim($nextRow[7]))) {
+                    // link the remarks
+                    $remarks .= trim($nextRow[6]) . ' '; // Add the remarks and a space for separation
+                    $idx++; // Skip the next row since it's remarks
+                } else {
+                    break; // Exit the loop if the next row does not contain only remarks
+                }
+            }
+
+            // Assign the linked remarks to the itemInfo array
+            $itemInfo[5] = trim($remarks);
+
+            // Avoid storing rows with the `Null` section
+            if ($currentSection === 'Null' && empty($row[3])) {
+                continue;  // Skip empty rows in the `Null` section
+            }
+
+            $sectionData[$currentSection][] = $itemInfo;
+        }
+    }
+
+    // Handle the case where there is no section header but valid item data exists
+    if (!$currentSection && !empty(array_filter(array_slice($row, 3)))) {
+        $itemInfo = array_fill(0, 6, '');  // Initialize array with 6 empty values
+        $itemInfo[1] = $row[4] ?? '';  // Type 
+        $itemInfo[2] = $row[5] ?? '';  // Model 
+        $itemInfo[3] = $row[6] ?? '';  // Description
+        $itemInfo[4] = $row[7] ?? '';   // Brand 
+        $itemInfo[0] = $row[3] ?? '';  // Item QTY 
+
+        // Initialize remarks variable
+        $remarks = '';
+
+        // Check if the next row has only remarks
+        while (true) {
+            if ($idx + 1 > $highestRow) {
+                break; // Exit the loop if the next row is out of bounds
+            }
+            $nextRow = $sheet->rangeToArray("A" . ($idx + 1) . ":H" . ($idx + 1), NULL, TRUE, FALSE)[0];
+            if (empty(trim($nextRow[3])) && empty(trim($nextRow[4])) && empty(trim($nextRow[5])) && empty(trim($nextRow[7]))) {
+                // Concatenate the remarks
+                $remarks .= trim($nextRow[6]) . ' '; // Add the remarks and a space for separation
+                $idx++; // Skip the next row since it's remarks
+            } else {
+                break; // Exit the loop if the next row does not contain only remarks
+            }
+        }
+
+        // Assign the concatenated remarks to the itemInfo array
+        $itemInfo[5] = trim($remarks); // Assign the concatenated remarks
+
+        // Add the item to the sectionData under 'No Section'
+        $sectionData['Null'][] = $itemInfo;
+    }
+
+    // End of section check (based on item number format)
+    if (isset($row[0]) && is_string($row[0]) && ctype_digit($row[0][0])) {
+        // If an item number is found (indicating the end of the section), stop processing further rows
+        break;
+    }
+}
+
+return $sectionData;
+}
+
+function extractItemNumbers($sheet) {
+$itemNumbers = [];
+foreach ($sheet->getRowIterator() as $row) {
+    $cell = $sheet->getCell("A" . $row->getRowIndex())->getValue();
+    if (is_string($cell) && ctype_digit($cell[0])) {
+        $itemNumbers[] = $row->getRowIndex();
+    }
+}
+return $itemNumbers;
+}
+
+function getSectionId($pdo, $sectionName) {
+// Check if the section already exists
+$stmt = $pdo->prepare("SELECT id FROM boc_sections WHERE section_name = :section_name");
+$stmt->execute([':section_name' => $sectionName]);
+$section = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if ($section) {
+    return $section['id']; // Return existing section ID
+} else {
+    // Insert new section
+    $stmt = $pdo->prepare("INSERT INTO boc_sections (section_name) VALUES (:section_name)");
+    $stmt->execute([':section_name' => $sectionName]);
+    return $pdo->lastInsertId(); // Return the new section ID
+}
+}
+
+// fetch all items
+function fetchAllItems($pdo) {
+    $stmt = $pdo->query("SELECT 
+        b.*, 
+        s.section_name 
+    FROM 
+        boc_items b 
+    LEFT JOIN 
+        boc_sections s ON b.section_id = s.id");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// fetch data for history
+function fetchUploadedData($pdo) {
+    $stmt = $pdo->query("SELECT DISTINCT u.fullname, b.created_at, b.file_name, b.file_location 
+                          FROM boc_items b 
+                          JOIN user u ON b.user_id = u.user_id 
+                          ORDER BY b.created_at DESC");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// fetch SO Data
+function fetchSOData($pdo) { 
+    $stmt = $pdo->query("SELECT so_number, item_number, qty, panel_desc FROM item ORDER BY item_number ASC");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// Modify the existing function or create a new one
+function fetchRecentItemsBySO($pdo, $soNumber) {
+    $stmt = $pdo->prepare("SELECT DISTINCT 
+        b.so_number,
+        b.item_no, 
+        b.qty
+    FROM 
+        boc_items  b
+        LEFT JOIN item i
+        ON b.`so_number` = i.`so_number`
+        AND b.`item_no` = i.`item_number`
+    WHERE 
+        b.so_number = :so_number AND 
+        b.created_at = (
+            SELECT MAX(created_at) 
+            FROM boc_items 
+            WHERE so_number = :so_number
+        )
+        AND 
+        i.`engineer_id` = :engineer_id
+    ORDER BY 
+        b.item_no");
+    $stmt->execute([':so_number' => $soNumber,':engineer_id'=>$_SESSION['id']]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// fetch items by recent timestamp
+function fetchMostRecentTimestamp($pdo) {
+    $stmt = $pdo->query("SELECT MAX(created_at) as latest_created_at FROM boc_items");
+    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $result['latest_created_at'];
+}
+
+
+function cleanAndConvertToNumber($value) {
+    // Remove any non-numeric characters except decimal point and minus sign
+    $cleanValue = preg_replace('/[^0-9.-]/', '', $value);
+    
+    // Convert to float first
+    $numValue = floatval($cleanValue);
+    
+    // Return the floor of the number
+    return floor($numValue);
+}
+
+// process items for BOC to head and body items
+function processItemsForBOC($pdo, $items, $userId) {
+    try {
+        // Start a database transaction
+        $pdo->beginTransaction();
+
+        // Group items by SO number, item number, and quantity
+        $groupedItems = [];
+        foreach ($items as $item) {
+            $key = $item['so_number'] . '_' . $item['item_no'] . '_' . $item['qty'];
+            if (!isset($groupedItems[$key])) {
+                $groupedItems[$key] = [];
+            }
+            $groupedItems[$key][] = $item;
+        }
+
+        // Process each group
+        foreach ($groupedItems as $group) {
+            // Use the first item in the group for header information
+            $headerItem = $group[0];
+
+            // Check if the header item already exists
+            $checkHeaderStmt = $pdo->prepare("SELECT id FROM item_boc_header 
+                WHERE so_number = :so_number 
+                AND boc_item_no = :boc_item_no 
+                AND boc_qty = :boc_qty");
+            
+            $checkHeaderStmt->execute([
+                ':so_number' => $headerItem['so_number'],
+                ':boc_item_no' => $headerItem['item_no'],
+                ':boc_qty' => $headerItem['qty']
+            ]);
+
+            $existingHeader = $checkHeaderStmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($existingHeader) {
+                // Update existing header record
+                $updateHeaderStmt = $pdo->prepare("UPDATE item_boc_header SET 
+                    boc_unit_of_pcs = :boc_unit_of_pcs, 
+                    boc_panel_name = :boc_panel_name, 
+                    boc_panel_name_desc = :boc_panel_name_desc, 
+                    boc_created_at = NOW(), 
+                    boc_file_name = :boc_file_name, 
+                    boc_file_location = :boc_file_location
+                WHERE id = :header_id");
+
+                $updateHeaderStmt->execute([
+                    ':boc_unit_of_pcs' => $headerItem['unit_of_pcs'],
+                    ':boc_panel_name' => $headerItem['panel_name'],
+                    ':boc_panel_name_desc' => $headerItem['panel_name_desc'],
+                    ':boc_file_name' => $headerItem['file_name'],
+                    ':boc_file_location' => $headerItem['file_location'],
+                    ':header_id' => $existingHeader['id']
+                ]);
+
+                $headerId = $existingHeader['id'];
+
+                // Delete existing body records for this header
+                $deleteBodyStmt = $pdo->prepare("DELETE FROM item_boc_body WHERE header_id = :header_id");
+                $deleteBodyStmt->execute([':header_id' => $headerId]);
+            } else {
+                // Insert new header record
+                $insertHeaderStmt = $pdo->prepare("INSERT INTO item_boc_header (
+                    so_number, 
+                    boc_item_no, 
+                    boc_qty, 
+                    boc_unit_of_pcs, 
+                    boc_panel_name, 
+                    boc_panel_name_desc, 
+                    boc_created_at, 
+                    boc_file_name, 
+                    boc_file_location,
+                    prepared_by,
+                    assigned_to
+                ) VALUES (
+                    :so_number, 
+                    :boc_item_no, 
+                    :boc_qty, 
+                    :boc_unit_of_pcs, 
+                    :boc_panel_name, 
+                    :boc_panel_name_desc, 
+                    NOW(), 
+                    :boc_file_name, 
+                    :boc_file_location,
+                    :prepared_by,
+                    :assigned_to
+                )");
+
+                $insertHeaderStmt->execute([
+                    ':so_number' => $headerItem['so_number'],
+                    ':boc_item_no' => $headerItem['item_no'],
+                    ':boc_qty' => $headerItem['qty'],
+                    ':boc_unit_of_pcs' => $headerItem['unit_of_pcs'],
+                    ':boc_panel_name' => $headerItem['panel_name'],
+                    ':boc_panel_name_desc' => $headerItem['panel_name_desc'],
+                    ':boc_file_name' => $headerItem['file_name'],
+                    ':boc_file_location' => $headerItem['file_location'],
+                    ':prepared_by' => $userId,
+                    ':assigned_to' => $userId
+                ]);
+
+                $headerId = $pdo->lastInsertId();
+            }
+
+            // Insert body records for this group
+            foreach ($group as $item) {
+                $insertBodyStmt = $pdo->prepare("INSERT INTO item_boc_body (
+                    header_id, 
+                    boc_item_qty, 
+                    boc_section, 
+                    boc_type, 
+                    boc_model, 
+                    boc_description, 
+                    boc_brand, 
+                    boc_remarks
+                ) VALUES (
+                    :header_id, 
+                    :boc_item_qty, 
+                    :boc_section,     
+                    :boc_type, 
+                    :boc_model, 
+                    :boc_description, 
+                    :boc_brand, 
+                    :boc_remarks
+                )");
+
+                $insertBodyStmt->execute([
+                    ':header_id' => $headerId,
+                    ':boc_item_qty' => $item['item_qty'],
+                    ':boc_section' => $item['section'] ?? null,
+                    ':boc_type' => $item['type'],
+                    ':boc_model' => $item['model'],
+                    ':boc_description' => $item['description'],
+                    ':boc_brand' => $item['brand'],
+                    ':boc_remarks' => $item['remarks']
+                ]);
+            }
+        }
+
+        // Commit the transaction
+        $pdo->commit();
+
+        return true;
+    } catch (PDOException $e) {
+        // Rollback the transaction in case of error
+        $pdo->rollBack();
+        error_log("BOC Item Processing Error: " . $e->getMessage());
+        return false;
+    }
+}
+
+
+// Retrieve all items for BOC in head and body
+function retrieveAllItemsForBOC($pdo) {
+    $stmt = $pdo->query("SELECT h.so_number, h.boc_item_no, h.boc_qty, h.boc_unit_of_pcs, h.boc_panel_name, h.boc_panel_name_desc, h.boc_created_at, h.boc_file_name, h.boc_file_location, b.boc_item_qty, b.boc_section, b.boc_type, b.boc_model, b.boc_description, b.boc_brand, b.boc_remarks
+        FROM item_boc_header h
+        LEFT JOIN item_boc_body b ON h.id = b.header_id");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
+// Archive existing file and update file_location in boc_items table
+function archiveExistingFile($pdo, $fileName, $userId) {
+    try {
+        // Start a transaction
+        $pdo->beginTransaction();
+
+        // Fetch the existing file details including SO number
+        $stmt = $pdo->prepare("SELECT DISTINCT so_number, file_location FROM boc_items WHERE file_name = :file_name LIMIT 1");
+        $stmt->execute([':file_name' => $fileName]);
+        $existingFile = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$existingFile) {
+            return false; // No existing file found
+        }
+
+        // Create archive directory if it doesn't exist
+        $archiveDir = 'boc_excel_files/';
+        if (!is_dir($archiveDir)) {
+            mkdir($archiveDir, 0777, true);
+        }
+
+        // Generate a unique archive filename with timestamp
+        $timestamp = date('Y-m-d-His');
+        $archiveFileName = $timestamp . '_' . $fileName;
+        $archiveFilePath = $archiveDir . $archiveFileName;
+
+        // Copy the file to archive location
+        if (file_exists($existingFile['file_location'])) {
+            copy($existingFile['file_location'], $archiveFilePath);
+        }
+
+        // Insert into archived files table with SO number
+        $stmt = $pdo->prepare("INSERT INTO boc_archived_files 
+            (file_name, archived_by, version, file_location, so_number) 
+            VALUES (:file_name, :archived_by, :version, :file_location, :so_number)");
+        $stmt->execute([
+            ':file_name' => $fileName,
+            ':archived_by' => $userId,
+            ':version' => $timestamp,
+            ':file_location' => $archiveFilePath,
+            ':so_number' => $existingFile['so_number']
+        ]);
+
+        // Delete the old records from boc_items
+        $stmt = $pdo->prepare("DELETE FROM boc_items WHERE file_name = :file_name");
+        $stmt->execute([':file_name' => $fileName]);
+
+        // Delete the old physical file
+        if (file_exists($existingFile['file_location'])) {
+            unlink($existingFile['file_location']);
+        }
+
+        // Commit the transaction
+        $pdo->commit();
+
+        return true;
+    } catch (PDOException $e) {
+        // Rollback the transaction in case of error
+        $pdo->rollBack();
+        error_log("File Archive Error: " . $e->getMessage());
+        return false;
+    }
+}
+
+
+
+// Fetch project name and customer name
+
+
+
+// New handler to get full item details
+if (isset($_POST['action']) && $_POST['action'] === 'get_full_item_details') {
+    $itemNo = $_POST['item_no'];
+    $qty = $_POST['qty'];
+    
+    // Fetch full item details from boc_items
+    $stmt = $pdo->prepare("SELECT 
+        item_no, 
+        qty, 
+        unit_of_pcs, 
+        panel_name, 
+        panel_name_desc, 
+        item_qty, 
+        s.section_name as section, 
+        type, 
+        model, 
+        brand, 
+        remarks,
+        file_name,
+        file_location
+    FROM boc_items b
+    LEFT JOIN boc_sections s ON b.section_id = s.id
+    WHERE item_no = :item_no AND qty = :qty
+    LIMIT 1");
+    
+    $stmt->execute([
+        ':item_no' => $itemNo,
+        ':qty' => $qty
+    ]);
+    
+    $itemDetails = $stmt->fetch(PDO::FETCH_ASSOC);
+    
+    // Send JSON response
+    header('Content-Type: application/json');
+    echo json_encode($itemDetails);
+    exit;
+}
+
+
+
+
+
+
+
+
+
+// Get exclusion lists (excluded types and brands)
+if (isset($_POST['action']) && $_POST['action'] === 'get_exclusions') {
+    try {
+        // Get excluded types
+        $typesStmt = $pdo->prepare("SELECT exclude_type FROM boc_exclude_type");
+        $typesStmt->execute();
+        $excludedTypes = $typesStmt->fetchAll(PDO::FETCH_COLUMN);
+
+        // Get excluded brands
+        $brandsStmt = $pdo->prepare("SELECT exclude_brand FROM boc_exclude_brand");
+        $brandsStmt->execute();
+        $excludedBrands = $brandsStmt->fetchAll(PDO::FETCH_COLUMN);
+
+        // Send JSON response
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'excludedTypes' => $excludedTypes,
+            'excludedBrands' => $excludedBrands
+        ]);
+        exit;
+    } catch (Exception $e) {
+        // Send error response
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ]);
+        exit;
+    }
+}
+
+// Get details for selected items
+if (isset($_POST['action']) && $_POST['action'] === 'get_items_details') {
+    try {
+        // Decode the matched items
+        $matchedItems = json_decode($_POST['matched_items'], true);
+
+        // Validate input
+        if (empty($matchedItems)) {
+            throw new Exception("No items to process");
+        }
+
+        $allItems = [];
+
+        // Loop through matched items and get their details
+        foreach ($matchedItems as $matchedItem) {
+            // Fetch item details from boc_items
+            $stmt = $pdo->prepare("SELECT 
+                so_number, 
+                item_no, 
+                qty, 
+                type, 
+                brand
+            FROM boc_items 
+            WHERE 
+                so_number = :so_number 
+                AND item_no = :item_no 
+                AND qty = :qty
+            LIMIT 1");
+            
+            $stmt->execute([
+                ':so_number' => $matchedItem['soNumber'],
+                ':item_no' => $matchedItem['itemNo'],
+                ':qty' => $matchedItem['qty']
+            ]);
+            
+            $item = $stmt->fetch(PDO::FETCH_ASSOC);
+            
+            if ($item) {
+                $allItems[] = $item;
+            }
+        }
+
+        // Send JSON response
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'items' => $allItems
+        ]);
+        exit;
+    } catch (Exception $e) {
+        // Send error response
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ]);
+        exit;
+    }
+}
+
+
+
+
+
+// Process items for BOM to head and body items
+function processItemsForBOM($pdo, $items, $userId) {
+    try {
+        // Start a database transaction
+        $pdo->beginTransaction();
+
+        // Group items by SO number, item number, and quantity
+        $groupedItems = [];
+        foreach ($items as $item) {
+            $key = $item['so_number'] . '_' . $item['item_no'] . '_' . $item['qty'];
+            if (!isset($groupedItems[$key])) {
+                $groupedItems[$key] = [];
+            }
+            $groupedItems[$key][] = $item;
+        }
+
+        // Process each group
+        foreach ($groupedItems as $group) {
+            // Use the first item in the group for header information
+            $headerItem = $group[0];
+
+            // Check if the header item already exists
+            $checkHeaderStmt = $pdo->prepare("SELECT id FROM item_bom_header 
+                WHERE so_number = :so_number 
+                AND item_number = :item_number 
+                AND bom_qty = :bom_qty");
+            
+            $checkHeaderStmt->execute([
+                ':so_number' => $headerItem['so_number'],
+                ':item_number' => $headerItem['item_no'],
+                ':bom_qty' => $headerItem['qty']
+            ]);
+
+            $existingHeader = $checkHeaderStmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($existingHeader) {
+                // Update existing header record
+                $updateHeaderStmt = $pdo->prepare("UPDATE item_bom_header SET 
+                    unit_of_pcs = :unit_of_pcs, 
+                    panel_name = :panel_name, 
+                    bom_file_name = :bom_file_name,
+                    created_at = NOW(),
+                    created_by = :created_by,
+                    status = 0
+                WHERE id = :header_id");
+
+                $updateHeaderStmt->execute([
+                    ':unit_of_pcs' => $headerItem['unit_of_pcs'],
+                    ':panel_name' => $headerItem['panel_name'],
+                    ':bom_file_name' => 'BOM_' . $headerItem['so_number'],
+                    ':created_by' => $userId,
+                    ':header_id' => $existingHeader['id']
+                ]);
+
+                $headerId = $existingHeader['id'];
+
+                // Delete existing body records for this header
+                $deleteBodyStmt = $pdo->prepare("DELETE FROM item_bom_body WHERE bom_header_id = :header_id");
+                $deleteBodyStmt->execute([':header_id' => $headerId]);
+            } else {
+                // Insert new header record
+                $insertHeaderStmt = $pdo->prepare("INSERT INTO item_bom_header (
+                    so_number, 
+                    item_number, 
+                    unit_of_pcs, 
+                    panel_name, 
+                    bom_qty, 
+                    bom_file_name, 
+                    prepared_by,
+                    created_by, 
+                    created_at,
+                    status
+                ) VALUES (
+                    :so_number, 
+                    :item_number, 
+                    :unit_of_pcs, 
+                    :panel_name, 
+                    :bom_qty, 
+                    :bom_file_name,
+                    :prepared_by, 
+                    :created_by, 
+                    NOW(),
+                    0
+                )");
+
+                $insertHeaderStmt->execute([
+                    ':so_number' => $headerItem['so_number'],
+                    ':item_number' => $headerItem['item_no'],
+                    ':unit_of_pcs' => $headerItem['unit_of_pcs'],
+                    ':panel_name' => $headerItem['panel_name'],
+                    ':bom_qty' => $headerItem['qty'],
+                    ':bom_file_name' => 'BOM_' . $headerItem['so_number'],
+                    ':prepared_by' => $userId,
+                    ':created_by' => $userId
+                ]);
+
+                $headerId = $pdo->lastInsertId();
+            }
+
+            // Insert body records for this group
+            foreach ($group as $item) {
+                $insertBodyStmt = $pdo->prepare("INSERT INTO item_bom_body (
+                    bom_header_id, 
+                    qty, 
+                    type, 
+                    model, 
+                    brand, 
+                    description, 
+                    remarks,
+                    ord_code
+                ) VALUES (
+                    :bom_header_id, 
+                    :qty, 
+                    :type, 
+                    :model, 
+                    :brand, 
+                    :description, 
+                    :remarks,
+                    :ord_code
+                )");
+
+                $insertBodyStmt->execute([
+                    ':bom_header_id' => $headerId,
+                    ':qty' => $item['item_qty'],
+                    ':type' => $item['type'],
+                    ':model' => $item['model'],
+                    ':brand' => $item['brand'],
+                    ':description' => $item['description'],
+                    ':remarks' => $item['remarks'],
+                    ':ord_code' => isset($item['ord_code']) ? $item['ord_code'] : ''
+                ]);
+            }
+        }
+
+        // Commit the transaction
+        $pdo->commit();
+
+        return true;
+    } catch (PDOException $e) {
+        // Rollback the transaction in case of error
+        $pdo->rollBack();
+        error_log("BOM Item Processing Error: " . $e->getMessage());
+        return false;
+    }
+}
+
+function insertEmptyOrdCode($pdo) {
+    $stmt = $pdo->prepare("INSERT INTO item_bom_body (ord_code) VALUES ('')");
+    $stmt->execute();
+}
+
+
+
+// process_boc_items handler
+if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
+    try {
+        // Decode the matched items
+        $matchedItems = json_decode($_POST['matched_items'], true);
+
+        // Validate input
+        if (empty($matchedItems)) {
+            throw new Exception("No items to process");
+        }
+
+        // Prepare to collect all items to process
+        $itemsToProcess = [];
+
+        // Loop through matched items
+        foreach ($matchedItems as $matchedItem) {
+            // Fetch ALL matching items from boc_items based on SO number, item_no, and qty
+            $stmt = $pdo->prepare("SELECT 
+                b.so_number, 
+                b.item_no, 
+                b.qty, 
+                b.unit_of_pcs, 
+                b.panel_name, 
+                b.panel_name_desc, 
+                s.section_name as section,
+                b.type, 
+                b.model, 
+                b.description, 
+                b.brand, 
+                b.item_qty, 
+                b.remarks,
+                b.file_name,
+                b.file_location
+            FROM boc_items b
+            LEFT JOIN boc_sections s ON b.section_id = s.id
+            WHERE 
+                b.so_number = :so_number 
+                AND b.item_no = :item_no 
+                AND b.qty = :qty");
+            
+            $stmt->execute([
+                ':so_number' => $matchedItem['soNumber'],
+                ':item_no' => $matchedItem['itemNo'],
+                ':qty' => $matchedItem['qty']
+            ]);
+            
+            // Fetch all matching rows
+            $matchingItems = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            
+            // Validate that matching items exist
+            if (empty($matchingItems)) {
+                throw new Exception("No matching items found for SO Number: {$matchedItem['soNumber']}, Item No: {$matchedItem['itemNo']}, Qty: {$matchedItem['qty']}");
+            }
+            
+            // Merge with existing items to process
+            $itemsToProcess = array_merge($itemsToProcess, $matchingItems);
+        }
+
+        // process and insert brands
+        $brandResult = processBrands($pdo, $itemsToProcess);
+        if (!$brandResult) {
+            throw new Exception("Failed to process brands");
+        }
+
+        // process and insert types
+        $typeResult = processTypes($pdo, $itemsToProcess);
+        if (!$typeResult) {
+            throw new Exception("Failed to process types");
+        }
+
+        // process and insert models
+        $modelResult = processModels($pdo, $itemsToProcess);
+        if (!$modelResult) {
+            throw new Exception("Failed to process models");
+        }
+
+        // process and insert descriptions
+        $descriptionResult = processDescriptions($pdo, $itemsToProcess);
+        if (!$descriptionResult) {
+            throw new Exception("Failed to process descriptions");
+        }
+
+        // Split items into BOC and BOM based on exclusion criteria
+        $bocItems = [];
+        $bomItems = [];
+
+        // Get excluded types and brands from the database
+        $excludedTypesStmt = $pdo->prepare("SELECT exclude_type FROM boc_exclude_type");
+        $excludedTypesStmt->execute();
+        $excludedTypes = $excludedTypesStmt->fetchAll(PDO::FETCH_COLUMN);
+
+        $excludedBrandsStmt = $pdo->prepare("SELECT exclude_brand FROM boc_exclude_brand");
+        $excludedBrandsStmt->execute();
+        $excludedBrands = $excludedBrandsStmt->fetchAll(PDO::FETCH_COLUMN);
+
+        // Sort items into BOC and BOM categories
+        foreach ($itemsToProcess as $item) {
+            $isExcluded = false;
+            
+            // Check if the item's type is in the excluded types list
+            if (in_array($item['type'], $excludedTypes)) {
+                $isExcluded = true;
+            }
+            
+            // Check if the item's brand is in the excluded brands list
+            if (in_array($item['brand'], $excludedBrands)) {
+                $isExcluded = true;
+            }
+            
+            // Add to appropriate array based on exclusion
+            if ($isExcluded) {
+                $bomItems[] = $item;
+            } else {
+                $bocItems[] = $item;
+            }
+        }
+
+        // Process BOC items if any
+        $bocResult = true;
+        if (!empty($bocItems)) {
+            $bocResult = processItemsForBOC($pdo, $bocItems, $userId);
+        }
+
+        // Process BOM items if any
+        $bomResult = true;
+        if (!empty($bomItems)) {
+            $bomResult = processItemsForBOM($pdo, $bomItems, $userId);
+        }
+
+        // Update is_bocUpload to 'yes' for the SO Number
+        if (($bocResult || $bomResult) && !empty($itemsToProcess)) {
+            $soNumber = $itemsToProcess[0]['so_number'];
+            $updateStmt = $pdo->prepare("UPDATE item SET is_bocUpload = 'yes' WHERE so_number = :so_number");
+            $updateStmt->execute([':so_number' => $soNumber]);
+        }
+
+        // Send JSON response
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => ($bocResult && $bomResult),
+            'message' => ($bocResult && $bomResult) ? 'Items processed successfully' : 'Error processing items',
+            'processed_boc_count' => count($bocItems),
+            'processed_bom_count' => count($bomItems),
+            'total_processed' => count($itemsToProcess)
+        ]);
+        exit;
+    } catch (Exception $e) {
+        // Send error response
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ]);
+        exit;
+    }
+}
+
+
+
+// get selected items by SO Number
+if (isset($_POST['action']) && $_POST['action'] === 'get_selected_items') {
+    $soNumber = $_POST['so_number'];
+    
+    // Fetch selected items from boc_items with section name
+    $stmt = $pdo->prepare("SELECT 
+        b.so_number, 
+        b.item_no, 
+        b.qty, 
+        b.item_qty, 
+        b.unit_of_pcs, 
+        b.panel_name, 
+        b.panel_name_desc, 
+        s.section_name, 
+        b.type, 
+        b.model, 
+        b.description, 
+        b.brand, 
+        b.remarks
+    FROM boc_items b
+    LEFT JOIN boc_sections s ON b.section_id = s.id
+    WHERE b.so_number = :so_number
+    ORDER BY b.item_no");
+    
+    $stmt->execute([':so_number' => $soNumber]);
+    
+    $selectedItems = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    // Send JSON response
+    header('Content-Type: application/json');
+    echo json_encode($selectedItems);
+    exit;
+}
+
+// if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
+//     // Decode the items
+//     $items = json_decode($_POST['items'], true);
+//     $so_number = $_POST['so_number'];
+
+//     // Process the items
+//     $result = processItemsForBOC($pdo, $items, $so_number, $userId);
+
+//     // Send JSON response
+//     header('Content-Type: application/json');
+//     echo json_encode([
+//         'success' => $result,
+//         'message' => $result ? 'Items processed successfully' : 'Error processing items'
+//     ]);
+//     exit;
+// }
+
+// Archive existing file
+if (isset($_POST['action']) && $_POST['action'] === 'confirm_archive') {
+    $fileName = $_POST['file_name'];
+    
+    // Call the archive function
+    $result = archiveExistingFile($pdo, $fileName, $userId);
+
+    // Send JSON response
+    header('Content-Type: application/json');
+    echo json_encode([
+        'success' => $result,
+        'message' => $result ? 'File archived successfully' : 'Error archiving file'
+    ]);
+    exit;
+}
+
+
+$bocItems = retrieveAllItemsForBOC($pdo);
+
+$mostRecentTimestamp = fetchMostRecentTimestamp($pdo);
+
+// // fetch items that match this timestamp
+// $itemsWithRecentTimestamp = fetchItemsByTimestamp($pdo, $mostRecentTimestamp);
+
+// // Check if any items were found
+// if ($itemsWithRecentTimestamp) {
+//     // You can now use $itemsWithRecentTimestamp to display the data
+// } else {
+//     echo "No items found for the most recent timestamp.";
+// }
+$SOData = fetchSOData($pdo);
+$allItemDatas = fetchAllItems($pdo);
+$uploadedData = fetchUploadedData($pdo); // Fetch uploaded data
+
+$allItemData = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file']) && $_FILES['file']['error'] == UPLOAD_ERR_OK) {
+    $fileTmpPath = $_FILES['file']['tmp_name'];
+    $fileName = $_FILES['file']['name'];
+    $fileNameWithoutExt = pathinfo($fileName, PATHINFO_FILENAME);
+    $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+    $selectedSoNumber = $_POST['selected_so_number'] ?? '';
+    $userId = $_SESSION['user_id'] ?? null; 
+
+    // Validate inputs
+    if (empty($selectedSoNumber)) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'message' => "SO Number is required when extracting data from uploaded file."
+        ]);
+        exit;
+    }
+
+    if (!allowedFile($fileName)) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'message' => "Invalid file type. Please upload an Excel file (.xls, .xlsx)."
+        ]);
+        exit;
+    }
+
+    // Upload directory
+    $uploadDir = 'boc_excel_uploads/';
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
+
+    // Check for duplicate files for the same SO Number
+    $stmt = $pdo->prepare("SELECT id, file_name FROM boc_items WHERE so_number = :so_number LIMIT 1");
+    $stmt->execute([':so_number' => $selectedSoNumber]);
+    $existingFile = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($existingFile) {
+        // If a file already exists for this SO Number, return a special response
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'duplicate' => true,
+            'message' => "A file already exists for SO Number {$selectedSoNumber}. Do you want to archive the existing file?",
+            'existing_file_name' => $existingFile['file_name']
+        ]);
+        exit;
+    }
+
+    // Process upload
+    $uploadPath = $uploadDir . $fileName;
+    if (!move_uploaded_file($fileTmpPath, $uploadPath)) {
+        $_SESSION['upload_error'] = "Failed to upload file.";
+        header("Location: " . $_SERVER['PHP_SELF']);
+        exit;
+    }
+
+    try {
+        $pdo->beginTransaction();
+
+        $spreadsheet = IOFactory::load($uploadPath);
+        $sheet = $spreadsheet->getActiveSheet();
+        $sections = ['ATS:', 'ATS-Main Protection:', 'Branches:', 'Branch Metering:', 'Main:'];
+
+        $itemIndices = extractItemNumbers($sheet);
+        if (empty($itemIndices)) {
+            throw new Exception("No valid item indices found in the file.");
+        }
+
+        // excluded Type at the beginning of the extraction loop
+        // $excludedTypes = ['SPACE', 'LOT', 'LUGS', 'MLO'];
+
+        // Modify the existing extraction loop
+        foreach ($itemIndices as $itemIdx) {
+            $itemMetadata = extractItemMetadata($sheet, $itemIdx);
+            
+            // Skip processing if qty is 0 or empty
+            if (empty($itemMetadata['QTY']) || cleanAndConvertToNumber($itemMetadata['QTY']) == 0) {
+                continue; // Skip this entire item set
+            }
+
+            $sectionData = extractSectionData($sheet, $itemIdx, $sections);
+
+            foreach ($sectionData as $section => $rows) {
+                $sectionId = getSectionId($pdo, $section);
+                foreach ($rows as $row) {
+                    $type = $row[1] ?? '';
+                    $model = $row[2] ?? '';
+                    $description = $row[3] ?? '';
+                    $brand = $row[4] ?? '';
+                
+                    // Skip rows with no meaningful data
+                    if (empty($type) && empty($model) && empty($description) && empty($brand)) {
+                        continue;
+                    }
+                
+                    // Additional check to skip rows with 0 or empty item qty
+                    $itemQty = cleanAndConvertToNumber($row[0]);
+                    if ($itemQty == 0) {
+                        continue;
+                    }
+                
+                    // Skip items with brand "NEMA" 
+                    // if (strtoupper(trim($brand)) === 'NEMA' || strtoupper(trim($brand)) === 'NEMA 1' || strtoupper(trim($brand)) === 'NEMA 3R' || strtoupper(trim($brand)) === 'NEMA 12' || strtoupper(trim($brand)) === 'NEMA 4X' || strtoupper(trim($brand)) === 'NEMA 2') {
+                    //     continue; // Skip this item and move to the next
+                    // }
+
+                    // Skip items with excluded types (case-insensitive)
+                    // if (in_array(strtoupper(trim($type)), array_map('strtoupper', $excludedTypes))) {
+                    //     continue; // Skip this item and move to the next
+                    // }
+                
+                    $stmt = $pdo->prepare("INSERT INTO boc_items
+                        (so_number, item_no, qty, unit_of_pcs, panel_name, panel_name_desc, section_id, type, model, description, brand, item_qty, remarks, created_at, user_id, file_name, file_location)
+                        VALUES
+                        (:so_number, :item_no, :qty, :unit_of_pcs, :panel_name, :panel_name_desc, :section_id, :type, :model, :description, :brand, :item_qty, :remarks, NOW(), :user_id, :file_name, :file_location)");
+                    $stmt->execute([
+                        ':so_number' => $selectedSoNumber,
+                        ':item_no' => $itemMetadata['ITEM NO.'],
+                        ':qty' => cleanAndConvertToNumber($itemMetadata['QTY']),
+                        ':unit_of_pcs' => $itemMetadata['Unit of pcs'],
+                        ':panel_name' => $itemMetadata['Panel Name'],
+                        ':panel_name_desc' => $itemMetadata['Panel Name Description'],
+                        ':section_id' => $sectionId,
+                        ':type' => $type,
+                        ':model' => $model,
+                        ':description' => $description,
+                        ':brand' => $brand,
+                        ':item_qty' => $itemQty,
+                        ':remarks' => $row[5] ?? '',
+                        ':user_id' => $userId,
+                        ':file_name' => $fileName,
+                        ':file_location' => $uploadPath,
+                    ]);
+                }
+            }
+        }
+
+        $pdo->commit();
+        
+        // Return JSON success response
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'message' => "File '{$fileName}' uploaded and processed successfully.",
+            'so_number' => $selectedSoNumber
+        ]);
+        exit;
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        
+        // Return JSON error response
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'message' => "Error processing file: " . $e->getMessage()
+        ]);
+        exit;
+    }
+}
+
+// Fetch archived files for a specific SO Number
+if (isset($_POST['action']) && $_POST['action'] === 'get_archived_files') {
+    $soNumber = $_POST['so_number'];
+    
+    // Fetch archived files for the specific SO Number
+    $stmt = $pdo->prepare("SELECT a.*, u.fullname 
+                            FROM boc_archived_files a
+                            JOIN user u ON a.archived_by = u.user_id
+                            WHERE a.so_number = :so_number
+                            ORDER BY a.date_archived DESC");
+    $stmt->execute([':so_number' => $soNumber]);
+    $archivedFiles = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    // Send JSON response
+    header('Content-Type: application/json');
+    echo json_encode($archivedFiles);
+    exit;
+}
+
+
+
+// Handle confirm archive action
+if (isset($_POST['action']) && $_POST['action'] === 'confirm_archive') {
+    $fileName = $_POST['file_name'];
+    $soNumber = $_POST['so_number'] ?? null;
+    
+    try {
+        // Start a database transaction
+        $pdo->beginTransaction();
+
+        // Check if file exists in the database for the specific SO Number
+        $stmt = $pdo->prepare("SELECT 
+            id, 
+            file_name, 
+            file_location, 
+            so_number,
+            created_at 
+        FROM boc_items 
+        WHERE file_name = :file_name AND so_number = :so_number
+        LIMIT 1");
+        $stmt->execute([
+            ':file_name' => $fileName,
+            ':so_number' => $soNumber
+        ]);
+        $existingFile = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($existingFile) {
+            // Create archive directory if it doesn't exist
+            $archiveDir = 'boc_excel_files/';
+            if (!is_dir($archiveDir)) {
+                mkdir($archiveDir, 0777, true);
+            }
+
+            // Generate a unique archive filename with timestamp
+            $timestamp = date('Y-m-d-His');
+            $archiveFileName = $timestamp . '_' . $fileName;
+            $archiveFilePath = $archiveDir . $archiveFileName;
+
+            // Copy the existing file to archive location
+            if (file_exists($existingFile['file_location'])) {
+                copy($existingFile['file_location'], $archiveFilePath);
+            }
+
+            // Insert into boc_archived_files
+            $archiveStmt = $pdo->prepare("INSERT INTO boc_archived_files (
+                file_name, 
+                archived_by, 
+                version, 
+                file_location,
+                so_number
+            ) VALUES (
+                :file_name, 
+                :archived_by, 
+                :version, 
+                :file_location,
+                :so_number
+            )");
+            $archiveStmt->execute([
+                ':file_name' => $fileName,
+                ':archived_by' => $userId, 
+                ':version' => $timestamp,
+                ':file_location' => $archiveFilePath,
+                ':so_number' => $soNumber
+            ]);
+
+            // Remove existing items from boc_items for this SO Number
+            $deleteStmt = $pdo->prepare("DELETE FROM boc_items WHERE file_name = :file_name AND so_number = :so_number");
+            $deleteStmt->execute([
+                ':file_name' => $fileName,
+                ':so_number' => $soNumber
+            ]);
+
+            // Commit the transaction
+            $pdo->commit();
+
+            // Return success response
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => true,
+                'message' => "Existing file archived successfully."
+            ]);
+            exit;
+        } else {
+            // Rollback transaction if file not found
+            $pdo->rollBack();
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => false,
+                'message' => "No existing file found to archive."
+            ]);
+            exit;
+        }
+    } catch (Exception $e) {
+        // Rollback transaction on error
+        $pdo->rollBack();
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'message' => "An error occurred: " . $e->getMessage()
+        ]);
+        exit;
+    }
+}
+
+
+  }else{
+    header("location:../index.php");
+}
+
+
+// Function to process unique brands
+function processBrands($pdo, $items) {
+    try {
+        // Start a transaction
+        $pdo->beginTransaction();
+
+        // Collect unique brands
+        $uniqueBrands = [];
+        foreach ($items as $item) {
+            // Trim and convert to uppercase to avoid duplicates
+            $brandName = trim(strtoupper($item['brand']));
+            
+            // Only add if not already in the array
+            if (!in_array($brandName, $uniqueBrands)) {
+                $uniqueBrands[] = $brandName;
+            }
+        }
+
+        // Process each unique brand
+        foreach ($uniqueBrands as $brandName) {
+            // Check if brand already exists
+            $checkStmt = $pdo->prepare("SELECT brand_id FROM boc_brand WHERE UPPER(brand_name) = :brand_name");
+            $checkStmt->execute([':brand_name' => $brandName]);
+            $existingBrand = $checkStmt->fetch(PDO::FETCH_ASSOC);
+
+            // Insert brand only if it doesn't exist
+            if (!$existingBrand) {
+                $insertStmt = $pdo->prepare("INSERT INTO boc_brand (brand_name) VALUES (:brand_name)");
+                $insertStmt->execute([':brand_name' => $brandName]);
+            }
+        }
+
+        // Commit the transaction
+        $pdo->commit();
+
+        return true;
+    } catch (Exception $e) {
+        // Rollback the transaction
+        $pdo->rollBack();
+        error_log("Brand Processing Error: " . $e->getMessage());
+        return false;
+    }
+}
+
+
+// Function to process unique types
+function processTypes($pdo, $items) {
+    try {
+        // Start a transaction
+        $pdo->beginTransaction();
+
+        // Collect unique types
+        $uniqueTypes = [];
+        foreach ($items as $item) {
+            // Trim and convert to uppercase to avoid duplicates
+            $typeName = trim(strtoupper($item['type']));
+            
+            // Only add if not already in the array
+            if (!in_array($typeName, $uniqueTypes)) {
+                $uniqueTypes[] = $typeName;
+            }
+        }
+
+        // Process each unique type
+        foreach ($uniqueTypes as $typeName) {
+            // Check if type already exists
+            $checkStmt = $pdo->prepare("SELECT type_id FROM boc_type WHERE UPPER(type_name) = :type_name");
+            $checkStmt->execute([':type_name' => $typeName]);
+            $existingType = $checkStmt->fetch(PDO::FETCH_ASSOC);
+
+            // Insert type only if it doesn't exist
+            if (!$existingType) {
+                $insertStmt = $pdo->prepare("INSERT INTO boc_type (type_name) VALUES (:type_name)");
+                $insertStmt->execute([':type_name' => $typeName]);
+            }
+        }
+
+        // Commit the transaction
+        $pdo->commit();
+
+        return true;
+    } catch (Exception $e) {
+        // Rollback the transaction
+        $pdo->rollBack();
+        error_log("Type Processing Error: " . $e->getMessage());
+        return false;
+    }
+}
+
+
+
+// Function to process unique models
+function processModels($pdo, $items) {
+    try {
+        // Start a transaction
+        $pdo->beginTransaction();
+
+        // Collect unique types
+        $uniqueModels = [];
+        foreach ($items as $item) {
+            // Trim and convert to uppercase to avoid duplicates
+            $modelName = trim(strtoupper($item['model']));
+            
+            // Only add if not already in the array
+            if (!in_array($modelName, $uniqueModels)) {
+                $uniqueModels[] = $modelName;
+            }
+        }
+
+        // Process each unique type
+        foreach ($uniqueModels as $modelName) {
+            // Check if type already exists
+            $checkStmt = $pdo->prepare("SELECT model_id FROM boc_model WHERE UPPER(model_name) = :model_name");
+            $checkStmt->execute([':model_name' => $modelName]);
+            $existingModel = $checkStmt->fetch(PDO::FETCH_ASSOC);
+
+            // Insert type only if it doesn't exist
+            if (!$existingModel) {
+                $insertStmt = $pdo->prepare("INSERT INTO boc_model (model_name) VALUES (:model_name)");
+                $insertStmt->execute([':model_name' => $modelName]);
+            }
+        }
+
+        // Commit the transaction
+        $pdo->commit();
+
+        return true;
+    } catch (Exception $e) {
+        // Rollback the transaction
+        $pdo->rollBack();
+        error_log("Type Processing Error: " . $e->getMessage());
+        return false;
+    }
+}
+
+
+
+// Function to process unique descriptions
+function processDescriptions($pdo, $items) {
+    try {
+        // Start a transaction
+        $pdo->beginTransaction();
+
+        // Collect unique types
+        $uniqueDescriptions = [];
+        foreach ($items as $item) {
+            // Trim and convert to uppercase to avoid duplicates
+            $descriptionName = trim(strtoupper($item['description']));
+            
+            // Only add if not already in the array
+            if (!in_array($descriptionName, $uniqueDescriptions)) {
+                $uniqueDescriptions[] = $descriptionName;
+            }
+        }
+
+        // Process each unique type
+        foreach ($uniqueDescriptions as $descriptionName) {
+            // Check if type already exists
+            $checkStmt = $pdo->prepare("SELECT desc_id FROM boc_description WHERE UPPER(desc_name) = :desc_name");
+            $checkStmt->execute([':desc_name' => $descriptionName]);
+            $existingDescription = $checkStmt->fetch(PDO::FETCH_ASSOC);
+
+            // Insert type only if it doesn't exist
+            if (!$existingDescription) {
+                $insertStmt = $pdo->prepare("INSERT INTO boc_description (desc_name) VALUES (:desc_name)");
+                $insertStmt->execute([':desc_name' => $descriptionName]);
+            }
+        }
+
+        // Commit the transaction
+        $pdo->commit();
+
+        return true;
+    } catch (Exception $e) {
+        // Rollback the transaction
+        $pdo->rollBack();
+        error_log("Type Processing Error: " . $e->getMessage());
+        return false;
+    }
+}
+
+
+
+
+
+//
+// handler to check if an item has been processed
+if (isset($_POST['action']) && $_POST['action'] === 'check_item_processed') {
+    $soNumber = $_POST['so_number'];
+    $itemNo = $_POST['item_no'];
+    $qty = $_POST['qty'];
+    
+    // Check if the item exists in item_boc_header
+    $stmt = $pdo->prepare("SELECT COUNT(*) as count 
+        FROM item_boc_header 
+        WHERE so_number = :so_number 
+        AND boc_item_no = :item_no 
+        AND boc_qty = :qty");
+    $stmt->execute([
+        ':so_number' => $soNumber,
+        ':item_no' => $itemNo,
+        ':qty' => $qty
+    ]);
+    
+    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+    
+    // Send JSON response
+    header('Content-Type: application/json');
+    echo json_encode([
+        'processed' => $result['count'] > 0
+    ]);
+    exit;
+}
+
+// handler for partial BOC item processing
+if (isset($_POST['action']) && $_POST['action'] === 'process_partial_boc_items') {
+    try {
+        // Decode the partial items
+        $partialItems = json_decode($_POST['partial_items'], true);
+        
+        foreach ($partialItems as $item) {
+            // Insert into item_boc_header
+            $stmt = $pdo->prepare("INSERT INTO item_boc_header (so_number, boc_item_no, boc_qty) VALUES (:so_number, :item_no, :qty)");
+            $stmt->execute([
+                ':so_number' => $item->soNumber,
+                ':item_no' => $item->itemNo,
+                ':qty' => $item->qty
+            ]);
+            
+            // Insert into item_boc_body
+            $stmt = $pdo->prepare("INSERT INTO item_boc_body (so_number, boc_item_no, boc_qty) VALUES (:so_number, :item_no, :qty)");
+            $stmt->execute([
+                ':so_number' => $item->soNumber,
+                ':item_no' => $item->itemNo,
+                ':qty' => $item->qty
+            ]);
+        }
+        
+        // Send success response
+        echo json_encode(['success' => true, 'message' => 'Items inserted successfully.']);
+    } catch (Exception $e) {
+        // Handle error
+        echo json_encode(['success' => false, 'message' => 'Error inserting items: ' . $e->getMessage()]);
+    }
+    exit;
+}
+
+
+//
+// handler to check if an item has been processed
+// if (isset($_POST['action']) && $_POST['action'] === 'check_item_processed') {
+//     $soNumber = $_POST['so_number'];
+//     $itemNo = $_POST['item_no'];
+//     $qty = $_POST['qty'];
+    
+//     // Check if the item exists in item_boc_header
+//     $stmt = $pdo->prepare("SELECT COUNT(*) as count 
+//         FROM item_boc_header 
+//         WHERE so_number = :so_number 
+//         AND boc_item_no = :item_no 
+//         AND boc_qty = :qty");
+//     $stmt->execute([
+//         ':so_number' => $soNumber,
+//         ':item_no' => $itemNo,
+//         ':qty' => $qty
+//     ]);
+//     $result = $stmt->fetch(PDO::FETCH_ASSOC);
+    
+//     echo json_encode(['processed' => $result['count'] > 0]);
+// }
+
+?>
+

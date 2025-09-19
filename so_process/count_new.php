@@ -1,0 +1,7 @@
+<?php
+		include("../connection/connection.php");
+		$sql_checkSo = "Select count(i.item_number) from item i LEFT JOIN so_number s ON i.so_number = s.so_number  WHERE s.status='pending' and i.send_date IS NULL";
+		$result = mysqli_query($con,$sql_checkSo);
+		$row = mysqli_fetch_row($result);
+		echo $row[0];
+

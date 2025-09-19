@@ -1,0 +1,33 @@
+WAREHOUSE
+  tab1(mytable) -> FOR RECEIVING , tab6 -> LINE ITEMS, tab7 -> SO BASE
+ ✔ Create another table to base on the SO NUMBER to PO NUMBER name it tab7 and table7 @created(24-07-08 09:01) @done (24-07-09 20:24)
+ ✔ Create and find the best query to use in the tab 7 or table 7 @created(24-07-08 15:28) @done (24-07-09 20:24)
+ ✔ Change name for table 6 and 7 the btn names @created(24-07-08 17:52) @done (24-07-10 14:55)
+ ✔ Also check the dashboard the count to where to base at po or so? @created(24-07-09 08:15) @done (24-07-10 14:55)
+ ✔ Check if needed to create new file or retain the mer_so_item.php or rename it @created(24-07-09 08:51) @done (24-07-09 09:07)
+ ✘ Try to make the ul better  @created(24-07-09 08:54) @cancelled (24-07-09 09:07)
+ ✔ Change name of mer_so_item.php to mer_po_base.php and add another one name mer_so_base.php @created(24-07-09 09:08) @done (24-07-09 09:08)
+ ✔ Change mere.php to switch case @created(24-07-09 11:08) @done (24-07-09 20:24)
+ ✔ Check the validation for mer_rr in tab6(line items) @created(24-07-09 12:56) @done (24-07-10 16:22)
+ ✘ Check all validation later @created(24-07-09 14:53) @cancelled (24-07-10 16:21)
+ ✘ Something wrong with the rr list check the issue @created(24-07-09 17:30) @cancelled (24-07-10 16:21)
+ ✔ The so based is not completed yet mali yun output meron kulang na item numbers @created(24-07-09 17:23) @done (24-07-09 20:24)
+ ✔ temporary place the table7 show data as DISTINCT to prevent duplication @created(24-07-09 17:44) @done (24-07-09 17:44)
+ ✔ Chnage the base to mer_ppic on the mer_po @created(24-07-09 17:48) @done (24-07-09 20:41)
+ ✔ Re-count the side bar to use as line items instead @created(24-07-10 08:40) @done (24-07-10 14:56)
+ ✔ Re code table 7 @created(24-07-10 08:59) @done (24-07-10 14:55)
+ ✔ Remove the Unecassary checkbox in the tab 1 and 7 @created(24-07-10 14:56) @done (24-07-10 16:21)
+ ✔ Check the triggering of mer_rr and its validation of the existing @created(24-07-10 15:03) @done (24-07-10 16:21)
+ ✘ validation is confusing @created(24-07-10 15:55) @cancelled (24-07-10 16:21)
+ ✔ Isa lang na pasok na mycheckbox sa table 7 @created(24-07-10 16:46) @done (24-07-10 16:52)
+Reminders
+ In the rr_list the lock can be a history that cannot be deleted unless it 100% completed to the last department
+SOME QUESTIONS
+ what the connection will became between in this table1 and table7
+ in the so base is all the po number under of that so will be completed?
+ do they still use partial or completed
+
+Analysis
+ kung ang po base(FOR RECEIVING) mag change nan status as completed once na lahat nan
+ ~ kapag partial update mer_ppic base on so,item and po
+   #check mer_rr is it exist if it is insert and kapag meron na echo already exist

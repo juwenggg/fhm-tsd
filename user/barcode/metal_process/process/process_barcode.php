@@ -1,0 +1,12 @@
+********TEMPLATES************
+https://bootstrapmade.com/demo/Bikin/
+https://bootstrapmade.com/demo/Arsha/
+https://bootstrapmade.com/demo/Medicio/
+https://bootstrapmade.com/demo/Day/
+https://bootstrapmade.com/demo/Flexor/
+https://bootstrapmade.com/demo/Sailor/
+https://bootstrapmade.com/demo/Valera/
+https://bootstrapmade.com/demo/Company/
+https://bootstrapmade.com/demo/eNno/
+https://bootstrapmade.com/demo/Ninestars/
+https://bootstrapmade.com/demo/Shuffle/

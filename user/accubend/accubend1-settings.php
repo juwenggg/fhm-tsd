@@ -1,0 +1,167 @@
+<?php
+  session_start();
+  include("../../connection/connection.php");
+  if(isset($_SESSION['username'])&&$_SESSION['department']=="accubend1"){
+	  include("include/cookie.php");
+	  include("include/functions.php");
+?>
+
+  <div class="container-fluid">
+    <div class="row-fluid">
+      <div class="span12">
+        <div class="widget-box">
+          <div class="widget-title"> <span class="icon"><i class="  icon-cog"></i> </span>
+            <h5>Change Username</h5>
+          </div>
+			<div class="widget-content">
+            	<form action="" method="post" class="form-horizontal" >
+              <div class="control-group">
+                  <label class="control-label">USERNAME :</label>
+                  <div class="controls">
+                    <span class="add-on bg_lg"></span><input type="text" id="uname" name="uname" /><input type="hidden" name="uid" id="uid" value="<?php echo $_SESSION['id'] ?>">
+                  </div>
+               </div>
+               <div class="form-actions">
+                  <button type="button"  id="btn_submit" name="btn_save" class="btn btn-success">SUBMIT</button>
+                </div>
+                 <p id="errorlogs"></p>
+              </form>
+        	</div>
+      	</div>
+    </div>
+    
+ </div>
+   <div class="row-fluid">
+      <div class="span12">
+        <div class="widget-box">
+          <div class="widget-title"> <span class="icon"> <i class="  icon-cog"></i> </span>
+            <h5>Change Password</h5>
+          </div>
+           <div class="widget-content">
+           	<form action="" method="post" class="form-horizontal" >
+              <div class="control-group">
+                  <label class="control-label">NEW PASSWORD :</label>
+                  <div class="controls">
+                    <span class="add-on bg_lg"></span><input type="password" id="npw" name="npw" />
+                  </div>
+               </div>
+               <div class="control-group">
+                  <label class="control-label">CONFIRM PASSWORD :</label>
+                  <div class="controls">
+                    <span class="add-on bg_lg"></span><input type="password" id="cpw" name="cpw" />
+                  </div>
+               </div>
+               <div class="control-group">
+                  <label class="control-label">OLD PASSWORD :</label>
+                  <div class="controls">
+                    <span class="add-on bg_lg"></span><input type="password" id="opw" name="opw" />
+                  </div>
+               </div>
+               <div class="form-actions">
+                  <button type="button"  id="btn_save" name="btn_save" class="btn btn-success">SUBMIT</button>
+                </div>
+                 <p id="errorlogs"></p>
+              </form>
+           </div>
+      </div>
+ 	</div>
+   </div>
+  </div>
+
+<script>
+$(document).ready(function(){
+		$("#btn_submit").click(function(){
+			var uname = $('#uname').val();
+			var uid = $('#uid').val();
+			if(uname==""||uname==0){
+				alert("Please input new username!");
+			}else if(uname.length<=4){
+				alert("Username should greater than 4 characters long!");
+			}else{
+				getUname(function(data){
+					if(data==1){
+						alert("Username was already exist!");
+					}else{
+						$.ajax({
+							type:'POST',
+							url:'process/updateUname.php',
+							data:{uname:uname,uid:uid},
+							success:function(data){
+									alert("Successfully Updated!");
+									$('#uname').val("")
+							}
+						})
+					}
+				},uname)
+				
+			}
+		})
+		
+		$("#btn_save").click(function(){
+			var npw = $('#npw').val();
+			var cpw = $('#cpw').val();
+			var opw = $('#opw').val();
+			var uid = $('#uid').val();
+			if(npw==""||npw==0&&cpw==""||cpw==0&&opw==""||opw==0){
+				alert("Please complete the form!");
+			}else if(npw.length<5||cpw.length<5||opw.length<5){
+				alert("It should greater than 4 characters long!");
+			}else if(npw!=cpw){
+				alert("Your password didnt match!");
+			}else{
+				getOldPw(function(data){
+					if(data!=opw){
+						alert("Your input to old password was wrong!")
+					}else{
+						$.ajax({
+							type:'POST',
+							url:'process/updatePw.php',
+							data:{npw:npw,uid:uid},
+							success:function(data){
+								if(data){
+									alert("Successfully Updated!");
+									window.location ="./../logout.php";
+								}
+							}
+						})
+					}
+				},uid)
+				
+			}
+		})
+		
+		
+		function getOldPw(callback,id){
+		  $.ajax({
+			  type:'post',
+			  url:'process/getOldPw.php',
+			  data:{id:id},
+			  cache: false,
+			  success:function(data){
+				  callback(data);
+			  }	
+		  })
+	  }
+	  
+	  function getUname(callback,id){
+		  $.ajax({
+			  type:'post',
+			  url:'process/getUname.php',
+			  data:{id:id},
+			  cache: false,
+			  success:function(data){
+				  callback(data);
+			  }	
+		  })
+	  }
+	
+})
+</script>
+<?php
+  }else{
+	  header("location:../index.php");
+  }
+?>
+
+</body>
+</html>

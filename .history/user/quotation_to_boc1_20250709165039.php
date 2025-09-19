@@ -1,0 +1,1947 @@
+<?php
+session_start();
+include("../connection/connection.php");
+require 'vendor/autoload.php';
+
+// Autoload classes
+
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+
+$engr = $_SESSION['id'];
+
+if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
+    include("include/cookie.php");
+
+
+?>
+    <!DOCTYPE html>
+    <html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>BOC Data Extraction</title>
+        <link rel="stylesheet" href="css/bootstrap.min.css" />
+        <link rel="stylesheet" href="css/bootstrap-responsive.min.css" />
+        <link rel="stylesheet" href="css/uniform.css" />
+        <link rel="stylesheet" href="css/select2.css" />
+        <link rel="stylesheet" href="css/matrix-style.css" />
+        <link rel="stylesheet" href="css/matrix-media.css" />
+        <link rel="stylesheet" href="css/datepicker.css" />
+        <link href="font-awesome/css/font-awesome.css" rel="stylesheet" />
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+        <!-- STYLE SHEET -->
+        <link rel="stylesheet" href="./tsd/css/quotation_to_boc.css">
+
+        <!--for swal -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.18/dist/sweetalert2.min.css">
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.18/dist/sweetalert2.all.min.js"></script>
+
+        <!-- Includes all JS & CSS for the JavaScript Data Grid -->
+        <!-- <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@30.0.0/dist/ag-grid-community.min.js"></script> -->
+        <script src="https://cdn.jsdelivr.net/npm/ag-grid-community/dist/ag-grid-community.min.js"></script>
+        <style>
+        </style>
+    </head>
+
+    <body>
+        <!--Header-part-->
+        <div id="header">
+            <h1><a href="index.php">Dashboard</a></h1>
+        </div>
+        <!--close-Header-part-->
+
+        <?php include("include/header.php"); ?>
+        <?php include("include/sidebar.php"); ?>
+        <!--main-container-part-->
+        <div id="content">
+            <div id="content-header">
+                <?php include("include/home.php") ?>
+            </div>
+            <div class="text-center">
+                <h3>Generate BOC</h3>
+            </div>
+            <div class="container-fluid">
+                <div class="row-fluid">
+                    <div class="span6">
+                        <div class="widget-box" style="width: 100%; margin-right: 0rem;">
+                            <div class="widget-title"> <span class="icon"> <i class="icon-info-sign"></i> </span>
+                                <h5>Form</h5>
+                            </div>
+                            <!-- SELECT SO NUMBER -->
+                            <div class="widget-content">
+                                <form action="" method="POST" class="form-horizontal">
+                                    <div class="control-group">
+                                        <label class="control-label">SELECT SO NUMBER :</label>
+
+                                        <div class="controls">
+                                            <!-- <input type="text" id="" value="<?php echo $engr; ?>" /> -->
+                                            <select name="so_number" id="text_so_number" class="span10">
+                                                <option value="">----------------------------------</option>
+
+
+                                                <?php
+                                                // Assuming $con is your database connection object created like this:
+                                                // $con = new mysqli($host, $username, $password, $dbname);
+
+                                                // $sql_getSo = "SELECT DISTINCT so_number FROM item_boc_header";
+                                                $sql_getSo = "SELECT DISTINCT ibh.so_number
+                                                                FROM item_boc_header ibh
+                                                                JOIN item i
+                                                                ON ibh.so_number = i.so_number
+                                                                WHERE i.engineer_id = '$engr'";
+                                                $stmt = $con->prepare($sql_getSo);
+
+                                                if ($stmt) {
+                                                    // Execute the prepared statement 
+                                                    $stmt->execute();
+
+                                                    // Bind the result to a variable
+                                                    $stmt->bind_result($so_number);
+
+                                                    // Fetch and display the results
+                                                    while ($stmt->fetch()) {
+                                                ?>
+                                                        <option value="<?php echo $so_number; ?>"><?php echo $so_number; ?></option>
+                                                <?php
+                                                    }
+
+                                                    // Close the statement
+                                                    $stmt->close();
+                                                }
+                                                ?>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="control-group">
+                                        <label class="control-label">PROJECT NAME</label>
+                                        <div class="controls">
+                                            <span class="add-on bg_lg"></span><input type="text" id="project_name" class="span10" name="project_name" readonly />
+                                        </div>
+                                    </div>
+                                    <div class="control-group">
+                                        <label class="control-label">CUSTOMER NAME</label>
+                                        <div class="controls">
+                                            <span class="add-on bg_lg"></span><input type="text" id="cust_name" class="span10" name="cust_name" readonly />
+                                        </div>
+                                    </div>
+
+
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="span6">
+                        <div class="widget-box" style="width: 100%; margin-right: 0rem;">
+                            <div class="widget-title"> <span class="icon"> <i class="icon-info-sign"></i> </span>
+                                <h5>Buttons</h5>
+                            </div>
+                            <div class="widget-content">
+                                <div class="control-group">
+                                    <form method="post">
+                                        <div class="control-group">
+                                            <div class="controls" style="text-align: center; margin: 1rem;">
+                                                <button type="submit" name="generate_excel" class="btn btn-primary"
+                                                    id="generate-excel">Generate
+                                                    BOC</button>
+                                                <button type="submit" name="generate-addendum" class="btn btn-primary"
+                                                    id="generate-addendum">Generate
+                                                    Addendum</button>
+
+                                                <button type="submit" name="save" class="btn btn-success" id="save">Save</button>
+                                                <!-- <button type="button" name="add-row" class="btn btn-warning" id="add-row">Add Row</button> -->
+                                                <button type="button" name="reported" class="btn btn-danger" id="reported">Reported
+                                                    Missing Components <span id="reported-count"
+                                                        style="font-weight: bold; color: black;"></span></button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div class="span12">
+                        <div class="widget-box">
+                            <div class="widget-title"> <span class="icon"> <i class="icon-th"></i> </span>
+                                <h5>BOC Items</h5>
+                            </div>
+                            <div class="widget-content">
+                                <ul class="nav nav-tabs">
+                                    <li class="active"><a href="#tab1" data-toggle="tab">BOC Items</a></li>
+                                    <li><a href="#tab2" data-toggle="tab">BOC Item Partial</a></li>
+                                    <li><a href="#tab3" data-toggle="tab">Addendum Items</a></li>
+                                </ul>
+                                <div class="tab-content">
+                                    <div class="tab-pane active" id="tab1">
+                                        <div class="table-container">
+                                            <div id="final-items-table-div">
+                                                <table class="table table-bordered table-striped" style="width: 100%;" id="final-items-table">
+                                                    <thead style="position: sticky; top: 0;">
+                                                        <tr>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                </th>
+                                                            <th rowspan="3"
+                                                                style="width: 30px; border-bottom: 5px solid #8c8c8c !important;">
+                                                                <input type="checkbox" id="select-all-items">
+                                                            </th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                No.</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Type</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Model</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Ordering Code</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Description</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Brand</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Partial</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Remaining</th>
+                                                            <th style="font-size: .75rem; font-weight: bold; ">Item #</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th style="font-size: .75rem; font-weight: bold; position: sticky; left: 1500px; background-color: #fff; z-index: 1; border-right: 5px solid #8c8c8c !important;">QTY</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th
+                                                                style="font-size: .75rem; font-weight: bold; background-color: #daeef3; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 1500px; z-index: 1; border-right: 5px solid #8c8c8c !important;">
+                                                                Total</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <!-- Items will be populated here via AJAX -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div><div class="tab-pane" id="tab2">
+                                        <div class="table-container">
+                                            <div id="partial-items-table-div">
+                                                <table class="table table-bordered table-striped" style="width: 100%;" id="partial-items-table">
+                                                    <thead style="position: sticky; top: 0;">
+                                                        <tr>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                </th>
+                                                            <th rowspan="3"
+                                                                style="width: 30px; border-bottom: 5px solid #8c8c8c !important;">
+                                                                <input type="checkbox" id="select-all-items">
+                                                            </th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                No.</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Type</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Model</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Ordering Code</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Description</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Brand</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Partial</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                Remaining</th>
+                                                            <th style="font-size: .75rem; font-weight: bold; ">Item #</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th style="font-size: .75rem; font-weight: bold; position: sticky; left: 1500px; background-color: #fff; z-index: 1; border-right: 5px solid #8c8c8c !important;">QTY</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th
+                                                                style="font-size: .75rem; font-weight: bold; background-color: #daeef3; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 1500px; z-index: 1; border-right: 5px solid #8c8c8c !important;">
+                                                                Total</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <!-- Items will be populated here via AJAX -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane" id="tab3">
+                                        <div class="table-container">
+                                            <div id="addendum-items-table">
+                                                <table class="table table-bordered table-striped" style="width: 100%;">
+                                                    <thead style="position: sticky; top: 0;">
+                                                        <tr>
+                                                            <th rowspan="3"
+                                                                style="width: 30px; border-bottom: 5px solid #8c8c8c !important;">
+                                                                <input type="checkbox" id="select-all-addendum-items">
+                                                            </th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                NO</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                SYMBOL</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                ORDERING CODE</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                DESCRIPTION</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                BRAND</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                ADDITIVE/DEDUCTIVE</th>
+                                                            <th rowspan="3"
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                TOTAL (NEW)</th>
+                                                            <th style="font-size: .75rem; font-weight: bold; ">ITEM #</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th style="font-size: .75rem; font-weight: bold; ">QTY</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <th
+                                                                style="font-size: .75rem; font-weight: bold; background-color: #daeef3; border-bottom: 5px solid #8c8c8c !important;">
+                                                                TOTAL (OLD)</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <!-- Items will be populated here via AJAX -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+
+            
+
+            <!-- Modal for Missing Components -->
+            <div class="modal fade" id="missingComponentsModal" tabindex="-1"
+                aria-labelledby="missingComponentsModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content">
+                        <button type="button" class="close" style="font-size: 30px;"
+                            data-dismiss="modal">&times;</button>
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="missingComponentsModalLabel">Missing Components</h5>
+                        </div>
+                        <div class="modal-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr class="bg-light">
+                                            <th style="text-align: center;">SO Number</th>
+                                            <th style="text-align: center;">Item Number</th>
+                                            <th>Category</th>
+                                            <th>Description</th>
+                                            <th style="text-align: center;">Missing Quantity</th>
+                                            <th>Remarks</th>
+                                            <th style="text-align: center;">Date Reported</th>
+                                            <th style="text-align: center;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="missing-items-data">
+                                        <!-- Data will be loaded here via AJAX -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+    <!-- JQUERY CODES -->
+        <script>
+            $(document).ready(function() {
+
+                let handler = "./tsd/handler/handler.php";
+                
+                // When SO number changes, So details will be fetched
+                $('#text_so_number').change(function() {
+                    let so_number = $(this).val();
+
+                    // alert(so_number);
+
+                    $.ajax({
+                        url: handler,
+                        type: 'POST',
+                        data: {
+                            so_number: so_number,
+                            get_so_details: true
+                        },
+                        dataType: 'json',
+                        success: function(response) {
+                            console.log(response);
+                            if (response.success) {
+                                // alert("Success");
+                                $('#project_name').val(response.project_name);
+                                $('#cust_name').val(response.cust_name);
+                            } 
+                            else {
+                                alert('Sales order not found.');
+                            }
+
+                            var tbody = $('#final-items-table tbody');
+                            tbody.empty();
+
+                            var partialTbody = $('#partial-items-table tbody');
+                            partialTbody.empty();
+
+                            // Process Addendum Items (tab3)
+                            var addendumTbody = $('#tab3 tbody');
+                            addendumTbody.empty();
+
+                            var panelNames = [];
+                            var itemNumbers = [];
+                            var itemPanelMap = {};
+                            var matrix = {};
+                            var addendumData = response.addendums || {};
+
+                            // First pass: collect and organize data
+                            response.items.forEach(function (item) {
+                                var key = item.comp_partial_qty + '|' + // added by jowee
+                                    item.boc_type + '|' +
+                                    item.boc_model + '|' +
+                                    item.boc_ord_code + '|' +
+                                    item.boc_description + '|' +
+                                    item.boc_brand;
+
+                                // Initialize matrix entry if not exists
+                                if (!matrix[key]) {
+                                    matrix[key] = {
+                                        id: item.id,
+                                        partial: item.comp_partial_qty, // added by jowee
+                                        type: item.boc_type,
+                                        model: item.boc_model,
+                                        ord_code: item.boc_ord_code,
+                                        description: item.boc_description,
+                                        brand: item.boc_brand,
+                                        items: {},
+                                        panels: {}
+                                    };
+                                }
+
+                                // Track unique item numbers and panel names
+                                if (!itemNumbers.includes(item.boc_item_no)) {
+                                    itemNumbers.push(item.boc_item_no);
+                                    itemPanelMap[item.boc_item_no] = item.boc_panel_name;
+                                }
+                                if (!panelNames.includes(item.boc_panel_name)) {
+                                    panelNames.push(item.boc_panel_name);
+                                }
+
+                                // Create a unique key for this item and panel combination
+                                var itemPanelKey = item.boc_item_no + '|' + item.boc_panel_name;
+
+                                // Sum up initial quantities for same items in same panel before multiplication
+                                if (!matrix[key].items[itemPanelKey]) {
+                                    matrix[key].items[itemPanelKey] = {
+                                        item_no: item.boc_item_no,
+                                        qty: item.boc_qty,
+                                        panel: item.boc_panel_name,
+                                        initial_qty: item.boc_item_qty,
+                                        grouped_items: [item]
+                                    };
+
+                                    // Store the original quantity from latest addendum if available
+                                    if (addendumData[item.id]) {
+                                        matrix[key].items[itemPanelKey].orig_qty = addendumData[item.id].boc_orig_qty;
+                                        matrix[key].items[itemPanelKey].diff_qty = addendumData[item.id].boc_dif_qty;
+                                    } else {
+                                        // If no addendum exists, current quantity is the original
+                                        matrix[key].items[itemPanelKey].orig_qty = item.boc_item_qty;
+                                        matrix[key].items[itemPanelKey].diff_qty = 0;
+                                    }
+                                } else {
+                                    // Add to existing initial quantity
+                                    matrix[key].items[itemPanelKey].initial_qty += item.boc_item_qty;
+                                    matrix[key].items[itemPanelKey].grouped_items.push(item);
+
+                                    // Update with addendum data if available
+                                    if (addendumData[item.id]) {
+                                        matrix[key].items[itemPanelKey].orig_qty =
+                                            (matrix[key].items[itemPanelKey].orig_qty || 0) + addendumData[item.id].boc_orig_qty;
+                                        matrix[key].items[itemPanelKey].diff_qty =
+                                            (matrix[key].items[itemPanelKey].diff_qty || 0) + addendumData[item.id].boc_dif_qty;
+                                    } else {
+                                        matrix[key].items[itemPanelKey].orig_qty =
+                                            (matrix[key].items[itemPanelKey].orig_qty || 0) + item.boc_item_qty;
+                                    }
+                                }
+
+                                // Calculate final quantity after grouping
+                                matrix[key].items[itemPanelKey].calculated_qty =
+                                    matrix[key].items[itemPanelKey].initial_qty *
+                                    matrix[key].items[itemPanelKey].qty;
+
+                                // Update panel totals with new calculated quantity
+                                matrix[key].panels[item.boc_panel_name] =
+                                    matrix[key].items[itemPanelKey].calculated_qty;
+                            });
+
+                            // Rest of your existing code for sorting and rendering remains the same
+                            itemNumbers.sort(function (a, b) {
+                                return parseInt(a) - parseInt(b);
+                            });
+
+                            var sortedMatrix = Object.values(matrix).sort(function (a, b) {
+                                const typeOrder = ['VCB', 'ACB', 'MCCB', 'MCB'];
+                                const aIndex = typeOrder.indexOf(a.type);
+                                const bIndex = typeOrder.indexOf(b.type);
+                                if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+                                if (aIndex !== -1) return -1;
+                                if (bIndex !== -1) return 1;
+                                return a.type.localeCompare(b.type);
+                            });
+
+                            // Sort panel names based on the sorted item numbers
+                            panelNames = itemNumbers.map(function (itemNo) {
+                                return itemPanelMap[itemNo];
+                            });
+
+                            // Remove duplicates while preserving order
+                            panelNames = [...new Set(panelNames)];
+
+                            // Render the table
+                            var rowNum = 1;
+                            sortedMatrix.forEach(function (item) {
+                                // Calculate row total
+                                var rowTotal = Object.values(item.items).reduce((sum, itemData) =>
+                                    sum + itemData.calculated_qty, 0);
+
+                                // var total_remaining = rowTotal - item.partial;
+                                var total_remaining = rowTotal - item.partial;
+
+                                // Create row HTML
+                                var rowHtml = `<tr 
+                                    data-id="${item.id}"
+                                    data-orig-type="${item.type}"
+                                    data-orig-model="${item.model}"
+                                    data-orig-ord-code="${item.ord_code}"
+                                    data-orig-description="${item.description}"
+                                    data-orig-brand="${item.brand}"
+                                    data-orig-partial="${item.partial}">
+                                    <td style="width: 30px; text-align: center; vertical-align: middle;">
+                                        <button class="btn btn-sm delete-row-btn ml-2" style="margin-left: 5px; background: transparent; border: none;" data-item-id="${item.id}">
+                                            <i class="fas fa-trash" style="color: red;"></i>
+                                        </button>
+                                    </td>
+                                    <td style="width: 30px; text-align: center; vertical-align: middle;">
+                                        <input type="checkbox" class="item-checkbox" data-item-id="${item.id}">
+                                    </td>
+                                    <td style="text-align: center; vertical-align: middle;">${rowNum++}</td>
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="type-list">${item.type}</td>
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="model-list">${item.model}</td>
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false">${item.ord_code}</td>  
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="description-list">${formatDescription(item.description)}</td>
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="brand-list">${item.brand}</td>
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false">${item.partial}</td>  
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false">${total_remaining}</td>
+                                    <td style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle;">${rowTotal}</td>`;
+
+                                // Add columns for each item number
+                                itemNumbers.forEach(function (itemNo) {
+                                    // Find the calculated qty for this item number
+                                    var columnValue = '';
+                                    Object.values(item.items).forEach(function (itemData) {
+                                        if (itemData.item_no === itemNo) {
+                                            columnValue = itemData.calculated_qty;
+                                        }
+                                    });
+                                    rowHtml += `<td style="text-align: center; vertical-align: middle;">${columnValue}</td>`;
+                                });
+
+                                rowHtml += '</tr>';
+                                tbody.append(rowHtml);
+                            });
+
+                            // Render the table for partial-items-table
+                            var partialRowNum = 1;
+                            sortedMatrix.forEach(function (item) {
+                                // Calculate row total
+                                var rowTotal = Object.values(item.items).reduce((sum, itemData) =>
+                                    sum + itemData.calculated_qty, 0);
+
+                                // var total_remaining = rowTotal - item.partial;
+                                var total_remaining = rowTotal - item.partial;
+
+                                // Create row HTML
+                                var rowHtml = `<tr 
+                                    data-id="${item.id}"
+                                    data-orig-type="${item.type}"
+                                    data-orig-model="${item.model}"
+                                    data-orig-ord-code="${item.ord_code}"
+                                    data-orig-description="${item.description}"
+                                    data-orig-brand="${item.brand}"
+                                    data-orig-partial="${item.partial}">
+                                    <td style="width: 30px; text-align: center; vertical-align: middle;">
+                                        <button class="btn btn-sm delete-row-btn ml-2" style="margin-left: 5px; background: transparent; border: none;" data-item-id="${item.id}">
+                                            <i class="fas fa-trash" style="color: red;"></i>
+                                        </button>
+                                    </td>
+                                    <td style="width: 30px; text-align: center; vertical-align: middle;">
+                                        <input type="checkbox" class="item-checkbox" data-item-id="${item.id}">
+                                    </td>
+                                    <td style="text-align: center; vertical-align: middle;">${partialRowNum++}</td>
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="type-list">${item.type}</td>
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="model-list">${item.model}</td>
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false">${item.ord_code}</td>  
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="description-list">${formatDescription(item.description)}</td>
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="brand-list">${item.brand}</td>
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false">${item.partial}</td>  
+                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false">${total_remaining}</td>
+                                    <td style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle;">${rowTotal}</td>`;
+
+                                // Add columns for each item number
+                                itemNumbers.forEach(function (itemNo) {
+                                    // Find the calculated qty for this item number
+                                    var columnValue = '';
+                                    Object.values(item.items).forEach(function (itemData) {
+                                        if (itemData.item_no === itemNo) {
+                                            columnValue = itemData.calculated_qty;
+                                        }
+                                    });
+                                    rowHtml += `<td style="text-align: center; vertical-align: middle;">${columnValue}</td>`;
+                                });
+
+                                rowHtml += '</tr>';
+                                partialTbody.append(rowHtml);
+                            });
+
+                            $.ajax({
+                                url: handler,
+                                type: 'POST',
+                                data: { action: 'get_recomm' },
+                                dataType: 'json',
+                                success: function (response) {
+                                    // Create a datalist with brand
+                                    var brandListHtml = '<datalist id="brand-list">';
+                                    response.brands.forEach(function (brand) {
+                                        brandListHtml += `<option value="${brand.brand_name}">`;
+                                    });
+                                    brandListHtml += '</datalist>';
+
+                                    // Create a datalist with type
+                                    var typeListHtml = '<datalist id="type-list">';
+                                    response.types.forEach(function (type) {
+                                        typeListHtml += `<option value="${type.type_name}">`;
+                                    });
+                                    typeListHtml += '</datalist>';
+
+                                    // Create a datalist with model
+                                    var modelListHtml = '<datalist id="model-list">';
+                                    response.models.forEach(function (model) {
+                                        modelListHtml += `<option value="${model.model_name}">`;
+                                    });
+                                    modelListHtml += '</datalist>';
+
+                                    // Create a datalist with description
+                                    var descriptionListHtml = '<datalist id="description-list">';
+                                    response.descriptions.forEach(function (description) {
+                                        descriptionListHtml += `<option value="${description.desc_name}">`;
+                                    });
+                                    descriptionListHtml += '</datalist>';
+
+                                    // Append the datalists to the body if they don't exist
+                                    if ($('#brand-list').length === 0) {
+                                        $('body').append(brandListHtml);
+                                    }
+                                    if ($('#type-list').length === 0) {
+                                        $('body').append(typeListHtml);
+                                    }
+                                    if ($('#model-list').length === 0) {
+                                        $('body').append(modelListHtml);
+                                    }
+                                    if ($('#description-list').length === 0) {
+                                        $('body').append(descriptionListHtml);
+                                    }
+
+                                    // Make specific columns editable
+                                    $('#final-items-table tbody tr').each(function () {
+                                        // Select only Type, Model, Description, and Brand columns
+                                        var editableColumns = [2, 3, 4, 5, 6, 7, 8, 9]; // Column indices (0-based)
+
+                                        $(this).find('td').each(function (index) {
+
+                                            // Make cells navigable using arrow keys
+                                            var $editableCells = $('#final-items-table tbody tr td input.form-control');
+                                            var currentIndex = 0;
+
+                                            // Check if this is an editable column
+                                            if (editableColumns.includes(index)) {
+                                                var currentText = $(this).text().trim();
+
+                                                // Handle Type column (index 2)
+                                                if (index === 3) { // Type column
+                                                    $(this).html(`
+                                                    <input type="text" value="${currentText}" 
+                                                        class="form-control" 
+                                                        list="type-list"
+                                                        style="width: 80%;
+                                                        background: transparent;
+                                                        border: none;
+                                                        -webkit-box-shadow: none;
+                                                        -moz-box-shadow: none;
+                                                        text-align: center;"
+                                                    >
+                                                `);
+                                                } else if (index === 7) { // Brand column
+                                                    $(this).html(`
+                                                    <input type="text" value="${currentText}" 
+                                                        class="form-control" 
+                                                        list="brand-list"
+                                                        style="width: 80%;
+                                                        background: transparent;
+                                                        border: none;
+                                                        -webkit-box-shadow: none;
+                                                        -moz-box-shadow: none;
+                                                        text-align: center;"
+                                                    >
+                                                `);
+
+                                                } else if (index === 4) { // Model column
+                                                    $(this).html(`
+                                                    <input type="text" value="${currentText}"
+                                                        class="form-control"
+                                                        list="model-list"
+                                                        style="width: 80%;
+                                                        background: transparent;
+                                                        border: none;
+                                                        -webkit-box-shadow: none;
+                                                        -moz-box-shadow: none;
+                                                        text-align: center;"
+                                                    >
+                                                `);
+
+                                                } else if (index === 6) { // Description column
+                                                    $(this).html(`
+                                                        <div class="description-container">
+                                                            <div class="original-description-wrapper" style="display: flex; flex-direction: row; align-items: center; margin-bottom: 5px;">
+                                                                <textarea
+                                                                    class="form-control original-description"
+                                                                    id="original-description"
+                                                                    style="overflow: hidden; width: 100%; background: transparent; border: none; box-shadow: none;"
+                                                                    placeholder="Additional Description"
+                                                                    rows="3"
+                                                                    readonly>
+                                                                    ${currentText.startsWith('- ') ? currentText : '- ' + currentText.replace(/<br>/g, '\n')}
+                                                                </textarea>
+
+                                                                <span class="remove-current-description-btn" style="cursor: pointer; margin-left: 10px; display: none;">
+                                                                    <i class="fas fa-minus-circle text-danger"></i>
+                                                                </span>
+                                                                
+                                                            </div>
+                                                            <div class="additional-descriptions-wrapper">
+                                                                <!-- Additional description fields will be added here -->
+                                                            </div>
+                                                        </div>
+                                                    `);
+
+                                                }  else if (index === 8) { // Partial column
+                                                    $(this).html(`
+                                                    
+
+                                                    <div class="partial-container">
+                                                        <div class="original-description-wrapper" style="display: flex; align-items: center; margin-bottom: 5px;">
+                                                            <input class="form-control original-partial" style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" value="${currentText}" type="text">
+                                                            
+                                                        </div>
+                                                    </div>
+                                                `);
+                                                
+                                                }  else if (index === 9) { // Remaining column
+                                                    $(this).html(`
+                                                    
+
+                                                    <div class="partial-container">
+                                                        <div class="original-description-wrapper" style="display: flex; align-items: center; margin-bottom: 5px;">
+                                                            <input class="form-control original-partial" style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" value="${currentText}" type="text" readonly>
+                                                            
+                                                        </div>
+                                                    </div>
+                                                `);
+                                                
+                                                }  else if (index === 10) { // Total column
+                                                    $(this).html(`
+                                                    
+
+                                                    <div class="partial-container">
+                                                        <div class="original-description-wrapper" style="display: flex; align-items: center; margin-bottom: 5px;">
+                                                            <input class="form-control original-partial" style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" value="${currentText}" type="text" readonly>
+                                                            
+                                                        </div>
+                                                    </div>
+                                                `);
+                                                
+                                                } else {
+                                                    // For other columns
+                                                    $(this).html(`
+                                                    <input type="text" value="${currentText}" 
+                                                        class="form-control" 
+                                                        style="width: 80%;
+                                                        background: transparent;
+                                                        border: none;
+                                                        -webkit-box-shadow: none;
+                                                        -moz-box-shadow: none;
+                                                        text-align: center;"
+                                                    >
+                                                `);
+                                                }
+                                            }
+
+                                            // Make cells from column 11 onwards editable (quantity columns)
+                                            if (index >= 11) {
+                                                var currentText = $(this).text().trim();
+                                                $(this).html(`
+                                                <input type="number" 
+                                                    id="item-qty"
+                                                    value="${currentText}" 
+                                                    class="form-control quantity-input" 
+                                                    style="width: 80%;
+                                                    background: transparent;
+                                                    border: none;
+                                                    -webkit-box-shadow: none;
+                                                    -moz-box-shadow: none;
+                                                    text-align: center;"
+                                                    min="0"
+                                                    data-original="${currentText}"
+                                                >
+                                            `);
+                                            }
+                                        });
+
+                                        var $row = $(this);
+                                        var $noColumn = $row.find('td:nth-child(0)');
+
+                                        // delete button functionality
+                                        $row.find('.delete-row-btn').click(function () {
+                                            var $currentRow = $(this).closest('tr');
+                                            var rowId = $currentRow.data('id');
+                                            console.log('Row ID:', rowId);
+
+
+                                            // SweetAlert confirmation
+                                            Swal.fire({
+                                                title: 'Do you want to delete the selected item?',
+                                                icon: 'warning',
+                                                showCancelButton: true,
+                                                confirmButtonColor: '#3085d6',
+                                                cancelButtonColor: '#d33',
+                                                confirmButtonText: 'Yes'
+                                            }).then((result) => {
+                                                if (result.isConfirmed) {
+                                                    // AJAX call to delete the item
+                                                    $.ajax({
+                                                        url: handler,
+                                                        type: 'POST',
+                                                        data: {
+                                                            delete_item: true,
+                                                            item_id: rowId
+                                                        },
+                                                        dataType: 'json',
+                                                        success: function (response) {
+                                                            if (response.status === 'success') {
+                                                                // Remove the row from the table
+                                                                $currentRow.remove();
+
+                                                                // Show success message
+                                                                Swal.fire({
+                                                                    title: 'Deleted!',
+                                                                    text: 'The item has been successfully deleted.',
+                                                                    icon: 'success'
+                                                                });
+                                                                $('#so_number').trigger('change');
+
+                                                            } else {
+                                                                // Show error message
+                                                                Swal.fire({
+                                                                    title: 'Error!',
+                                                                    text: response.message || 'Failed to delete the item.',
+                                                                    icon: 'error'
+                                                                });
+                                                            }
+                                                        },
+                                                        error: function () {
+                                                            Swal.fire({
+                                                                title: 'Error!',
+                                                                text: 'An error occurred while deleting the item.',
+                                                                icon: 'error'
+                                                            });
+                                                        }
+                                                    });
+                                                }
+                                            });
+                                        });
+                                    });
+
+                                    // Make specific columns editable
+                                    $('#partial-items-table tbody tr').each(function () {
+                                        // Select only Type, Model, Description, and Brand columns
+                                        var editableColumns = [8, 9]; // Column indices (0-based)
+
+                                        $(this).find('td').each(function (index) {
+
+                                            // Make cells navigable using arrow keys
+                                            var $editableCells = $('#partial-items-table tbody tr td input.form-control');
+                                            var currentIndex = 0;
+
+                                            // Check if this is an editable column
+                                            if (editableColumns.includes(index)) {
+                                                var currentText = $(this).text().trim();
+
+                                                // Handle Partial column (index 8)
+                                                if (index === 8) { // Partial column
+                                                    $(this).html(`
+                                                    
+
+                                                    <div class="partial-container">
+                                                        <div class="original-description-wrapper" style="display: flex; align-items: center; margin-bottom: 5px;">
+                                                            <input class="form-control original-partial" style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" value="${currentText}" type="text">
+                                                            
+                                                        </div>
+                                                    </div>
+                                                `);
+                                                
+                                                } else {
+                                                    // For other columns
+                                                    $(this).html(`
+                                                    <input type="text" value="${currentText}" 
+                                                        class="form-control" 
+                                                        style="width: 80%;
+                                                        background: transparent;
+                                                        border: none;
+                                                        -webkit-box-shadow: none;
+                                                        -moz-box-shadow: none;
+                                                        text-align: center;"
+                                                        readonly
+                                                    >
+                                                `);
+                                                }
+                                            }
+                                        });
+                                    });
+                                },
+                                error: function () {
+                                    alert('Error fetching brands');
+                                }
+                            });
+
+
+                            // Addendum
+                            var addendumRowNum = 1;
+                            sortedMatrix.forEach(function (item) {
+                                // Calculate total for TOTAL NEW
+                                var rowTotal = Object.values(item.items).reduce((sum, itemData) => sum + itemData.calculated_qty, 0);
+
+                                // Calculate OLD TOTAL from orig_qty multiplied by dynamic header quantity
+                                var oldTotal = Object.values(item.items).reduce((sum, itemData) => {
+                                    // Find the quantity for this item from the dynamic headers
+                                    var headerQty = 1;
+                                    itemNumbers.forEach(function (itemNo) {
+                                        if (itemData.item_no === itemNo) {
+                                            headerQty = itemData.qty;
+                                        }
+                                    });
+
+                                    // Multiply orig_qty by the header quantity
+                                    return sum + (itemData.orig_qty * headerQty);
+                                }, 0);
+
+                                // Calculate total difference for ADDITIVE/DEDUCTIVE column
+                                var totalDiff = Object.values(item.items).reduce((sum, itemData) => sum + (itemData.diff_qty || 0), 0);
+
+                                // Build DESCRIPTION
+                                var descriptionLine2 = [item.model, item.description].filter(Boolean).join(', ');
+                                var descriptionHtml = `<b>${item.type}</b><br>${descriptionLine2}`;
+
+                                // Build the row HTML
+                                var rowHtml = `<tr>
+                                    <td style="width: 30px; text-align: center;">
+                                        <input type="checkbox" class="addendum-checkbox" data-item-id="${item.id}">
+                                    </td>
+                                    <td style="text-align: center;">${addendumRowNum++}</td>
+                                    <td style="text-align: center;">${item.type}</td>
+                                    <td style="text-align: center;">${item.ord_code}</td>
+                                    <td style="text-align: center;">${descriptionHtml}</td>
+                                    <td style="text-align: center;">${item.brand}</td>
+                                    <td style="text-align: center;">`;
+
+                                // Display additive/deductive based on the diff_qty
+                                if (totalDiff > 0) {
+                                    rowHtml += `<span style="color:green">+${totalDiff}</span>`;
+                                } else if (totalDiff < 0) {
+                                    rowHtml += `<span style="color:red">${totalDiff}</span>`;
+                                } else {
+                                    rowHtml += `0`;
+                                }
+
+                                rowHtml += `</td>
+                                    <td style="text-align: center; color:rgb(1, 66, 6); font-weight: bold; text-decoration: underline;">${rowTotal}</td> 
+                                    <td style="text-align: center; background-color: #daeef3;">${oldTotal}</td>`;
+
+                                // Add dynamic columns (TOTAL per item)
+                                itemNumbers.forEach(function (itemNo) {
+                                    var columnValue = '';
+                                    Object.values(item.items).forEach(function (itemData) {
+                                        if (itemData.item_no === itemNo) {
+                                            columnValue = itemData.calculated_qty;
+                                            if (itemData.diff_qty > 0) {
+                                                columnValue = `<span style="color:green; font-weight: bold">${columnValue}</span>`;
+                                            } else if (itemData.diff_qty < 0) {
+                                                columnValue = `<span style="color:red; font-weight: bold">${columnValue}</span>`;
+                                            }
+                                        }
+                                    });
+                                    rowHtml += `<td style="text-align: center;">${columnValue}</td>`;
+                                });
+
+                                rowHtml += '</tr>';
+                                addendumTbody.append(rowHtml);
+                            });
+
+
+                            // Update header rows dynamically
+                            var $thead = $('#final-items-table thead');
+                            var $itemNoRow = $thead.find('tr:nth-child(1)');
+                            var $qtyRow = $thead.find('tr:nth-child(2)');
+                            var $totalRow = $thead.find('tr:nth-child(3)');
+
+                            // Update header rows dynamically for partial-items-table
+                            var $partialThead = $('#partial-items-table thead');
+                            var $partialItemNoRow = $thead.find('tr:nth-child(1)');
+                            var $partialQtyRow = $thead.find('tr:nth-child(2)');
+                            var $partialTotalRow = $thead.find('tr:nth-child(3)');
+
+                            // Update headers for Addendum Items (tab3)
+                            var $tab2Thead = $('#tab3 thead');
+                            var $tab2ItemNoRow = $tab2Thead.find('tr:nth-child(1)');
+                            var $tab2QtyRow = $tab2Thead.find('tr:nth-child(2)');
+                            var $tab2TotalRow = $tab2Thead.find('tr:nth-child(3)');
+
+                            // Clear existing dynamic columns by class
+                            $itemNoRow.find('.dynamic-header').remove();
+                            $qtyRow.find('.dynamic-header').remove();
+                            $totalRow.find('.dynamic-header').remove();
+                            
+                            // Clear existing dynamic columns by class for partial-items-table
+                            $itemNoRow.find('.dynamic-header').remove();
+                            $qtyRow.find('.dynamic-header').remove();
+                            $totalRow.find('.dynamic-header').remove();
+
+                            // Clear existing dynamic headers
+                            $tab2ItemNoRow.find('.dynamic-header').remove();
+                            $tab2QtyRow.find('.dynamic-header').remove();
+                            $tab2TotalRow.find('.dynamic-header').remove();
+
+                            // Add item numbers to the first row with a class
+                            itemNumbers.forEach(function (itemNo) {
+                                $itemNoRow.append($('<th>', {
+                                    class: 'dynamic-header',
+                                    style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
+                                    text: itemNo
+                                }));
+                            });
+
+                            // Populate headers for tab3 Addendum
+                            itemNumbers.forEach(function (itemNo) {
+                                $tab2ItemNoRow.append($('<th>', {
+                                    class: 'dynamic-header',
+                                    style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
+                                    text: itemNo
+                                }));
+                            });
+
+                            // Add qty values to the second row with a class
+                            itemNumbers.forEach(function (itemNo) {
+                                var qtyValue = '-';
+                                sortedMatrix.forEach(function (item) {
+                                    Object.values(item.items).forEach(function (itemData) {
+                                        if (itemData.item_no === itemNo) {
+                                            qtyValue = itemData.qty;
+                                            return;
+                                        }
+                                    });
+                                });
+                                $qtyRow.append($('<th>', {
+                                    class: 'dynamic-header',
+                                    style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
+                                    text: qtyValue
+                                }));
+                            });
+
+                            // Populate headers for tab3 Addendum
+                            itemNumbers.forEach(function (itemNo) {
+                                var qtyValue = '-';
+                                sortedMatrix.forEach(function (item) {
+                                    Object.values(item.items).forEach(function (itemData) {
+                                        if (itemData.item_no === itemNo) {
+                                            qtyValue = itemData.qty;
+                                            return;
+                                        }
+                                    });
+                                });
+                                $tab2QtyRow.append($('<th>', {
+                                    class: 'dynamic-header',
+                                    style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
+                                    text: qtyValue
+                                }));
+                            });
+
+                            // Add panel names to the third row with a class
+                            panelNames.forEach(function (panel) {
+                                $totalRow.append($('<th>', {
+                                    class: 'dynamic-header',
+                                    style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
+                                    text: panel
+                                }));
+                            });
+
+                            // Add panel names for tab3 Addendum
+                            panelNames.forEach(function (panel) {
+                                $tab2TotalRow.append($('<th>', {
+                                    class: 'dynamic-header',
+                                    style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
+                                    text: panel
+                                }));
+                            });
+                        }
+                    });
+                });
+
+// ****************************************************************************************************************************************************************************************
+
+                // Select/Deselect all checkboxes
+                $(document).on('change', '#select-all-items', function () {
+                    $('.item-checkbox').prop('checked', $(this).prop('checked'));
+                });
+
+                // Prevent select-all checkbox from being checked when manually unchecking items
+                $(document).on('change', '.item-checkbox', function () {
+                    var allChecked = $('.item-checkbox').length === $('.item-checkbox:checked').length;
+                    $('#select-all-items').prop('checked', allChecked);
+                });
+
+// ****************************************************************************************************************************************************************************************
+
+                function formatDescription(description) {
+                    // Remove text within parentheses that contains "in lieu"
+                    description = description.replace(/\s*\(.*in\s+lieu.*\)/i, '');
+
+                    // Replace line breaks with <br>
+                    return description.replace(/\n/g, '<br>');
+                }
+
+                // Helper function to format description (if you have one)
+                function formatDescription(description) {
+                    // Remove text within parentheses that contains "in lieu"
+                    description = description.replace(/\s*\(.*in\s+lieu.*\)/i, '');
+                    return description;
+                }
+
+// ****************************************************************************************************************************************************************************************
+
+                // When you select a value from the datalist
+                let currentContainer = null; // Variable to store the current container
+
+                // Listen for Enter key on the container or input
+                $(document).keydown(function (e) {
+                    // Check if the Enter key (keyCode 13) is pressed
+                    if (e.keyCode === 13) {
+                        var $container = $(e.target).closest('.description-container');
+                        currentContainer = $container; // Store the reference to the container
+                        $container.find('.remove-current-description-btn').show();
+                        $('.additional-descriptions-wrapper').find('.remove-description-btn').show();
+                        $('.additional-description-item').find('.remove-description-btn').show();
+                        var $additionalWrapper = $container.find('.additional-descriptions-wrapper');
+
+                        // Add new input field with remove button
+                        var newDescriptionField = `
+                            <input type="text" list="description-list" class="form-control additional-description-selection" 
+                                style="flex-grow: 1; width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" 
+                                placeholder="Select Additional description" title="Select Additional description"
+                            >
+                        `;
+
+                        $additionalWrapper.append(newDescriptionField);
+                    }
+                });
+
+                $(document).on('change', '.additional-description-selection', function() {
+                    var $input = $(this);
+                    var selectedValue = $input.val();
+
+                    // Only proceed if a value is selected
+                    if (selectedValue) {
+                        $input.val('');  // Clear the value after selection
+                        $('.additional-description-selection').hide();
+                        $('.description-container').find('.remove-current-description-btn').hide();
+                        
+                        // Create a new description field with the selected value
+                        var newDescriptionField = `<div class="additional-description-item" style="display: flex; flex-direction: row; align-items: center; margin-bottom: 2px;">
+                            <textarea
+                                class="additional-description"
+                                style="overflow: hidden; width: 100%; background: transparent; border: none; box-shadow: none;"
+                                placeholder="Additional Description"
+                                rows="3" readonly>${selectedValue}</textarea>
+                            <span class="remove-description-btn" style="cursor: pointer; margin-left: 10px;">
+                                <i class="fas fa-minus-circle text-danger"></i>
+                            </span>
+                        </div>`;
+
+                        // Append the new input field to the specific container (currentContainer)
+                        if (currentContainer) {
+                            currentContainer.find('.additional-descriptions-wrapper').append(newDescriptionField);
+                        }
+
+                        $('.additional-description-item').find('.remove-description-btn').hide();
+                        $('.new-additional-description-item').find('.remove-description-btn').hide();
+
+                        // Set up event handler for the new "remove" button
+                        currentContainer.find('.remove-description-btn:last').click(function () {
+                            $(this).closest('.additional-description-item').remove();
+                        });
+                    }
+                });
+
+                // Event handler for the "remove-current-description-btn"
+                $(document).on('click', '.remove-current-description-btn', function() {
+                    $(this).closest('.original-description-wrapper').remove();
+                });
+
+// ****************************************************************************************************************************************************************************************
+
+                // Add new row when arrow down is clicked
+                document.addEventListener("keydown", function (e) {
+                    if (e.keyCode === 40) {
+                        const $table = $("#final-items-table tbody");
+                        if (!$table.length) return;
+
+                        const $row = $("<tr>").addClass("newly-added");
+
+                        // newRow_Number = $("#final-items-table tr:last").find("td:nth-child(4) input').val()") + 1;
+                        newRow_Number = parseInt($("#final-items-table tr:last").find("td:nth-child(3) input").val(), 10) + 1;
+
+                        // Column 1: Delete button
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <button class="btn btn-sm delete-added-row-btn ml-2" style="margin-left: 5px; background: transparent; border: none;" data-item-id="">
+                                    <i class="fas fa-trash" style="color: red;"></i>
+                                </button>
+                            </td>
+                        `);
+
+                        // Column 2: Checkbox
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="checkbox" class="item-checkbox" style="display: block; margin: auto;">
+                            </td>
+                        `);
+
+                        // Column 3: Row Number
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="text" class="form-control newRowNumber" 
+                                    style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" value="${newRow_Number}">
+                            </td>
+                        `);
+
+                        // Column 4: Type
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="text" class="form-control newRowType" list="type-list"
+                                    style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                            </td>
+                        `);
+
+                        // Column 5: Model
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="text" class="form-control newRowModel" list="model-list"
+                                    style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                            </td>
+                        `);
+
+                        // Column 6: Order Code
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="text" class="form-control newRowOrdCode"
+                                    style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                            </td>
+                        `);
+
+                        // Column 7: Description (with container)
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <div class="description-container">
+                                    <div additional-descriptions-wrapper style="display: flex; flex-direction: row; align-items: center; margin-bottom: 5px;">
+                                        <input type="text" list="description-list" class="form-control new-additional-description-selection" 
+                                            style="flex-grow: 1; width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" 
+                                            placeholder="Select Additional description" title="Select Additional description">
+                                    </div>
+                                    <div class="additional-descriptions-wrapper"></div>
+                                </div>
+                            </td>
+                        `);
+
+                        // Column 8: Brand
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="text" class="form-control newRowBrand" list="brand-list"
+                                    style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                            </td>
+                        `);
+
+                        // Column 9: Partial
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="text" class="form-control newRowPartial"
+                                    style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                            </td>
+                        `);
+
+                        // Column 10: Remaining
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="text" class="form-control newRowRemaining" readonly
+                                    style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                            </td>
+                        `);
+
+                        // Column 11: Total
+                        $row.append(`
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="text" class="form-control newRowTotal" readonly
+                                    style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                            </td>
+                        `);
+
+                        // Columns 12 onward: Dynamic quantity columns (match header count)
+                        const headerCount = $("#final-items-table thead tr:first-child th").length;
+                        const quantityColumnStartIndex = 11; // 0-based index, so 12th column
+
+                        for (let i = quantityColumnStartIndex; i < headerCount; i++) {
+                            $row.append(`
+                                <td style="text-align: center; vertical-align: middle;">
+                                    <input type="number" class="form-control quantity-input"
+                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;"
+                                        min="0" value="0" data-original="0">
+                                </td>
+                            `);
+                        }
+
+                        $table.append($row);
+                    }
+                });
+
+// ****************************************************************************************************************************************************************************************
+
+                // When you select a value from the datalist on a new row
+                $(document).on('change', '.new-additional-description-selection', function() {
+                    var $input = $(this);
+                    var selectedValue = $input.val();
+                    
+                    // Only proceed if a value is selected
+                    if (selectedValue) {
+                        $input.val('');  // Clear the value after selection
+                        $input.hide();  // Hide the current input that was selected
+
+                        // Create a new description field with the selected value
+                        var newDescriptionField = `<div class="new-additional-description-item" style="display: flex; flex-direction: row; align-items: center; margin-bottom: 2px;">
+                            <textarea
+                                class="newRowDescription"
+                                style="overflow: hidden; width: 100%; background: transparent; border: none; box-shadow: none;"
+                                placeholder="Additional Description"
+                                rows="3" readonly>${selectedValue}</textarea>
+                            <span class="remove-description-btn" style="cursor: pointer; margin-left: 10px;">
+                                <i class="fas fa-minus-circle text-danger"></i>
+                            </span>
+                        </div>`;
+
+                        // Append the new description field to the current row's specific wrapper
+                        $input.closest('.description-container').find('.additional-descriptions-wrapper').append(newDescriptionField);
+
+                        // Hide the "remove" button initially
+                        $input.closest('.description-container').find('.new-additional-description-item').find('.remove-description-btn').hide();
+                        // $('.new-additional-description-item').find('.remove-description-btn').hide();
+
+                        // Set up event handler for the new "remove" button
+                        $input.closest('.description-container').find('.remove-description-btn:last').click(function () {
+                            $(this).closest('.new-additional-description-item').remove();
+                        });
+                    }
+                });
+
+                // Event listener for the new row delete button
+                document.addEventListener("click", function(e) {
+                    // Check if the clicked element or one of its parents has the class
+                    if (e.target.closest(".delete-added-row-btn")) {
+                        const btn = e.target.closest(".delete-added-row-btn");
+                        const row = btn.closest("tr");
+                        // SweetAlert confirmation
+                        Swal.fire({
+                            title: 'Do you want to delete the selected item?',
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Yes'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                // AJAX call to delete the item
+                                if (row) {
+                                            // Remove the row from the table
+                                    row.remove(); 
+
+                                    // Show success message
+                                    Swal.fire({
+                                        title: 'Deleted!',
+                                        text: 'The item has been successfully deleted.',
+                                        icon: 'success'
+                                    });
+
+                                } else {
+                                    // Show error message
+                                    Swal.fire({
+                                        title: 'Error!',
+                                        text: response.message || 'Failed to delete the item.',
+                                        icon: 'error'
+                                    });
+                                }
+                            }
+                        });
+                    }
+                });
+
+// ****************************************************************************************************************************************************************************************
+
+                // generate Excel button click handler for BOC
+                $('#generate-excel').click(function (e) {
+                    // Prevent default form submission
+                    e.preventDefault();
+
+                    // Get selected item IDs
+                    var selectedItemIds = [];
+                    $('.item-checkbox:checked').each(function () {
+                        selectedItemIds.push($(this).data('item-id'));
+                    });
+
+                    // Check if any items are selected
+                    if (selectedItemIds.length === 0) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'No Items Selected',
+                            text: 'Please select at least one item to generate BOC.'
+                        });
+                        return;
+                    }
+
+                    // alert("OKAY!");
+
+                    // Create a form dynamically to submit selected items
+                    var $form = $('<form>', {
+                        'action': './tsd/excel_files/boc_excel.php',
+                        'method': 'POST'
+                    });
+
+                    // Add hidden inputs
+                    $('<input>')
+                        .attr('type', 'hidden')
+                        .attr('name', 'generate_excel', 'true')
+                        .appendTo($form);
+
+                    // Add selected item IDs
+                    selectedItemIds.forEach(function (itemId) {
+                        $('<input>')
+                            .attr('type', 'hidden')
+                            .attr('name', 'selected_item_ids[]')
+                            .val(itemId)
+                            .appendTo($form);
+                    });
+
+                    // Add SO number
+                    $('<input>')
+                        .attr('type', 'hidden')
+                        .attr('name', 'so_number')
+                        .val($('#text_so_number').val())
+                        .appendTo($form);
+
+                    // Append form to body and submit
+                    $form.appendTo('body').submit();
+                });
+
+// ****************************************************************************************************************************************************************************************
+
+                // generate Excel button click handler for Addendum
+                $('#generate-addendum').click(function (e) {
+                    // Prevent default form submission
+                    e.preventDefault();
+
+                    // Get selected item IDs, specifically from the addendum tab
+                    var selectedItemIds = [];
+                    $('#tab3 .addendum-checkbox:checked').each(function () {
+                        selectedItemIds.push($(this).data('item-id'));
+                    });
+
+                    // Check if any items are selected
+                    if (selectedItemIds.length === 0) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'No Items Selected',
+                            text: 'Please select at least one item from the Addendum tab to generate the Addendum.'
+                        });
+                        return;
+                    }
+
+                    // alert("OKAY!");
+
+                    // Create a form dynamically to submit selected items
+                    var $form = $('<form>', {
+                        'action': './tsd/excel_files/addendum_excel.php',
+                        'method': 'POST'
+                    });
+
+                    // Add hidden inputs
+                    $('<input>')
+                        .attr('type', 'hidden')
+                        .attr('name', 'generate_addendum')
+                        .val('true')
+                        .appendTo($form);
+
+                    // Add selected item IDs
+                    selectedItemIds.forEach(function (itemId) {
+                        $('<input>')
+                            .attr('type', 'hidden')
+                            .attr('name', 'selected_item_ids[]')
+                            .val(itemId)
+                            .appendTo($form);
+                    });
+
+                    // Add SO number
+                    $('<input>')
+                        .attr('type', 'hidden')
+                        .attr('name', 'so_number')
+                        .val($('#text_so_number').val())
+                        .appendTo($form);
+
+                    // Append form to body and submit
+                    $form.appendTo('body').submit();
+                });
+
+// ****************************************************************************************************************************************************************************************
+
+                $('#save').click(function (e) {
+                    e.preventDefault();
+
+                    // if (!isEditing) return;
+
+                    // Collect edited items and quantity changes
+                    var editedItems = [];
+                    var quantityUpdates = [];
+                    var quantityAddition = [];
+                    var addedItems = [];
+
+                    // Loop through all rows
+                    $('#final-items-table tbody tr').each(function () {
+                        var $row = $(this);
+
+                        if ($row.hasClass('newly-added')) {
+                            var $descriptionContainer = $row.find('.description-container');
+                            var originalDescription = $descriptionContainer.find('.newRowDescription').val();
+                            var additionalDescriptions = $descriptionContainer.find('.additional-description')
+                                .map(function () {
+                                    return $(this).val().trim();
+                                }).get().filter(desc => desc !== '');
+
+                            var fullDescription = originalDescription;
+                            if (additionalDescriptions.length > 0) {
+                                fullDescription += '\n' + additionalDescriptions.map(desc => '- ' + desc).join('\n');
+                            } else {
+                                fullDescription = originalDescription;
+                            }
+
+                            let baseItem = {
+                                boc_type: $row.find('td:nth-child(4) input').val(),
+                                boc_model: $row.find('td:nth-child(5) input').val(),
+                                boc_ord_code: $row.find('td:nth-child(6) input').val(),
+                                boc_description: fullDescription,
+                                boc_brand: $row.find('td:nth-child(8) input').val(),
+                                boc_partial_qty: $row.find('td:nth-child(9) input').val()
+                            };
+
+                            const totalColumns = $row.find('td').length;
+
+                            for (let colIndex = 12; colIndex <= totalColumns; colIndex++) {
+                                const $cell = $row.find('td:nth-child(' + colIndex + ') input');
+                                const qty = parseInt($cell.val()) || 0;
+
+                                if (qty > 0) {
+                                    const headerText = $('#final-items-table thead tr:first-child th:nth-child(' + colIndex + ')').text().trim();
+
+                                    addedItems.push({
+                                        ...baseItem,
+                                        boc_item_no: headerText,
+                                        boc_item_qty: qty
+                                    });
+                                }
+                            }
+
+                            return; // Skip rest of the loop for this row
+                        }
+
+                        // Existing row logic for edits
+
+                        var $descriptionContainer = $row.find('.description-container');
+                        // var originalDescription = $descriptionContainer.find('.original-description').val();
+                        var originalDescription = $descriptionContainer.find('.original-description').val().trimStart().trimEnd();
+                        var additionalDescriptions = $descriptionContainer.find('.additional-description')
+                            .map(function () {
+                                return $(this).val().trim();
+                            }).get().filter(desc => desc !== '');
+
+                        var fullDescription = '';
+
+                        // Check if originalDescription is defined and not empty
+                        if (originalDescription && originalDescription !== undefined) {
+                            fullDescription += originalDescription;
+                        }
+
+                        // If there are additional descriptions, append them to fullDescription
+                        if (additionalDescriptions.length > 0) {
+                            if (fullDescription) {
+                                fullDescription += '\n'; // Add a newline between original and additional descriptions
+                            }
+                            fullDescription += additionalDescriptions.map(desc => '- ' + desc).join('\n');
+                        }
+
+                        // Compare current and original values to detect edits
+                        var type = $row.find('td:nth-child(4) input').val();
+                        var model = $row.find('td:nth-child(5) input').val();
+                        var ord_code = $row.find('td:nth-child(6) input').val();
+                        var brand = $row.find('td:nth-child(8) input').val();
+                        var partial = $row.find('td:nth-child(9) input').val();
+                        var description = fullDescription; // Assuming description is in a <input> tag
+
+                        // Detect changes
+                        var isEdited = true;
+
+                        if(type == $row.data('orig-type')) {
+                            if(model == $row.data('orig-model')) {
+                                if(ord_code == $row.data('orig-ord-code')) {
+                                    if(brand == $row.data('orig-brand')) {
+                                        if(partial == $row.data('orig-partial')) {
+                                            if(description == $row.data('orig-description')) {
+                                                isEdited = false;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            isEdited = true;
+                        }
+
+                        // If any change, add to editedItems
+                        if (isEdited) {
+                            editedItems.push({
+                                so_number: $('#text_so_number').val(),
+                                orig_type: $row.data('orig-type'),
+                                orig_model: $row.data('orig-model'),
+                                orig_ord_code: $row.data('orig-ord-code'),
+                                orig_description: $row.data('orig-description'),
+                                orig_brand: $row.data('orig-brand'),
+                                orig_partial: $row.data('orig-partial'),
+                                rowNumber: $row.find('td:nth-child(3) input').val(),
+                                type: type,
+                                model: model,
+                                ord_code: ord_code,
+                                description: fullDescription,
+                                brand: brand,
+                                partial: partial
+                            });
+                        }
+
+                        $row.find('td:nth-child(n+12) input.quantity-input').each(function (index) {
+                            var $input = $(this);
+                            var newValue = parseInt($input.val()) || 0;
+                            var originalValue = parseInt($input.data('original')) || 0;
+
+                            if (newValue !== originalValue) {
+                                if (originalValue === 0) {
+                                    var $descriptionContainer = $row.find('.description-container');
+                                    var originalDescription = $descriptionContainer.find('.original-description').val().trimStart().trimEnd();
+                                    var additionalDescriptions = $descriptionContainer.find('.additional-description')
+                                        .map(function () {
+                                            return $(this).val().trim();
+                                        }).get().filter(desc => desc !== '');
+
+                                    var fullDescription = '';
+
+                                    // Check if originalDescription is defined and not empty
+                                    if (originalDescription && originalDescription !== undefined) {
+                                        fullDescription += originalDescription;
+                                    }
+
+                                    // If there are additional descriptions, append them to fullDescription
+                                    if (additionalDescriptions.length > 0) {
+                                        if (fullDescription) {
+                                            fullDescription += '\n'; // Add a newline between original and additional descriptions
+                                        }
+                                        fullDescription += additionalDescriptions.map(desc => '- ' + desc).join('\n');
+                                    }
+
+                                    let baseItem = {
+                                        orig_type: $row.data('orig-type'),
+                                        orig_model: $row.data('orig-model'),
+                                        orig_ord_code: $row.data('orig-ord-code'),
+                                        orig_description: $row.data('orig-description'),
+                                        orig_brand: $row.data('orig-brand'),
+                                        orig_partial: $row.data('orig-partial')
+                                    };
+
+                                    const headerText = $('#final-items-table thead tr:first-child th:nth-child(' + (index + 12) + ')').text().trim();
+
+                                    quantityAddition.push({
+                                        ...baseItem,
+                                        boc_item_no: headerText,
+                                        boc_item_qty: newValue
+                                    });
+                                } else {
+                                    quantityUpdates.push({
+                                        item_id: $row.data('id'),
+                                        column_index: index + 12,
+                                        original_value: originalValue,
+                                        new_value: newValue,
+                                        rowNumber: $row.find('td:nth-child(3) input').val(),
+                                        boc_item_no: $('#final-items-table thead tr:first-child th:nth-child(' + (index + 12) + ')').text(),
+                                        orig_type: $row.data('orig-type'),
+                                        orig_model: $row.data('orig-model'),
+                                        orig_ord_code: $row.data('orig-ord-code'),
+                                        orig_description: $row.data('orig-description'),
+                                        orig_brand: $row.data('orig-brand'),
+                                        orig_partial: $row.data('orig-partial')
+                                    });
+                                }
+                            }
+                        });
+                    });
+
+                    console.log("quantityAddition:", quantityAddition);
+                    // console.log("quantityUpdates:", quantityUpdates);
+
+                    // Check if any actual changes were made
+                    var hasChanges = addedItems.length > 0 || editedItems.length > 0 || quantityUpdates.length > 0 || quantityAddition.length > 0;
+
+                    alert("addedItems:" + addedItems.length + " " + "editedItems:" + editedItems.length + " " + "quantityUpdates:" + quantityUpdates.length + " " + "quantityAddition:" + quantityAddition.length);
+
+                    if (!hasChanges) {
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'No Changes',
+                            text: 'No changes have been made.',
+                            confirmButtonText: 'OK'
+                        }).then(() => {
+                            $('#text_so_number').trigger('change');
+                        });
+                        return;
+                    }
+
+                    // Send both edited items and quantity updates to server
+                    $.ajax({
+                        url: handler,
+                        type: 'POST',
+                        data: {
+                            save_edited_items: true,
+                            so_number: $('#text_so_number').val(),
+                            edited_items: JSON.stringify(editedItems),
+                            quantity_updates: JSON.stringify(quantityUpdates),
+                            quantity_addition: JSON.stringify(quantityAddition),
+                            added_items: JSON.stringify(addedItems),
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.status === 'success') {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Saved Successfully',
+                                    text: 'Items and quantities have been updated.',
+                                    confirmButtonText: 'Okay'
+                                });
+
+                                $('#text_so_number').trigger('change');
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: response.message || 'Failed to save changes'
+                                });
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Error ' + xhr.status + ': ' + error
+                            });
+                        }
+                    });
+                });
+
+// ****************************************************************************************************************************************************************************************
+
+                $("#reported").click(function () {
+                    // No need to get SO number and item number
+                    // Just load all missing items
+                    loadMissingItems();
+                    // Show the modal
+                    $("#missingComponentsModal").modal('show');
+                });
+
+                // Modified function to load missing items via AJAX without parameters
+                function loadMissingItems() {
+                    $.ajax({
+                        url: 'get_missing_items.php',
+                        type: 'POST',
+                        success: function (response) {
+                            $("#missing-items-data").html(response);
+                        },
+                        error: function (xhr, status, error) {
+                            $("#missing-items-data").html("<tr><td colspan='7' class='text-center'>Error loading data</td></tr>");
+                            console.error("AJAX Error:", error);
+                        }
+                    });
+                }
+
+                function updateMissingItemsCount() {
+                    $.ajax({
+                        url: 'get_missing_items.php', // Update with the correct path
+                        type: 'GET',
+                        data: { count_only: 1 },
+                        success: function (count) {
+                            if (count > 0) {
+                                // Update the span with the count in parentheses
+                                $('#reported-count').html(' (' + count + ')');
+                            } else {
+                                // If no items, just show empty
+                                $('#reported-count').html('');
+                            }
+                        },
+                        error: function () {
+                            console.error('Failed to fetch missing items count');
+                        }
+                    });
+                }
+
+                // Initial update of the count
+                updateMissingItemsCount();
+
+                $(document).on('click', '.completed-btn', function () {
+                    const btn = $(this);
+                    const row = btn.closest('tr');
+                    const soNumber = row.data('so-number');
+                    const itemNumber = row.find('td:eq(1)').text();
+                    const fpft_number = row.find('td:eq(9)').text();
+
+                    if (confirm('Are you sure you want to mark this item as completed?')) {
+                        // Show loading indicator
+                        btn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
+                        btn.prop('disabled', true);
+
+                        // Send AJAX request to process the completed item
+                        $.ajax({
+                            url: 'process_completed_item.php',
+                            type: 'POST',
+                            data: {
+                                so_number: soNumber,
+                                item_number: itemNumber,
+                                fpft_number: fpft_number
+                            },
+                            success: function (response) {
+                                try {
+                                    const result = JSON.parse(response);
+                                    if (result.status === 'success') {
+                                        // Remove the row with animation
+                                        row.fadeOut(400, function () {
+                                            $(this).remove();
+
+                                            // If no rows left, show "No missing items" message
+                                            if ($('#missing-items-data tr').length === 0) {
+                                                $('#missing-items-data').html('<tr><td colspan="8" style="text-align:center;">No missing items found</td></tr>');
+                                            }
+
+                                            // Update counter in the sidebar if it exists
+                                            updateMissingItemsCounter();
+                                        });
+
+                                        // Show success message
+                                        showNotification('Item marked as completed successfully!', 'success');
+                                    } else {
+                                        // Show error message
+                                        showNotification('Error: ' + result.message, 'danger');
+                                        btn.html('Completed');
+                                        btn.prop('disabled', false);
+                                    }
+                                } catch (e) {
+                                    console.error('Invalid JSON response:', response);
+                                    showNotification('Error processing the request', 'danger');
+                                    btn.html('Completed');
+                                    btn.prop('disabled', false);
+                                }
+                            },
+                            error: function () {
+                                showNotification('Server error occurred', 'danger');
+                                btn.html('Completed');
+                                btn.prop('disabled', false);
+                            }
+                        });
+                    }
+                });
+
+            });
+        </script>
+
+        <script src="js/jquery.min.js"></script>
+        <script src="js/jquery.ui.custom.js"></script>
+        <script src="js/bootstrap.min.js"></script>
+        <script src="js/jquery.uniform.js"></script>
+        <script src="js/select2.min.js"></script>
+        <script src="js/jquery.dataTables.min.js"></script>
+        <script src="js/matrix.js"></script>
+        <script src="js/matrix.tables.js"></script>
+
+    </body>
+<?php
+}
+?>

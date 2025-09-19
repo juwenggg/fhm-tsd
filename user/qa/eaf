@@ -1,0 +1,128 @@
+$("#retrieve-btn-update").on("click", function () {
+					// Disable and enable buttons
+					// $("#tbl_save").prop("disabled", true);
+					$("#so_submit").prop("disabled", true);
+					$("#tbl_update").prop("disabled", false);
+
+					// Function to handle the logic
+					function triggerLogic(attempt) {
+						var sonum = $("#so_number_update").val();
+						var itm = $("#item_number_update").val();
+						var selectedSoNumber = document.querySelector('input[name="selected-so"]:checked');
+
+						if (!selectedSoNumber) {
+							console.error("No selected SO number.");
+							return;
+						}
+
+						var row = selectedSoNumber.closest('tr');
+						var header_id = row.cells[8].innerText.trim();
+						var fpft_id = row.cells[13].innerText.trim();
+
+						$.ajax({
+							url: 'process/populateData.php',
+							type: 'POST',
+							data: {
+								so_number: sonum,
+								item_number: itm,
+								iph_id: header_id,
+								fpft_id: fpft_id
+
+							},
+							success: function (response) {
+								var data = JSON.parse(response);
+
+								// Extracting values from the response
+								var descriptions = data.descriptions || [];
+
+								if (gridApi) {
+									// Clear grid values
+									gridApi.forEachNode(function (node) {
+										if (node.data.col2 !== "NAME:" && node.data.col2 !== "DESC:" && node.data.col2 !== "TYPE:") {
+											node.setDataValue('col3', '');
+											node.setDataValue('col4', '');
+											node.setDataValue('col5', '');
+											node.setDataValue('col6', '');
+										}
+									});
+
+									// Clear "CATEGORY:" values before repopulating
+									gridApi.forEachNode(function (node) {
+										if (node.data.col2 === "CATEGORY:") {
+											node.setDataValue('col2', '');
+										}
+									});
+
+									var rowIndex = 1;
+									var lastCategory = '';
+
+									// Populate data into the grid
+									descriptions.forEach(function (descData) {
+										var category = descData.category;
+										var description = descData.description;
+										var desc_qty = descData.desc_qty;
+										var uom = descData.uom;
+										var remarks = descData.remarks;
+										var id = descData.id;
+										var cat_id = descData.category_id;
+
+										if (cat_id === '0' && category !== lastCategory) {
+											gridApi.forEachNode(function (node) {
+												if (node.data.id === rowIndex) {
+													node.setDataValue('col2', '');
+													node.setDataValue('col3', '');
+												}
+											});
+											lastCategory = category;
+											rowIndex++;
+										} else if (category && category !== lastCategory) {
+											gridApi.forEachNode(function (node) {
+												if (node.data.id === rowIndex) {
+													node.setDataValue('col2', 'CATEGORY:');
+													node.setDataValue('col3', category);
+												}
+											});
+											lastCategory = category;
+											rowIndex++;
+										}
+
+										gridApi.forEachNode(function (node) {
+											if (node.data.id === rowIndex) {
+												node.setDataValue('col3', description);
+												node.setDataValue('col4', desc_qty || '');
+												node.setDataValue('col5', uom || '');
+												node.setDataValue('col6', remarks || '');
+												node.setDataValue('col7', id);
+											}
+										});
+
+										rowIndex++;
+
+										if (rowIndex > 18) {
+											$("#add-new-row").click();
+
+											setTimeout(function () {
+												gridApi.refreshCells();
+											}, 100);
+										}
+									});
+
+									gridApi.refreshCells();
+								} else {
+									console.error("gridApi is not initialized.");
+								}
+
+								// Trigger the logic again if needed
+								if (attempt < 2) {
+									triggerLogic(attempt + 1); // Call again for the second attempt
+								}
+							},
+							error: function (xhr, status, error) {
+								console.error("Error fetching data: " + error);
+							}
+						});
+					}
+
+					// Call the logic twice
+					triggerLogic(1);
+				});
