@@ -337,8 +337,8 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     <h5>SO Number : <span id="batch-so-number" style="font-weight: bold; text-decoration: underline"></span></h5>
                     <h5>Batch # : <span id="batch-batch-number" style="font-weight: bold; text-decoration: underline"></span></h5>
                 </div>
-                <div class="modal-body" style="max-height: 85%; overflow-y: auto; height: 1400px;">
-                    <div class="table-container" style="height: 400px;">
+                <div class="modal-body" style="max-height: 80%; overflow-y: auto; height: 1400px;">
+                    <div class="table-container" style="height: 570px;">
                         <div id="pendings-info-table">
                             <table class="table table-bordered table-striped" style="width: 100%;">
                                 <thead style="position: sticky; top: 0;">
@@ -397,12 +397,17 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         <div class="control-group" style="text-align: right;">
                             <textarea name="Remarks" id="remarks_batch" style="margin-bottom: 1rem; resize: vertical; width: 20%;" placeholder="Remarks" rows="3"></textarea>
                         </div>
-                        <div class="control-group" style="text-align: right;">
+                        <!-- <div class="control-group" style="text-align: right;">
                             <button type="button" class="btn btn-success btn-save" id="check" style="margin-right: 5px;"><i class="icon-ok" style="margin-right: 5px;"></i> Check</button>
-                            <button type="button" class="btn btn-danger" id="reject"><i class="icon-remove" style="margin-right: 5px;"></i> Reject</button>
-                        </div>
+                            <button type="button" class="btn btn-danger btn-delete" id="reject"><i class="icon-remove" style="margin-right: 5px;"></i> Reject</button>
+                        </div> -->
                     </div>
 
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" style="background-color: #8c8c8c; color: #fff; border-radius: 5px;" data-dismiss="modal"><i class="fas fa-times"></i> Close</button>
+                    <button type="button" class="btn btn-success" id="check" style="border-radius: 5px;"><i class="icon-ok" style="margin-right: 5px;"></i> Check</button>
+                    <button type="button" class="btn btn-danger" id="reject" style="border-radius: 5px;"><i class="fas fa-ban" style="margin-right: 5px;"></i> Reject</button>
                 </div>
             </div>
 
@@ -414,7 +419,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     <h5>SO Number : <span id="cr-so-number" style="font-weight: bold; text-decoration: underline"></span></h5>
                     <h5>Batch # : <span id="cr-batch-number" style="font-weight: bold; text-decoration: underline"></span></h5>
                 </div>
-                <div class="modal-body" style="max-height: 85%; overflow-y: auto; height: 1400px;">
+                <div class="modal-body" style="max-height: 80%; overflow-y: auto; height: 1400px;">
                     <div class="table-container" style="height: 400px;">
                         <div id="checked_rejected-info-table">
                             <table class="table table-bordered table-striped" style="width: 100%;">
@@ -458,9 +463,12 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             </table>
                         </div>
                     </div>
-                    <div style="display: flex; justify-content: flex-end;">
+                    <!-- <div style="display: flex; justify-content: flex-end;">
                         <button type="button" class="btn" style="background-color: #8c8c8c; color: #fff; border-radius: 5px;" data-dismiss="modal"><i class="fas fa-times"></i> Close</button>
-                    </div>
+                    </div> -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" style="background-color: #8c8c8c; color: #fff; border-radius: 5px;" data-dismiss="modal"><i class="fas fa-times"></i> Close</button>
                 </div>
             </div>
             
@@ -741,24 +749,44 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 <td style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle;">${rowTotal}</td>`;
 
                                                             // Add columns for each item number
+                                                            // itemNumbers.forEach(function (itemNo) {
+                                                            //     // Find the calculated qty for this item number
+                                                            //     var columnValue = '';
+                                                            //     var partialValue = '';
+                                                            //     var initialValue = '';
+                                                            //     var productValue = '';
+                                                                
+                                                            //     Object.values(item.items).forEach(function (itemData) {
+                                                            //         if (itemData.item_no === itemNo) {
+                                                            //             columnValue = itemData.calculated_qty;
+                                                            //             initialValue = itemData.initial_qty;
+                                                            //             partialValue = itemData.body_qty;
+                                                            //             productValue = itemData.calculated_partial_qty || 0;
+                                                            //         }
+                                                            //     });
+                                                                
+                                                            //     rowHtml += `<td class="item-qty" style="text-align: center; vertical-align: middle;" data-original="${initialValue}">${columnValue}</td>`;
+                                                            //     rowHtml += `<td style="background-color: #f2f2f2; text-align: center; vertical-align: middle; text-decoration: underline" title="Add partial components to this item" class="partial-qty" data-original="${columnValue === '' ? '' : partialValue}" data-item-no="${itemNo}" data-item-column="${initialValue}">${columnValue === '' ? '' : partialValue}</td>`;
+                                                            // });
+
                                                             itemNumbers.forEach(function (itemNo) {
                                                                 // Find the calculated qty for this item number
                                                                 var columnValue = '';
                                                                 var partialValue = '';
+
                                                                 var initialValue = '';
                                                                 var productValue = '';
-                                                                
                                                                 Object.values(item.items).forEach(function (itemData) {
                                                                     if (itemData.item_no === itemNo) {
                                                                         columnValue = itemData.calculated_qty;
                                                                         initialValue = itemData.initial_qty;
-                                                                        partialValue = itemData.body_qty;
+                                                                        partialValue = itemData.comp_partial_qty || 0; // Use calculated_partial_qty
                                                                         productValue = itemData.calculated_partial_qty || 0;
                                                                     }
                                                                 });
                                                                 
                                                                 rowHtml += `<td class="item-qty" style="text-align: center; vertical-align: middle;" data-original="${initialValue}">${columnValue}</td>`;
-                                                                rowHtml += `<td style="background-color: #f2f2f2; text-align: center; vertical-align: middle; text-decoration: underline" title="Add partial components to this item" class="partial-qty" data-original="${columnValue === '' ? '' : partialValue}" data-item-no="${itemNo}" data-item-column="${initialValue}">${columnValue === '' ? '' : partialValue}</td>`;
+                                                                rowHtml += `<td style="background-color: #f2f2f2; text-align: center; vertical-align: middle;" title="Add partial components to this item" class="partial-qty" data-original="${columnValue === '' ? '' : partialValue}" data-item-no="${itemNo}" data-initial-qty="${initialValue}">${columnValue === '' ? '' : partialValue}</td>`;
                                                             });
 
                                                             rowHtml += '</tr>';
@@ -861,7 +889,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 dataType: "json",
                                 success: function (response) {
                                     if (response.length === 0) {
-                                        var rowHtml = `<tr><td colspan="9" style="text-align: center; vertical-align: middle;">No Checked Batch(es) Found</td></tr>`;
+                                        var rowHtml = `<tr><td colspan="10" style="text-align: center; vertical-align: middle;">No Checked Batch(es) Found</td></tr>`;
                                         checkedTbody.append(rowHtml);
                                     } else {
                                         $.each(response, function(index, value) {
@@ -966,7 +994,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 };
                                                             }
 
-                                                            matrix[key].partial += item.comp_partial_qty || 0;
+                                                            matrix[key].partial += item.body_qty || 0;
 
                                                             // Track unique item numbers and panel names
                                                             if (!itemNumbers.includes(item.boc_item_no)) {
@@ -995,7 +1023,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 // Add to existing initial quantity
                                                                 matrix[key].items[itemPanelKey].initial_qty += item.boc_item_qty || 0;
                                                                 matrix[key].items[itemPanelKey].grouped_items.push(item);
-                                                                matrix[key].items[itemPanelKey].comp_partial_qty += item.comp_partial_qty || 0;
+                                                                matrix[key].items[itemPanelKey].body_qty += item.body_qty || 0;
                                                             }
 
                                                             // Calculate final quantity after grouping
@@ -1004,7 +1032,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 matrix[key].items[itemPanelKey].qty;
 
                                                             matrix[key].items[itemPanelKey].calculated_partial_qty =
-                                                                matrix[key].items[itemPanelKey].comp_partial_qty *
+                                                                matrix[key].items[itemPanelKey].body_qty *
                                                                 matrix[key].items[itemPanelKey].qty;
 
                                                             // Update panel totals with new calculated quantity
@@ -1012,7 +1040,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 matrix[key].items[itemPanelKey].calculated_qty;
 
                                                             // Update panel totals with accumulated comp_partial_qty
-                                                            matrix[key].panels[item.boc_panel_name + '_comp_partial'] =
+                                                            matrix[key].panels[item.boc_panel_name + '_body_qty'] =
                                                                 matrix[key].items[itemPanelKey].calculated_partial_qty;
                                                         });
 
@@ -1070,25 +1098,45 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 <td style="text-align: center; vertical-align: middle;" contenteditable="false">${item.remarks}</td>
                                                                 <td style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle;">${rowTotal}</td>`;
 
-                                                            // Add columns for each item number
+                                                            // // Add columns for each item number
+                                                            // itemNumbers.forEach(function (itemNo) {
+                                                            //     // Find the calculated qty for this item number
+                                                            //     var columnValue = '';
+                                                            //     var partialValue = '';
+                                                            //     var initialValue = '';
+                                                            //     var productValue = '';
+                                                                
+                                                            //     Object.values(item.items).forEach(function (itemData) {
+                                                            //         if (itemData.item_no === itemNo) {
+                                                            //             columnValue = itemData.calculated_qty;
+                                                            //             initialValue = itemData.initial_qty;
+                                                            //             partialValue = itemData.body_qty;
+                                                            //             productValue = itemData.calculated_partial_qty || 0;
+                                                            //         }
+                                                            //     });
+                                                                
+                                                            //     rowHtml += `<td class="item-qty" style="text-align: center; vertical-align: middle;" data-original="${initialValue}">${columnValue}</td>`;
+                                                            //     rowHtml += `<td style="background-color: #f2f2f2; text-align: center; vertical-align: middle; text-decoration: underline" title="Add partial components to this item" class="partial-qty" data-original="${columnValue === '' ? '' : partialValue}" data-item-no="${itemNo}" data-item-column="${initialValue}">${columnValue === '' ? '' : partialValue}</td>`;
+                                                            // });
+
                                                             itemNumbers.forEach(function (itemNo) {
                                                                 // Find the calculated qty for this item number
                                                                 var columnValue = '';
                                                                 var partialValue = '';
+
                                                                 var initialValue = '';
                                                                 var productValue = '';
-                                                                
                                                                 Object.values(item.items).forEach(function (itemData) {
                                                                     if (itemData.item_no === itemNo) {
                                                                         columnValue = itemData.calculated_qty;
                                                                         initialValue = itemData.initial_qty;
-                                                                        partialValue = itemData.body_qty;
+                                                                        partialValue = itemData.body_qty || 0; // Use calculated_partial_qty
                                                                         productValue = itemData.calculated_partial_qty || 0;
                                                                     }
                                                                 });
                                                                 
                                                                 rowHtml += `<td class="item-qty" style="text-align: center; vertical-align: middle;" data-original="${initialValue}">${columnValue}</td>`;
-                                                                rowHtml += `<td style="background-color: #f2f2f2; text-align: center; vertical-align: middle; text-decoration: underline" title="Add partial components to this item" class="partial-qty" data-original="${columnValue === '' ? '' : partialValue}" data-item-no="${itemNo}" data-item-column="${initialValue}">${columnValue === '' ? '' : partialValue}</td>`;
+                                                                rowHtml += `<td style="background-color: #f2f2f2; text-align: center; vertical-align: middle;" title="Add partial components to this item" class="partial-qty" data-original="${columnValue === '' ? '' : partialValue}" data-item-no="${itemNo}" data-initial-qty="${initialValue}">${columnValue === '' ? '' : partialValue}</td>`;
                                                             });
 
                                                             rowHtml += '</tr>';
@@ -1191,7 +1239,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 dataType: "json",
                                 success: function (response) {
                                     if (response.length === 0) {
-                                        var rowHtml = `<tr><td colspan="9" style="text-align: center; vertical-align: middle;">No Rejected Batch(es) Found</td></tr>`;
+                                        var rowHtml = `<tr><td colspan="11" style="text-align: center; vertical-align: middle;">No Rejected Batch(es) Found</td></tr>`;
                                         rejectedTbody.append(rowHtml);
                                     } else {
                                         $.each(response, function(index, value) {
@@ -1297,7 +1345,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 };
                                                             }
 
-                                                            matrix[key].partial += item.comp_partial_qty || 0;
+                                                            matrix[key].partial += item.body_qty || 0;
 
                                                             // Track unique item numbers and panel names
                                                             if (!itemNumbers.includes(item.boc_item_no)) {
@@ -1326,7 +1374,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 // Add to existing initial quantity
                                                                 matrix[key].items[itemPanelKey].initial_qty += item.boc_item_qty || 0;
                                                                 matrix[key].items[itemPanelKey].grouped_items.push(item);
-                                                                matrix[key].items[itemPanelKey].comp_partial_qty += item.comp_partial_qty || 0;
+                                                                matrix[key].items[itemPanelKey].body_qty += item.body_qty || 0;
                                                             }
 
                                                             // Calculate final quantity after grouping
@@ -1335,7 +1383,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 matrix[key].items[itemPanelKey].qty;
 
                                                             matrix[key].items[itemPanelKey].calculated_partial_qty =
-                                                                matrix[key].items[itemPanelKey].comp_partial_qty *
+                                                                matrix[key].items[itemPanelKey].body_qty *
                                                                 matrix[key].items[itemPanelKey].qty;
 
                                                             // Update panel totals with new calculated quantity
@@ -1343,7 +1391,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 matrix[key].items[itemPanelKey].calculated_qty;
 
                                                             // Update panel totals with accumulated comp_partial_qty
-                                                            matrix[key].panels[item.boc_panel_name + '_comp_partial'] =
+                                                            matrix[key].panels[item.boc_panel_name + '_body_qty'] =
                                                                 matrix[key].items[itemPanelKey].calculated_partial_qty;
                                                         });
 
@@ -1401,25 +1449,45 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 <td style="text-align: center; vertical-align: middle;" contenteditable="false">${item.remarks}</td>
                                                                 <td style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle;">${rowTotal}</td>`;
 
-                                                            // Add columns for each item number
+                                                            // // Add columns for each item number
+                                                            // itemNumbers.forEach(function (itemNo) {
+                                                            //     // Find the calculated qty for this item number
+                                                            //     var columnValue = '';
+                                                            //     var partialValue = '';
+                                                            //     var initialValue = '';
+                                                            //     var productValue = '';
+                                                                
+                                                            //     Object.values(item.items).forEach(function (itemData) {
+                                                            //         if (itemData.item_no === itemNo) {
+                                                            //             columnValue = itemData.calculated_qty;
+                                                            //             initialValue = itemData.initial_qty;
+                                                            //             partialValue = itemData.body_qty;
+                                                            //             productValue = itemData.calculated_partial_qty || 0;
+                                                            //         }
+                                                            //     });
+                                                                
+                                                            //     rowHtml += `<td class="item-qty" style="text-align: center; vertical-align: middle;" data-original="${initialValue}">${columnValue}</td>`;
+                                                            //     rowHtml += `<td style="background-color: #f2f2f2; text-align: center; vertical-align: middle; text-decoration: underline" title="Add partial components to this item" class="partial-qty" data-original="${columnValue === '' ? '' : partialValue}" data-item-no="${itemNo}" data-item-column="${initialValue}">${columnValue === '' ? '' : partialValue}</td>`;
+                                                            // });
+
                                                             itemNumbers.forEach(function (itemNo) {
                                                                 // Find the calculated qty for this item number
                                                                 var columnValue = '';
                                                                 var partialValue = '';
+
                                                                 var initialValue = '';
                                                                 var productValue = '';
-                                                                
                                                                 Object.values(item.items).forEach(function (itemData) {
                                                                     if (itemData.item_no === itemNo) {
                                                                         columnValue = itemData.calculated_qty;
                                                                         initialValue = itemData.initial_qty;
-                                                                        partialValue = itemData.body_qty;
+                                                                        partialValue = itemData.body_qty || 0; // Use calculated_partial_qty
                                                                         productValue = itemData.calculated_partial_qty || 0;
                                                                     }
                                                                 });
                                                                 
                                                                 rowHtml += `<td class="item-qty" style="text-align: center; vertical-align: middle;" data-original="${initialValue}">${columnValue}</td>`;
-                                                                rowHtml += `<td style="background-color: #f2f2f2; text-align: center; vertical-align: middle; text-decoration: underline" title="Add partial components to this item" class="partial-qty" data-original="${columnValue === '' ? '' : partialValue}" data-item-no="${itemNo}" data-item-column="${initialValue}">${columnValue === '' ? '' : partialValue}</td>`;
+                                                                rowHtml += `<td style="background-color: #f2f2f2; text-align: center; vertical-align: middle;" title="Add partial components to this item" class="partial-qty" data-original="${columnValue === '' ? '' : partialValue}" data-item-no="${itemNo}" data-initial-qty="${initialValue}">${columnValue === '' ? '' : partialValue}</td>`;
                                                             });
 
                                                             rowHtml += '</tr>';
@@ -1854,7 +1922,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 Swal.fire({
                                     icon: 'success',
                                     title: 'Submitted Successfully',
-                                    text: 'Partial Items have been checked.',
+                                    text: 'Partial Items have been rejected.',
                                     confirmButtonText: 'Okay',
                                     customClass: {
                                         container: 'swal-on-top'
@@ -1900,15 +1968,18 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     var if_checked = $('input[name="is_checked"]:checked').val();
                     var remarks = $('#text_checker_remarks').val();
                     // var batch = $('input[name="item-checkbox-batch"]:checked').data('batch-number');
+                    var label = '';
                     var body_status = 0;
                     var batch_status = 0;
 
                     if (if_checked === 'Yes') {
                         body_status = 2;
-                        batch_status = 1
+                        batch_status = 1;
+                        label = 'checked';
                     } else if (if_checked === 'No') {
                         body_status = 5;
                         batch_status = 4;
+                        label = 'rejected';
                     }
                     
                     var batches = [];
@@ -1988,7 +2059,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 Swal.fire({
                                     icon: 'success',
                                     title: 'Submitted Successfully',
-                                    text: 'Partial Batches have been checked.',
+                                    text: 'Partial Batches have been ' + label + '.',
                                     confirmButtonText: 'Okay'
                                 }).then((result) => {
                                     location.reload();

@@ -322,7 +322,7 @@
             // Track unique item numbers
             if (!in_array($row['boc_item_no'], $itemNumbers)) {
                 $itemNumbers[] = $row['boc_item_no'];
-                $itemQtyMap[$row['boc_item_no']] = $row['boc_qty'];
+                $itemQtyMap[$row['boc_item_no']] = $row['batch_qty']; // batch_qty FROM boc_qty
                 $panelNameMap[$row['boc_item_no']] = $row['boc_panel_name'];
             }
 

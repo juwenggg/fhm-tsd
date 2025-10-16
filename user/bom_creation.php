@@ -207,7 +207,8 @@ $engr = $_SESSION['id'];
                         </div>
                         <div class="widget-content">
                             <ul class="nav nav-tabs">
-                                <li class="active"><a href="#tab1" data-toggle="tab"><i class="icon-list" style="margin-right: .5rem;"></i>BOM Items</a></li>
+                                <!-- <li class=""><a href="#tab1" data-toggle="tab"><i class="icon-list" style="margin-right: .5rem;"></i>BOM Items</a></li> -->
+                                <li class="active"><a href="#tab11" data-toggle="tab"><i class="icon-list" style="margin-right: .5rem;"></i>BOM Items</a></li>
                                 <li><a href="#tab5" data-toggle="tab"><i class="icon-plus" style="margin-right: .5rem;"></i>BOM Creation</a></li>
                                 <li><a href="#tab4" data-toggle="tab"><i class="icon-list-alt" style="margin-right: .5rem;"></i>BOM Batch</a></li>
                                 <li><a href="#tab7" data-toggle="tab"><i class="icon-ban-circle" style="margin-right: .5rem;"></i>Rejections / Disapprovals</a></li>
@@ -215,7 +216,7 @@ $engr = $_SESSION['id'];
                                 <li><a href="#tab6" data-toggle="tab"><i class="icon-edit" style="margin-right: .5rem;"></i>Drafts</a></li>
                             </ul>
                             <div class="tab-content">
-                                <div class="tab-pane active" id="tab1">
+                                <div class="tab-pane" id="tab1">
                                     <div class="table-container">
                                         <div id="bom-items-table">
                                             <table class="table table-bordered table-striped" style="width: 100%;">
@@ -241,6 +242,42 @@ $engr = $_SESSION['id'];
                                                     </tr>
                                                     <tr>
                                                         <th style="font-size: .75rem; font-weight: bold; background-color: #daeef3; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 1050px; z-index: 1; border-right: 5px solid #8c8c8c !important;">TOTAL</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <!-- Rows will be added via AJAX -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane active" id="tab11">
+                                    <div class="table-container">
+                                        <div id="bom-itemss-table">
+                                            <table class="tg table table-bordered table-striped" style="width: 100%;" >
+                                                <thead>
+                                                    <tr>
+                                                        <th class="tg-wa1i" rowspan="3" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Action</th>
+                                                        <th class="tg-wa1i" rowspan="3" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">No.</th>
+                                                        <th class="tg-wa1i" rowspan="3" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Symbol</th>
+                                                        <th class="tg-wa1i" rowspan="3" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-right: 1px solid #DDDDDD !important">Ordering Code</th>
+                                                        <th class="tg-wa1i" colspan="7" style="background-color: #fff; font-size: .75rem; font-weight: bold;">Description</th>
+                                                        <th class="tg-wa1i" rowspan="3" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Brand</th>
+                                                        <th class="tg-wa1i" rowspan="3" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Ordering Unit</th>
+                                                        <th class="tg-wa1i" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-right: 5px solid #8c8c8c !important;">Item #</th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="tg-wa1i" rowspan="2" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Decription</th>
+                                                        <th class="tg-wa1i" rowspan="2" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Project Type</th>
+                                                        <th class="tg-wa1i" rowspan="2" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Ampacity</th>
+                                                        <th class="tg-wa1i" rowspan="2" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Wire Size</th>
+                                                        <th class="tg-wa1i" rowspan="2" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Crimping Lugs</th>
+                                                        <th class="tg-wa1i" rowspan="2" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Mechanical Lugs</th>
+                                                        <th class="tg-wa1i" rowspan="2" style="background-color: #fff; font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">Grounds</th>
+                                                        <th class="tg-nrix" style="background-color: #fff; font-size: .75rem; font-weight: bold; background-color: #fff; z-index: 1; border-right: 5px solid #8c8c8c !important;"><span style="font-weight:bold">QTY</span></th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="tg-wa1i" style="font-size: .75rem; font-weight: bold; background-color: #daeef3; border-bottom: 5px solid #8c8c8c !important; z-index: 1; border-right: 5px solid #8c8c8c !important;">Total</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -605,6 +642,9 @@ $engr = $_SESSION['id'];
                             var tbody = $('#bom-items-table tbody');
                             tbody.empty(); 
 
+                            var bomTbody = $('#bom-itemss-table tbody');
+                            bomTbody.empty();
+
                             // Process Addendum Items (tab3)
                             var addendumTbody = $('#tab3 tbody');
                             addendumTbody.empty();
@@ -851,6 +891,106 @@ $engr = $_SESSION['id'];
                                     tbody.append(rowHtml);
                                 });
 
+                                // ====================================================================================================================================================                                
+                                // Render the table
+                                let hasNonZeroStatuss = false;
+                                var rowNum = 1;
+                                sortedMatrix.forEach(function(item) {
+                                    // Calculate row total
+                                    var rowTotal = Object.values(item.items).reduce((sum, itemData) => 
+                                        sum + (itemData.calculated_qty || 0), 0);
+
+                                    var total_remaining = rowTotal - item.partial;
+
+                                    // Create row HTML
+                                    var bomRowHtml = `<tr 
+                                        data-id="${item.id}"
+                                        data-orig-type="${item.type}"
+                                        data-orig-ord-code="${item.ord_code}"
+                                        data-orig-description="${item.description}"
+                                        data-orig-brand="${item.brand}"
+                                        data-orig-remaining="${total_remaining}"
+                                        data-orig-partial="${item.partial}"
+                                        data-current-status="${item.current_status}">
+                                        <td style="width: 30px; text-align: center; vertical-align: middle;">
+                                            <button class="btn btn-sm delete-row-btn ml-2" style="margin-left: 5px; background: transparent; border: none; ${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? 'pointer-events: none; opacity: 0.7;' : ''}" data-item-id="${item.id}">
+                                                <i class="fas fa-trash" style="color: red;"></i>
+                                            </button>
+                                        </td>
+                                        <td style="text-align: center; vertical-align: middle;">${rowNum++}</td>
+                                        <td style="text-align: center; vertical-align: middle;">${item.type || ''}</td>
+                                        <td style="text-align: center; vertical-align: middle;">${item.ord_code || ''}</td>  
+                                        <td style="text-align: center; vertical-align: middle;">${formatDescription(item.description)}</td>
+                                        <td style="text-align: center; vertical-align: middle;"></td>
+                                        <td style="text-align: center; vertical-align: middle;"></td>
+                                        <td style="text-align: center; vertical-align: middle;"></td>
+                                        <td style="text-align: center; vertical-align: middle;"></td>
+                                        <td style="text-align: center; vertical-align: middle;"></td>
+                                        <td style="text-align: center; vertical-align: middle;"></td>
+                                        <td style="text-align: center; vertical-align: middle;">${item.brand || ''}</td>
+                                        <td style="text-align: center; vertical-align: middle;">${item.unit_of_pcs || ''}</td>
+                                        <td style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle;">${rowTotal.toFixed(1)}</td>`;
+
+                                    // Add columns for each item number
+                                    itemNumbers.forEach(function(itemNo) {
+                                        // Find the calculated qty for this item number
+                                        var columnValue = '';
+                                        Object.values(item.items).forEach(function(itemData) {
+                                            if (itemData.item_no === itemNo) {
+                                                columnValue = itemData.calculated_qty;
+                                            }
+                                        });
+                                        bomRowHtml += `<td style="text-align: center; vertical-align: middle;">${columnValue === '0' ? '' : columnValue}</td>`;
+                                    });
+
+                                    // Highlight the row yellow if the current-status is not equal to 0 and 4
+                                    if (item.current_status !== 0 && item.current_status !== 3) { //  && item.current_status !== 4
+                                        if (item.current_status === 5 || item.current_status === 6) {
+                                            // hasNonZeroStatuss = true;
+                                            // Use a more sophisticated approach to append background-color to existing styles
+                                            bomRowHtml = bomRowHtml.replace(/style="([^"]*)"/g, function(match, existingStyles) {
+                                                // Check if background-color already exists in the style
+                                                if (existingStyles.includes('background-color:')) {
+                                                    // Replace existing background-color with yellow
+                                                    return 'style="' + existingStyles.replace(/background-color:\s*[^;]+;?/, 'background-color: #f58383ff;') + '"' + ' title="Rejected / Disapproved Components: Users can now edit or delete these components."';
+                                                } else {
+                                                    // Append background-color: yellow to existing styles
+                                                    return 'style="' + existingStyles + (existingStyles.endsWith(';') ? '' : ';') + ' background-color: #f58383ff;"' + ' title="Rejected / Disapproved Components: Users can now edit or delete these components."';
+                                                }
+                                            });
+                                        } else {
+                                            hasNonZeroStatuss = true;
+                                        // Use a more sophisticated approach to append background-color to existing styles
+                                            bomRowHtml = bomRowHtml.replace(/style="([^"]*)"/g, function(match, existingStyles) {
+                                                // Check if background-color already exists in the style
+                                                if (existingStyles.includes('background-color:')) {
+                                                    // Replace existing background-color with yellow
+                                                    return 'style="' + existingStyles.replace(/background-color:\s*[^;]+;?/, 'background-color: #83d9f5ff;') + '"' + ' title="for Checking / for Approval Components: Users are not allowed to edit or delete these components."';
+                                                } else {
+                                                    // Append background-color: yellow to existing styles
+                                                    return 'style="' + existingStyles + (existingStyles.endsWith(';') ? '' : ';') + ' background-color: #83d9f5ff;"' + ' title="for Checking / for Approval Components: Users are not allowed to edit or delete these components."';
+                                                }
+                                            });
+                                        }
+                                    } else if (item.current_status === 3 && total_remaining === 0) {
+                                        hasNonZeroStatuss = true;
+                                        // Use a more sophisticated approach to append background-color to existing styles
+                                        bomRowHtml = bomRowHtml.replace(/style="([^"]*)"/g, function(match, existingStyles) {
+                                            // Check if background-color already exists in the style
+                                            if (existingStyles.includes('background-color:')) {
+                                                // Replace existing background-color with yellow
+                                                return 'style="' + existingStyles.replace(/background-color:\s*[^;]+;?/, 'background-color: #5be278ff;') + '"' + ' title="Completed and Approved Components: Users are not allowed to edit or delete these components."';
+                                            } else {
+                                                // Append background-color: yellow to existing styles
+                                                return 'style="' + existingStyles + (existingStyles.endsWith(';') ? '' : ';') + ' background-color: #83f59cff;"' + ' title="Completed and Approved Components: Users are not allowed to edit or delete these components."';
+                                            }
+                                        });
+                                    }
+
+                                    bomRowHtml += '</tr>';
+                                    bomTbody.append(bomRowHtml);
+                                });
+
                                 // ====================================================================================================================================================
 
                                 // Render the table for partial-items-table
@@ -889,7 +1029,7 @@ $engr = $_SESSION['id'];
                                             style="${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? 'pointer-events: none; opacity: 0.7;' : ''}"
                                             ${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? 'disabled' : ''}>
                                         </td>
-                                        <td style="text-align: center; vertical-align: middle;">${partialRowNum1++}</td>
+                                        <td style="text-align: center; vertical-align: middle; position: sticky; left: 50px">${partialRowNum1++}</td>
                                         <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="type-list">${item.type}</td>
                                         <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="model-list">${item.model}</td>
                                         <td style="text-align: center; vertical-align: middle;" contenteditable="false">${item.ord_code}</td>  
@@ -1005,7 +1145,7 @@ $engr = $_SESSION['id'];
                                 $.ajax({
                                     url: handler,
                                     type: 'POST',
-                                    data: { action: 'bom_get_recomm' },
+                                    data: { action: 'bom_get_recomm', so_number: $('#so_number').val() },
                                     dataType: 'json',
                                     success: function (response) {
                                         // Create a datalist with brand
@@ -1022,12 +1162,30 @@ $engr = $_SESSION['id'];
                                         });
                                         typeListHtml += '</datalist>';
 
+                                        // Create a datalist with type
+                                        // $('.project-type').val(response.projectType.length > 0 ? response.projectType[0].project_type : '');
+                                        $('.project-type').val(response.projectType.project_type);
+                                        var projectTypeValue = response.projectType.project_type === 1 ? 'JAPANESE' : response.projectType.project_type === 2 ? 'COMMERCIAL' : '';
+
+                                        // Create a datalist with type
+                                        var ampacityListHtml = '<datalist id="ampacity-list">';
+                                        response.ampacity.forEach(function (type) {
+                                            ampacityListHtml += `<option value="${type.ampacity}">`;
+                                        });
+                                        ampacityListHtml += '</datalist>';
+
                                         // Append the datalists to the body if they don't exist
                                         if ($('#brand-list').length === 0) {
                                             $('body').append(brandListHtml);
                                         }
+                                        // if ($('#projectType-list').length === 0) {
+                                        //     $('body').append(projectTypeListHtml);
+                                        // }
                                         if ($('#type-list').length === 0) {
                                             $('body').append(typeListHtml);
+                                        }
+                                        if ($('#ampacity-list').length === 0) {
+                                            $('body').append(ampacityListHtml);
                                         }
 
                                         // Make specific columns editable for bom-items-table
@@ -1224,6 +1382,494 @@ $engr = $_SESSION['id'];
                                                         `);
                                                     }
                                                 } else if (index >= 8) {
+                                                    if (!isEditable) {
+                                                        var currentText = $(this).text().trim();
+                                                            $(this).html(`
+                                                            <input type="number" 
+                                                                id="item-qty"
+                                                                value="${currentText == 0 ? '' : currentText}" 
+                                                                class="form-control quantity-input" 
+                                                                style="width: 80%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                                min="0"
+                                                                data-original="${currentText}"
+                                                                readonly
+                                                            >
+                                                        `);
+                                                    }
+                                                }
+                                            });
+
+                                            var $noColumn = $row.find('td:nth-child(0)');
+                                            
+                                            // Add keypress event for special character prevention
+                                            $(this).find('input.quantity-input').on('keypress', function (e) {
+                                                var char = String.fromCharCode(e.which);
+                                                if (char === '+' || char === '-') {
+                                                    e.preventDefault(); // Prevent the character from being entered
+                                                    Swal.fire({
+                                                        title: 'Invalid Quantity!',
+                                                        text: 'Value cannot contain special characters like - or +',
+                                                        icon: 'info',
+                                                        confirmButtonText: 'OK'
+                                                    });
+                                                    return false;
+                                                }
+                                            });
+
+                                            // Add keydown event to trigger validation on Enter key
+                                            $(this).find('input.quantity-input').on('keydown', function (e) {
+                                                if (e.which === 13 || e.keyCode === 13) { // Enter key
+                                                    e.preventDefault(); // Prevent default Enter behavior
+                                                    
+                                                    var $input = $(this);
+                                                    var initialValue = $input.data('original');
+                                                    var currentValue = $input.val();
+                                                    
+                                                    // Get the column index
+                                                    var columnIndex = $input.closest('td').index();
+                                                    
+                                                    var secondRowHeaders = $('#bom-items-table thead tr:nth-child(2) th');
+                                                    var qtyText = secondRowHeaders.eq(columnIndex - 7).text().trim();
+
+                                                    // alert(qtyText);
+
+                                                    // Only validate if there's a value entered
+                                                    if (currentValue.trim() !== '') {
+                                                        var numericValue = parseInt(currentValue);
+                                                        
+                                                        // Check for special characters (backup check)
+                                                        if (/[+-]/.test(currentValue)) {
+                                                            Swal.fire({
+                                                                title: 'Invalid Quantity!',
+                                                                text: 'Value cannot contain special characters like - or +',
+                                                                icon: 'info',
+                                                                confirmButtonText: 'OK'
+                                                            });
+                                                            $input.val(initialValue);
+                                                            return;
+                                                        }
+
+                                                        // Check divisibility
+                                                        if (!isNaN(numericValue) && numericValue % parseInt(qtyText) !== 0) {
+                                                            Swal.fire({
+                                                                title: 'Invalid Quantity!',
+                                                                text: 'Value must be divisible by ' + qtyText,
+                                                                icon: 'info',
+                                                                confirmButtonText: 'OK'
+                                                            });
+                                                            $input.val(initialValue);
+                                                        }
+                                                    }
+                                                }
+                                            });
+
+                                            $(this).find('input.quantity-input').on('blur', function () {
+                                                var $input = $(this);
+                                                var initialValue = $input.data('original');
+                                                var currentValue = $input.val();
+                                                
+                                                // Get the column index
+                                                var columnIndex = $(this).closest('td').index();
+                                                
+                                                var secondRowHeaders = $('#bom-items-table thead tr:nth-child(2) th');
+
+                                                var qtyText = secondRowHeaders.eq(columnIndex - 7).text().trim();
+                                                
+                                                // alert('Changed from ' + initialValue + ' to ' + newValue + ' for: ' + qtyText);
+
+                                                // Only validate if there's a value entered
+                                                if (currentValue.trim() !== '') {
+                                                    var numericValue = parseInt(currentValue);
+                                                    
+                                                    // Check for special characters (backup check)
+                                                    if (/[+-]/.test(currentValue)) {
+                                                        Swal.fire({
+                                                            title: 'Invalid Quantity!',
+                                                            text: 'Value cannot contain special characters like - or +',
+                                                            icon: 'info',
+                                                            confirmButtonText: 'OK'
+                                                        });
+                                                        $input.val(initialValue);
+                                                        return;
+                                                    }
+
+                                                    // Check divisibility
+                                                    if (!isNaN(numericValue) && numericValue % parseInt(qtyText) !== 0) {
+                                                        Swal.fire({
+                                                            title: 'Invalid Quantity!',
+                                                            text: 'Value must be divisible by ' + qtyText,
+                                                            icon: 'info',
+                                                            confirmButtonText: 'OK'
+                                                        });
+                                                        $input.val(initialValue);
+                                                    }
+                                                }
+                                            });
+
+                                            // Add paste event handling
+                                            $(this).find('input.quantity-input').on('paste', function () {
+                                                var $input = $(this);
+                                                var initialValue = $input.data('original');
+
+                                                setTimeout(function() {
+                                                    var currentValue = $input.val();
+                                                    
+                                                    // Check for special characters in pasted content
+                                                    if (/[+-]/.test(currentValue)) {
+                                                        Swal.fire({
+                                                            title: 'Invalid Quantity!',
+                                                            text: 'Value cannot contain special characters like - or +',
+                                                            icon: 'info',
+                                                            confirmButtonText: 'OK'
+                                                        });
+                                                        $input.val(initialValue);
+                                                    }
+                                                }, 10);
+                                            });
+
+                                            // delete button functionality
+                                            $row.find('.delete-row-btn').click(function () {
+                                                var $currentRow = $(this).closest('tr');
+                                                var rowId = $currentRow.data('id');
+                                                console.log('Row ID:', rowId);
+
+
+                                                // SweetAlert confirmation
+                                                Swal.fire({
+                                                    title: 'Do you want to delete the selected item?',
+                                                    icon: 'warning',
+                                                    showCancelButton: true,
+                                                    confirmButtonColor: '#3085d6',
+                                                    cancelButtonColor: '#d33',
+                                                    confirmButtonText: 'Yes'
+                                                }).then((result) => {
+                                                    if (result.isConfirmed) {
+                                                        // AJAX call to delete the item
+                                                        $.ajax({
+                                                            url: handler,
+                                                            type: 'POST',
+                                                            data: {
+                                                                delete_item: true,
+                                                                item_id: rowId
+                                                            },
+                                                            dataType: 'json',
+                                                            success: function (response) {
+                                                                if (response.status === 'success') {
+                                                                    // Remove the row from the table
+                                                                    $currentRow.remove();
+
+                                                                    // Show success message
+                                                                    Swal.fire({
+                                                                        title: 'Deleted!',
+                                                                        text: 'The item has been successfully deleted.',
+                                                                        icon: 'success'
+                                                                    });
+                                                                    $('#so_number').trigger('change');
+
+                                                                } else {
+                                                                    // Show error message
+                                                                    Swal.fire({
+                                                                        title: 'Error!',
+                                                                        text: response.message || 'Failed to delete the item.',
+                                                                        icon: 'error'
+                                                                    });
+                                                                }
+                                                            },
+                                                            error: function (xhr, status, error) {
+                                                                Swal.fire({
+                                                                    title: 'Error!',
+                                                                    text: 'An error occurred while deleting the item: ' + error,
+                                                                    icon: 'error'
+                                                                });
+                                                            }
+                                                        });
+                                                    }
+                                                });
+                                            });
+                                        });
+
+                                        // Make specific columns editable for bom-items-table
+                                        $('#bom-itemss-table tbody tr').each(function () {
+                                            var $row = $(this);
+                                            var currentStatus = $row.data('current-status'); // Get the current_status from data attribute
+                                            var remaining = $row.data('orig-remaining');
+                                            var remainingStatus = (remaining === 0);
+                                            var withRemaining = (currentStatus === 3 && remaining > 0);
+                                            
+                                            // Select only Type, Model, Description, and Brand columns
+                                            var editableColumns = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; // Column indices (0-based)
+
+                                            var isEditable = (currentStatus === 0 || currentStatus === 5 || currentStatus === 6 || withRemaining);
+
+                                            $(this).find('td').each(function (index) {
+                                                if (editableColumns.includes(index)) {
+                                                    if (isEditable) {
+                                                        var currentText = $(this).text().trim();
+
+                                                        // Handle Type column (index 1)
+                                                        if (index === 2) { // Type/Symbol column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                list="type-list"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                            >
+                                                        `);
+                                                        } else if (index === 3) { // Order Code column
+                                                            $(this).html(`
+                                                            <textarea
+                                                                class="form-control"
+                                                                id=""
+                                                                style=" width: 100%; background: transparent; border: none; box-shadow: none; text-align: center;"
+                                                                rows="3"
+                                                            >${currentText}</textarea>
+                                                        `);
+                                                        } else if (index === 4) { // Description column
+                                                            var descriptions = currentText.split('- ').filter(Boolean);
+                                                            var descriptionHtml = '';
+                                                            descriptions.forEach(description => {
+                                                                descriptionHtml += `
+                                                                    <div class="original-description-wrapper" style="display: flex; align-items: center; margin-bottom: 5px;">
+                                                                        <textarea
+                                                                            class="form-control original-description"
+                                                                            id="original-description"
+                                                                            style=" width: 100%; background: transparent; border: none; box-shadow: none;"
+                                                                            rows="3"
+                                                                        >${description}</textarea>
+                                                                    </div>
+                                                                `;
+                                                            });
+                                                            $(this).html(descriptionHtml).find('textarea').removeAttr('readonly');
+                                                        } else if (index === 5) { // Project Type column
+                                                            $(this).html(`
+                                                            <input type="text" value="${projectTypeValue}" 
+                                                                class="form-control project-type" 
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;
+                                                                word-wrap: break-word;"
+                                                            >
+                                                        `);
+                                                        } else if (index === 6) { // Ampacity column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;
+                                                                word-wrap: break-word;"
+                                                            >
+                                                        `);
+                                                        } else if (index === 7) { // Wire Size column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;
+                                                                word-wrap: break-word;"
+                                                                readonly
+                                                            >
+                                                        `);
+                                                        } else if (index === 8) { // Crimping Lugs column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;
+                                                                word-wrap: break-word;"
+                                                                readonly
+                                                            >
+                                                        `);
+                                                        } else if (index === 9) { // Mechanical column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;
+                                                                word-wrap: break-word;"
+                                                                readonly
+                                                            >
+                                                        `);
+                                                        } else if (index === 10) { // Ground column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;
+                                                                word-wrap: break-word;"
+                                                                readonly
+                                                            >
+                                                        `);
+                                                        } else if (index === 11) { // Brand column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                list="brand-list"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;
+                                                                word-wrap: break-word;"
+                                                            >
+                                                        `);
+                                                        } else if (index === 12) { // ordering unit column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                            >
+                                                        `);
+                                                        } else {
+                                                            // For other editable columns
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                            >
+                                                        `);
+                                                        }
+                                                    }
+                                                } else if (editableColumns.includes(index)) {
+                                                    if (!isEditable) {
+                                                        
+                                                        var currentText = $(this).text().trim();
+
+                                                        // Handle Type column (index 1)
+                                                        if (index === 2) { // Type/Symbol column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                list="type-list"
+                                                                style="width: 80%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                                readonly
+                                                            >
+                                                        `);
+                                                        } else if (index === 5) { // Brand column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                list="brand-list"
+                                                                style="width: 80%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                                readonly
+                                                            >
+                                                        `);
+                                                        } else if (index === 3) { // Order Code column
+                                                            $(this).html(`
+                                                            <textarea
+                                                                class="form-control"
+                                                                id=""
+                                                                style=" width: 100%; background: transparent; border: none; box-shadow: none; text-align: center;"
+                                                                rows="3"
+                                                            >${currentText}</textarea>
+                                                        `);
+                                                        } else if (index === 4) { // Description column
+                                                            var descriptions = currentText.split('- ').filter(Boolean);
+                                                            var descriptionHtml = '';
+                                                            descriptions.forEach(description => {
+                                                                descriptionHtml += `
+                                                                    <div class="original-description-wrapper" style="display: flex; align-items: center; margin-bottom: 5px;">
+                                                                        <textarea
+                                                                            class="form-control original-description"
+                                                                            id="original-description"
+                                                                            style=" width: 100%; background: transparent; border: none; box-shadow: none;"
+                                                                            rows="3"
+                                                                        >${description}</textarea>
+                                                                    </div>
+                                                                `;
+                                                            });
+                                                        } else {
+                                                            // For other editable columns
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                style="width: 80%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                                readonly
+                                                            >
+                                                        `);
+                                                        }
+                                                    }
+                                                }
+
+                                                // Make cells from column 14 onwards editable (quantity columns)
+                                                if (index >= 14) {
+                                                    if (isEditable) {
+                                                        var currentText = $(this).text().trim();
+                                                            $(this).html(`
+                                                            <input type="number" 
+                                                                id="item-qty"
+                                                                value="${currentText == 0 ? '' : currentText}" 
+                                                                class="form-control quantity-input" 
+                                                                style="width: 80%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                                min="0"
+                                                                data-original="${currentText}"
+                                                            >
+                                                        `);
+                                                    }
+                                                } else if (index >= 14) {
                                                     if (!isEditable) {
                                                         var currentText = $(this).text().trim();
                                                             $(this).html(`
@@ -3750,6 +4396,7 @@ $engr = $_SESSION['id'];
                                     }
                                 });
 
+                                // ==================================================================================================================================================================================
 
                                 // Update header rows dynamically
                                 var $thead = $('#bom-items-table thead');
@@ -3757,64 +4404,14 @@ $engr = $_SESSION['id'];
                                 var $qtyRow = $thead.find('tr:nth-child(2)');
                                 var $totalRow = $thead.find('tr:nth-child(3)');
 
-                                // Update header rows dynamically for partial-items-table
-                                var $partialThead = $('#p-items-table thead');
-                                var $partialItemNoRow = $partialThead.find('tr:nth-child(1)');
-                                var $partialQtyRow = $partialThead.find('tr:nth-child(2)');
-                                var $partialTotalRow = $partialThead.find('tr:nth-child(3)');
-
-                                // Check if 4th row exists, if not create it, if yes just clear its dynamic content
-                                var $partialRowLabel = $partialThead.find('tr:nth-child(4)');
-                                if ($partialRowLabel.length === 0) {
-                                    // Create the 4th row only if it doesn't exist
-                                    $partialTotalRow.after($('<tr>'));
-                                    $partialRowLabel = $partialThead.find('tr:nth-child(4)');
-                                }
-
-                                // Update headers for Addendum Items (tab3)
-                                var $tab2Thead = $('#tab3 thead');
-                                var $tab2ItemNoRow = $tab2Thead.find('tr:nth-child(1)');
-                                var $tab2QtyRow = $tab2Thead.find('tr:nth-child(2)');
-                                var $tab2TotalRow = $tab2Thead.find('tr:nth-child(3)');
-
                                 // Clear existing dynamic columns by class
                                 $itemNoRow.find('.dynamic-header').remove();
                                 $qtyRow.find('.dynamic-header').remove();
                                 $totalRow.find('.dynamic-header').remove();
-                                
-                                // Clear existing dynamic columns by class for partial-items-table
-                                $partialItemNoRow.find('.dynamic-header').remove();
-                                $partialQtyRow.find('.dynamic-header').remove();
-                                $partialTotalRow.find('.dynamic-header').remove();
-                                $partialRowLabel.find('.dynamic-header').remove();
-
-                                // Clear existing dynamic headers
-                                $tab2ItemNoRow.find('.dynamic-header').remove();
-                                $tab2QtyRow.find('.dynamic-header').remove();
-                                $tab2TotalRow.find('.dynamic-header').remove();
 
                                 // Add item numbers to the first row with a class
                                 itemNumbers.forEach(function (itemNo) {
                                     $itemNoRow.append($('<th>', {
-                                        class: 'dynamic-header',
-                                        style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
-                                        text: itemNo
-                                    }));
-                                });
-
-                                // Add item numbers to the first row with a class for partial-items-table
-                                itemNumbers.forEach(function (itemNo) {
-                                    $partialItemNoRow.append($('<th>', {
-                                        class: 'dynamic-header',
-                                        style: 'font-size: .75rem; font-weight: bold; min-width: 32px; max-width: 32px;',
-                                        colspan: '2',
-                                        text: itemNo
-                                    }));
-                                });
-
-                                // Populate headers for tab3 Addendum
-                                itemNumbers.forEach(function (itemNo) {
-                                    $tab2ItemNoRow.append($('<th>', {
                                         class: 'dynamic-header',
                                         style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
                                         text: itemNo
@@ -3839,6 +4436,97 @@ $engr = $_SESSION['id'];
                                     }));
                                 });
 
+                                // Add panel names to the third row with a class
+                                panelNames.forEach(function (panel) {
+                                    $totalRow.append($('<th>', {
+                                        class: 'dynamic-header',
+                                        style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
+                                        text: panel
+                                    }));
+                                });
+
+                                // ==================================================================================================================================================================================
+
+                                // bom_itemss_table
+                                // Update header rows dynamically
+                                var $bomThead = $('#bom-itemss-table thead');
+                                var $bomItemNoRow = $bomThead.find('tr:nth-child(1)');
+                                var $bomQtyRow = $bomThead.find('tr:nth-child(2)');
+                                var $bomTotalRow = $bomThead.find('tr:nth-child(3)');
+
+                                // Clear existing dynamic columns by class
+                                $bomItemNoRow.find('.dynamic-header').remove();
+                                $bomQtyRow.find('.dynamic-header').remove();
+                                $bomTotalRow.find('.dynamic-header').remove();
+
+                                // Add item numbers to the first row with a class
+                                itemNumbers.forEach(function (itemNo) {
+                                    $bomItemNoRow.append($('<th>', {
+                                        class: 'dynamic-header',
+                                        style: 'font-size: .75rem; font-weight: bold; min-width: 25px; max-width: 25px;',
+                                        text: itemNo
+                                    }));
+                                });
+
+                                // Add qty values to the second row with a class
+                                itemNumbers.forEach(function (itemNo) {
+                                    var qtyValue = '-';
+                                    sortedMatrix.forEach(function (item) {
+                                        Object.values(item.items).forEach(function (itemData) {
+                                            if (itemData.item_no === itemNo) {
+                                                qtyValue = itemData.qty;
+                                                return;
+                                            }
+                                        });
+                                    });
+                                    $bomQtyRow.append($('<th>', {
+                                        class: 'dynamic-header',
+                                        style: 'font-size: .75rem; font-weight: bold; min-width: 25px; max-width: 25px;',
+                                        text: qtyValue
+                                    }));
+                                });
+
+                                // Add panel names to the third row with a class
+                                panelNames.forEach(function (panel) {
+                                    $bomTotalRow.append($('<th>', {
+                                        class: 'dynamic-header',
+                                        style: 'font-size: .75rem; font-weight: bold; min-width: 25px; max-width: 25px;',
+                                        text: panel
+                                    }));
+                                });
+
+                                // ==================================================================================================================================================================================
+
+                                // Update header rows dynamically for partial-items-table
+                                var $partialThead = $('#p-items-table thead');
+                                var $partialItemNoRow = $partialThead.find('tr:nth-child(1)');
+                                var $partialQtyRow = $partialThead.find('tr:nth-child(2)');
+                                var $partialTotalRow = $partialThead.find('tr:nth-child(3)');
+
+                                // Check if 4th row exists, if not create it, if yes just clear its dynamic content
+                                var $partialRowLabel = $partialThead.find('tr:nth-child(4)');
+                                if ($partialRowLabel.length === 0) {
+                                    // Create the 4th row only if it doesn't exist
+                                    $partialTotalRow.after($('<tr>'));
+                                    $partialRowLabel = $partialThead.find('tr:nth-child(4)');
+                                }
+                                
+                                // Clear existing dynamic columns by class for partial-items-table
+                                $partialItemNoRow.find('.dynamic-header').remove();
+                                $partialQtyRow.find('.dynamic-header').remove();
+                                $partialTotalRow.find('.dynamic-header').remove();
+                                $partialRowLabel.find('.dynamic-header').remove();
+
+                                // Add item numbers to the first row with a class for partial-items-table
+                                itemNumbers.forEach(function (itemNo) {
+                                    $partialItemNoRow.append($('<th>', {
+                                        class: 'dynamic-header',
+                                        style: 'font-size: .75rem; font-weight: bold; min-width: 32px; max-width: 32px;',
+                                        colspan: '2',
+                                        text: itemNo
+                                    }));
+                                });
+
                                 // Add qty values to the second row with a class for partial-items-table
                                 itemNumbers.forEach(function (itemNo) {
                                     var qtyValue = '-';
@@ -3855,6 +4543,52 @@ $engr = $_SESSION['id'];
                                         style: 'font-size: .75rem; font-weight: bold; min-width: 32px; max-width: 32px;',
                                         colspan: '2',
                                         text: qtyValue
+                                    }));
+                                });
+
+                                // Add panel names to the third row with a class for partial-items-table
+                                panelNames.forEach(function (panel) {
+                                    $partialTotalRow.append($('<th>', {
+                                        class: 'dynamic-header',
+                                        style: 'font-size: .75rem; font-weight: bold; min-width: 32px; max-width: 32px;',
+                                        colspan: '2',
+                                        text: panel
+                                    }));
+                                });
+
+                                // Add VALUE and PARTIAL headers for each panel - FIXED VERSION
+                                panelNames.forEach(function (panel) {
+                                    $partialRowLabel.append($('<th>', {
+                                        class: 'dynamic-header',
+                                        style: 'font-size: .70rem; font-weight: bold; color: #BEBEBE; min-width: 16px; max-width: 16px; text-align: center;',
+                                        text: 'QTY'
+                                    }));
+                                    $partialRowLabel.append($('<th>', {
+                                        class: 'dynamic-header',
+                                        style: 'font-size: .70rem; font-weight: bold; color: #BEBEBE; min-width: 16px; max-width: 16px; text-align: center;',
+                                        text: 'PARTIAL'
+                                    }));
+                                });
+
+                                // ==================================================================================================================================================================================
+
+                                // Update headers for Addendum Items (tab3)
+                                var $tab2Thead = $('#tab3 thead');
+                                var $tab2ItemNoRow = $tab2Thead.find('tr:nth-child(1)');
+                                var $tab2QtyRow = $tab2Thead.find('tr:nth-child(2)');
+                                var $tab2TotalRow = $tab2Thead.find('tr:nth-child(3)');
+
+                                // Clear existing dynamic headers
+                                $tab2ItemNoRow.find('.dynamic-header').remove();
+                                $tab2QtyRow.find('.dynamic-header').remove();
+                                $tab2TotalRow.find('.dynamic-header').remove();
+
+                                // Populate headers for tab3 Addendum
+                                itemNumbers.forEach(function (itemNo) {
+                                    $tab2ItemNoRow.append($('<th>', {
+                                        class: 'dynamic-header',
+                                        style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
+                                        text: itemNo
                                     }));
                                 });
 
@@ -3876,45 +4610,12 @@ $engr = $_SESSION['id'];
                                     }));
                                 });
 
-                                // Add panel names to the third row with a class
-                                panelNames.forEach(function (panel) {
-                                    $totalRow.append($('<th>', {
-                                        class: 'dynamic-header',
-                                        style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
-                                        text: panel
-                                    }));
-                                });
-
-                                // Add panel names to the third row with a class for partial-items-table
-                                panelNames.forEach(function (panel) {
-                                    $partialTotalRow.append($('<th>', {
-                                        class: 'dynamic-header',
-                                        style: 'font-size: .75rem; font-weight: bold; min-width: 32px; max-width: 32px;',
-                                        colspan: '2',
-                                        text: panel
-                                    }));
-                                });
-
                                 // Add panel names for tab3 Addendum
                                 panelNames.forEach(function (panel) {
                                     $tab2TotalRow.append($('<th>', {
                                         class: 'dynamic-header',
                                         style: 'font-size: .75rem; font-weight: bold; min-width: 150px; max-width: 220px;',
                                         text: panel
-                                    }));
-                                });
-
-                                // Add VALUE and PARTIAL headers for each panel - FIXED VERSION
-                                panelNames.forEach(function (panel) {
-                                    $partialRowLabel.append($('<th>', {
-                                        class: 'dynamic-header',
-                                        style: 'font-size: .70rem; font-weight: bold; color: #BEBEBE; min-width: 16px; max-width: 16px; text-align: center;',
-                                        text: 'QTY'
-                                    }));
-                                    $partialRowLabel.append($('<th>', {
-                                        class: 'dynamic-header',
-                                        style: 'font-size: .70rem; font-weight: bold; color: #BEBEBE; min-width: 16px; max-width: 16px; text-align: center;',
-                                        text: 'PARTIAL'
                                     }));
                                 });
                             } else {

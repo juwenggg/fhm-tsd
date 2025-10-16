@@ -152,7 +152,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                 <button type="submit" name="generate-addendum" style="display: none;" class="btn btn-primary btn-generate" id="generate-addendum"><i class="icon-download-alt"></i> Generate Addendum</button>
                                                 <button type="submit" name="save" class="btn btn-success btn-save" id="save"><i class="icon-save"></i> Save</button>
                                                 <button type="submit" name="save" style="display: none;" class="btn btn-success btn-save" id="save-as-draft"><i class="icon-file-alt"></i> Save as Draft</button>
-                                                <button type="button" name="reported" class="btn btn-danger" id="reported"><i class="icon-warning-sign"></i> Reported Missing Components <span id="reported-count" style="font-weight: bold; color: black;"></span></button>
+                                                <button type="button" name="reported" class="btn btn-danger btn-delete" id="reported"><i class="icon-warning-sign"></i> Reported Missing Components <span id="reported-count" style="font-weight: bold; color: black;"></span></button>
                                             </div>
                                         </div>
                                     </form>
@@ -160,24 +160,6 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             </div>
                         </div>
                     </div>
-                    <!-- <div class="span6" style="display: none;">
-                        <div class="widget-box" style="width: 100%; margin-right: 0rem;">
-                            <div class="widget-title"> <span class="icon"> <i class="icon-warning-sign"></i> </span>
-                                <h5>Warning</h5>
-                            </div>
-                            <div class="widget-content">
-                                <div class="control-group">
-                                    <form method="post">
-                                        <div class="control-group">
-                                            <div class="controls" style="text-align: center; margin: 1rem;">
-                                                <label for="" style="color: red;">Highlighted rows means the components are currently undergoing of Checking and Approval. Users are not allowed to edit or delete these components.</label>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div> -->
                     
                     <div class="span6" id="warning-label" style="display: none; margin-top: 1rem;">
                         
@@ -202,9 +184,9 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 <div class="tab-content">
                                     <div class="tab-pane active" id="tab1">
                                         <div style="float: left; margin-bottom: .5rem;">
-                                            <button type="button" class="btn btn-default" id="display-all" style="display: none;">Display All</button>
+                                            <button type="button" class="btn btn-default" id="display-all" style="display: none; border-top-left-radius: 4px; border-bottom-left-radius: 4px;">Display All</button>
                                             <div class="btn-group">
-                                                <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" id="display" style="display: none;">
+                                                <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" id="display" style="display: none; margin-left: -5px; border-top-right-radius: 4px; border-bottom-right-radius: 4px;">
                                                     Display
                                                     <span class="caret"></span>
                                                 </button>
@@ -282,12 +264,12 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                     </div>
                                     <div class="tab-pane" id="tab5">
                                         <div style="float: right; margin-bottom: .5rem;">
-                                            <button type="button" class="btn btn-success" id="complete-all" style="margin-right: 1rem;">Complete All</button>
+                                            <button type="button" class="btn btn-success" id="complete-all" style="display: none; margin-right: 1rem; border-radius: 4px;"><i class="fas fa-check-double" style="margin-right: 5px;"></i>Complete All</button>
                                         </div>
                                         <div style="float: left; margin-bottom: .5rem;">
-                                            <button type="button" class="btn btn-default" id="display-all-partial" style="">Display All</button>
+                                            <button type="button" class="btn btn-default" id="display-all-partial" style="display: none; border-top-left-radius: 4px; border-bottom-left-radius: 4px;">Display All</button>
                                             <div class="btn-group-partial">
-                                                <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" id="display-partial" style="">
+                                                <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" id="display-partial" style="display: none; margin-left: -5px; border-top-right-radius: 4px; border-bottom-right-radius: 4px;">
                                                     Display
                                                     <span class="caret-partial"></span>
                                                 </button>
@@ -334,44 +316,44 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                     <thead style="position: sticky; top: 0;">
                                                         <tr>
                                                             <th rowspan="4" data-column="action-partial"
-                                                                style="width: 30px; border-bottom: 5px solid #8c8c8c !important;">
+                                                                style="width: 80px; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 0; z-index: 11;">
                                                                 <input type="checkbox" id="select-all-partial">
                                                             </th>
                                                             <th rowspan="4" data-column="no-partial"
-                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 80px; z-index: 10;">
                                                                 No.</th>
                                                             <th rowspan="4" data-column="type-partial"
-                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 140px; z-index: 9;">
                                                                 Type</th>
                                                             <th rowspan="4" data-column="model-partial"
-                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 240px; z-index: 8;">
                                                                 Model</th>
                                                             <th rowspan="4" data-column="order-code-partial"
-                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 360px; z-index: 7;">
                                                                 Ordering Code</th>
                                                             <th rowspan="4" data-column="description-partial"
-                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 500px; z-index: 6;">
                                                                 Description</th>
                                                             <th rowspan="4" data-column="brand-partial"
-                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 700px; z-index: 5;">
                                                                 Brand</th>
                                                             <th rowspan="4" data-column="partial-partial"
-                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 820px; z-index: 4;">
                                                                 Partial</th>
                                                             <th rowspan="4" data-column="remaining-partial"
-                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 920px; z-index: 3;">
                                                                 Remaining</th>
                                                             <th rowspan="4" data-column="remarks-partial"
-                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 1020px; z-index: 2;">
                                                                 Remarks</th>
-                                                            <th data-column="item-partial" style="font-size: .75rem; font-weight: bold; background-color: #fff; border-right: 5px solid #8c8c8c !important;">Item #</th>
+                                                            <th data-column="item-partial" style="font-size: .75rem; font-weight: bold; background-color: #fff; border-right: 5px solid #8c8c8c !important; position: sticky; left: 1140px; z-index: 1;">Item #</th>
                                                         </tr>
                                                         <tr>
-                                                            <th data-column="quantity-partial" style="font-size: .75rem; font-weight: bold; z-index: 1; background-color: #fff; border-right: 5px solid #8c8c8c !important;">QTY</th>
+                                                            <th data-column="quantity-partial" style="font-size: .75rem; font-weight: bold; position: sticky; left: 1140px; z-index: 1; background-color: #fff; border-right: 5px solid #8c8c8c !important;">QTY</th>
                                                         </tr>
                                                         <tr>
                                                             <th rowspan="2" data-column="total-partial"
-                                                                style="font-size: .75rem; font-weight: bold; background-color: #daeef3; border-bottom: 5px solid #8c8c8c !important; z-index: 1; border-right: 5px solid #8c8c8c !important;">
+                                                                style="font-size: .75rem; font-weight: bold; background-color: #daeef3; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 1140px; z-index: 1; border-right: 5px solid #8c8c8c !important;">
                                                                 Total</th>
                                                         </tr>
                                                     </thead>
@@ -480,6 +462,9 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                             <th
                                                                 style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
                                                                 BATCH #</th>
+                                                            <th
+                                                                style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
+                                                                ACTION</th>
                                                     </thead>
                                                     <tbody>
                                                         <!-- Items will be populated here via AJAX -->
@@ -615,7 +600,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         <h5 style="margin: 0;">Approved By : <span id="batch-approved-by" style="font-weight: bold; text-decoration: underline"></span></h5>
                     </div>
                 </div>
-                <div class="modal-body" style="max-height: 85%; overflow-y: auto; height: 1400px;">
+                <div class="modal-body" style="max-height: 80%; overflow-y: auto; height: 1400px;">
                     <!-- <h3 class="modal-title text-center" id="batchModalLabel">BOC BATCH</h3> -->
                     <div class="table-container" style="height: 600px;"> <!--dating 1400px-->
                         <div id="partial-batches-info-table">
@@ -660,9 +645,12 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             </table>
                         </div>
                     </div>
-                    <div style="display: flex; justify-content: flex-end;">
+                    <!-- <div style="display: flex; justify-content: flex-end;">
                         <button type="button" class="btn" style="background-color: #8c8c8c; color: #fff; border-radius: 5px;" data-dismiss="modal"><i class="fas fa-times"></i> Close</button>
-                    </div>
+                    </div> -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" style="background-color: #8c8c8c; color: #fff; border-radius: 4px;" data-dismiss="modal"><i class="fas fa-times"></i> Close</button>
                 </div>
             </div>
 
@@ -686,7 +674,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         <h5 style="margin: 0;">Disapproved By : <span id="batch-disapproved-by" style="font-weight: bold; text-decoration: underline"></span></h5>
                     </div>
                 </div>
-                <div class="modal-body" style="max-height: 85%; overflow-y: auto; height: 1400px;">
+                <div class="modal-body" style="max-height: 80%; overflow-y: auto; height: 1400px;">
                     <!-- <h3 class="modal-title text-center" id="batchModalLabel">BOC BATCH</h3> -->
                     <div class="table-container" style="height: 600px;"> <!--dating 1400px-->
                         <div id="partial-disapproved-batches-info-table">
@@ -731,69 +719,112 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             </table>
                         </div>
                     </div>
-                    <div style="display: flex; justify-content: flex-end;">
+                    <!-- <div style="display: flex; justify-content: flex-end;">
                         <button type="button" class="btn" style="background-color: #8c8c8c; color: #fff; border-radius: 5px;" data-dismiss="modal"><i class="fas fa-times"></i> Close</button>
-                    </div>
+                    </div> -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" style="background-color: #8c8c8c; color: #fff; border-radius: 5px;" data-dismiss="modal"><i class="fas fa-times"></i> Close</button>
                 </div>
             </div>
 
             <!-- Modal for Drafts Info -->
             <div class="modal hide fade" id="drafts-modal" tabindex="-1" role="dialog">
                 <div class="modal-header">
-                    <!-- <h3 class="modal-title" id="batchModalLabel">BOC BATCH</h3> -->
                     <button type="button" class="close" data-dismiss="modal">×</button>
                     <h5>Draft Title : <span id="text_title" style="font-weight: bold; text-decoration: underline"></span></h5>
                     <h5>Date & Time : <span id="text_date_time" style="font-weight: bold; text-decoration: underline"></span></h5>
-                    <h5 style="display: none;">Batch # : <span id="text-batch" style="font-weight: bold; text-decoration: underline"></span></h5>
+                    <h5 style="display: none;">Batch # : <span id="text_batch" style="font-weight: bold; text-decoration: underline"></span></h5>
                 </div>
                 <div class="modal-body" style="max-height: 80%; overflow-y: auto; overflow-x: auto; height: 100%;">
-                    <div class="drafts-tbl" style="height: 900px;">
+                    <div class="table-controls-overlay" style="position: absolute; top: 10px; left: 15px; z-index: 1000; padding: 5px; border-radius: 4px; ">
+                        <button type="button" class="btn btn-default" id="display-all-drafts" style="border-top-left-radius: 4px; border-bottom-left-radius: 4px; font-size: 12px;">Display All</button>
+                        <div class="btn-group" style="display: inline-block;">
+                            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" id="display-drafts" style="margin-left: -5px; border-top-right-radius: 4px; border-bottom-right-radius: 4px; font-size: 12px;">
+                                Display
+                                <span class="caret-drafts"></span>
+                            </button>
+                            <ul class="dropdown-menu-drafts" aria-labelledby="display">
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-action-drafts" data-column="action-drafts" checked> Action
+                                </label></li>
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-no-drafts" data-column="no-drafts" checked> No.
+                                </label></li>
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-type-drafts" data-column="type-drafts" checked> Type
+                                </label></li>
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-model-drafts" data-column="model-drafts" checked> Model
+                                </label></li>
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-order-code-drafts" data-column="order-code-drafts" checked> Order Code
+                                </label></li>
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-description-drafts" data-column="description-drafts" checked> Description
+                                </label></li>
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-brand-drafts" data-column="brand-drafts" checked> Brand
+                                </label></li>
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-partial-drafts" data-column="partial-drafts" checked> Partial
+                                </label></li>
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-remaining-drafts" data-column="remaining-drafts" checked> Remaining
+                                </label></li>
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-remarks-drafts" data-column="remarks-drafts" checked> Remarks
+                                </label></li>
+                                <li><label class="dropdown-item-checkbox-drafts">
+                                    <input type="checkbox" id="display-item-drafts" data-column="item-drafts" checked> Item #
+                                </label></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="drafts-tbl" style="height: 900px; position: relative; margin-top: 35px;">
+                        
                         <div id="drafts" style="max-height: 80%; overflow-y: auto; overflow-x: auto; height: 100%;">
                             <table class="table table-bordered table-striped" style="width: 100%;" id="drafts-info-table">
                                 <thead style="position: sticky; top: 0;">
                                     <tr>
-                                        <!-- <th rowspan="4"
-                                            style="width: 30px; border-bottom: 5px solid #8c8c8c !important;">
-                                            <input type="checkbox" id="select-all-drafts-info">
-                                        </th> -->
-                                        <th rowspan="4"
-                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important;">
+                                        <th rowspan="4" data-column="action-drafts"
+                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important; position: sticky; left: 0; z-index: 11;">
                                             Action</th>
-                                        <th rowspan="4"
-                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important;">
+                                        <th rowspan="4" data-column="no-drafts"
+                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important; position: sticky; left: 30px; z-index: 10;">
                                             No.</th>
-                                        <th rowspan="4"
-                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important;">
+                                        <th rowspan="4" data-column="type-drafts"
+                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important; position: sticky; left: 90px; z-index: 9;">
                                             Type</th>
-                                        <th rowspan="4"
-                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important;">
+                                        <th rowspan="4" data-column="model-drafts"
+                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important; position: sticky; left: 190px; z-index: 8;">
                                             Model</th>
-                                        <th rowspan="4"
-                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important;">
+                                        <th rowspan="4" data-column="order-code-drafts"
+                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important; position: sticky; left: 300px; z-index: 7;">
                                             Ordering Code</th>
-                                        <th rowspan="4"
-                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important;">
+                                        <th rowspan="4" data-column="description-drafts"
+                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important; position: sticky; left: 440px; z-index: 6;">
                                             Description</th>
-                                        <th rowspan="4"
-                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important;">
+                                        <th rowspan="4" data-column="brand-drafts"
+                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important; position: sticky; left: 640px; z-index: 5;">
                                             Brand</th>
-                                        <th rowspan="4"
-                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important;">
+                                        <th rowspan="4" data-column="partial-drafts"
+                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important; position: sticky; left: 760px; z-index: 4;">
                                             Partial</th>
-                                        <th rowspan="4"
-                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important;">
+                                        <th rowspan="4" data-column="remaining-drafts"
+                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important; position: sticky; left: 860px; z-index: 3;">
                                             Remaining</th>
-                                        <th rowspan="4"
-                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important;">
+                                        <th rowspan="4" data-column="remarks-drafts"
+                                            style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important; border-top: 1px solid #8c8c8c !important; position: sticky; left: 960px; z-index: 2;">
                                             Remarks</th>
-                                        <th style="font-size: .75rem; font-weight: bold; position: sticky; left: 1500px; background-color: #fff; border-top: 1px solid #8c8c8c !important; border-right: 5px solid #8c8c8c !important;">Item #</th>
+                                        <th data-column="item-drafts" style="font-size: .75rem; font-weight: bold; background-color: #fff; border-top: 1px solid #8c8c8c !important; border-right: 5px solid #8c8c8c !important; position: sticky; left: 1080px; z-index: 1;">Item #</th>
                                     </tr>
                                     <tr>
-                                        <th style="font-size: .75rem; font-weight: bold; position: sticky; left: 1500px; z-index: 1; background-color: #fff; border-right: 5px solid #8c8c8c !important;">QTY</th>
+                                        <th data-column="quantity-drafts" style="font-size: .75rem; font-weight: bold; background-color: #fff; border-right: 5px solid #8c8c8c !important; position: sticky; left: 1080px; z-index: 1;">QTY</th>
                                     </tr>
                                     <tr>
-                                        <th rowspan="2"
-                                            style="font-size: .75rem; font-weight: bold; background-color: #daeef3; border-bottom: 5px solid #8c8c8c !important; position: sticky; left: 1500px; z-index: 1; border-right: 5px solid #8c8c8c !important;">
+                                        <th rowspan="2" data-column="total-drafts"
+                                            style="font-size: .75rem; font-weight: bold; background-color: #daeef3; border-bottom: 5px solid #8c8c8c !important; border-right: 5px solid #8c8c8c !important; position: sticky; left: 1080px; z-index: 1;">
                                             Total</th>
                                     </tr>
                                 </thead>
@@ -803,15 +834,15 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             </table>
                         </div>
                     </div>
-
+                </div>
+                <div class="modal-footer">
                     <div class="control-group">
                         <div class="controls" style="text-align: right; margin: 1rem;">
                             <input type="hidden" id="delete_draft_id" name="delete_draft_id">
-                            <button type="button" class="btn" style="background-color: #8c8c8c; color: #fff; border-radius: 5px;" data-dismiss="modal"><i class="fas fa-times" style="margin-right: 5px;"></i> Close</button>
-                            <button type="submit" name="save_changes" class="btn" style="background-color: #51A351; color: #fff; border-radius: 5px;" id="save-draft"><i class="fas fa-save" style="margin-right: 5px;"></i>SAVE CHANGES</button>
+                            <button type="button" class="btn" style="background-color: #8c8c8c; color: #fff; border-radius: 4px;" data-dismiss="modal"><i class="fas fa-times" style="margin-right: 5px;"></i> Close</button>
+                            <button type="submit" name="save_changes" class="btn" style="background-color: #51A351; color: #fff; border-radius: 4px;" id="save-draft"><i class="fas fa-save" style="margin-right: 5px;"></i>SAVE CHANGES</button>
                         </div>
                     </div>
-
                 </div>
             </div>
 
@@ -871,9 +902,6 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     $('#save-as-draft').hide();
                     $('#reported').hide();
                     
-                    $('#display-all').hide();
-                    $('#display').hide();
-                    
                     // Get the target tab from the clicked link
                     var targetTab = $(this).attr('href');
                     
@@ -882,10 +910,15 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         $('#generate-excel').show();
                         $('#save').show();
                         $('#reported').show();
-
-                        $('#display-all').show();
-                        $('#display').show();
                         // $('#warning-label').attr('style', 'margin-top: 1rem; color: red; font-weight: bold; font-size: 0.9rem;');
+
+                        if ($('#text_so_number').text().trim() === '') {
+                            $('#display-all').hide();
+                            $('#display').hide();
+                        } else {
+                            $('#display-all').show();
+                            $('#display').show();
+                        }
                     } 
                     else if(targetTab === '#tab5') {
                         $('#generate-excel').hide();
@@ -896,6 +929,16 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         $('#display-all').show();
                         $('#display').show();
                         // $('#warning-label').attr('style', 'margin-top: 1rem; color: red; font-weight: bold; font-size: 0.9rem;');
+
+                        if ($('#text_so_number').text().trim() === '') {
+                            $('#complete-all').hide();
+                            $('#display-all-partial').hide();
+                            $('#display-partial').hide();
+                        } else {
+                            $('#complete-all').show();
+                            $('#display-all-partial').show();
+                            $('#display-partial').show();
+                        }
                     }
                     else if(targetTab === '#tab3') {
                         $('#generate-excel').hide();
@@ -928,11 +971,19 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     }
                 });
 
+                // ========================================================================================================================================================================================================================================
+
                 // Store initial checkbox states
                 var initialCheckboxStates = {};
-                $('.dropdown-item-checkbox input[type="checkbox"]').each(function() {
-                    initialCheckboxStates[$(this).attr('id')] = $(this).is(':checked');
-                });
+
+                // Function to capture initial states
+                function captureInitialCheckboxStates() {
+                    initialCheckboxStates = {};
+                    $('.dropdown-item-checkbox input[type="checkbox"]').each(function() {
+                        initialCheckboxStates[$(this).attr('id')] = $(this).is(':checked');
+                    });
+                    // console.log('Initial checkbox states captured:', initialCheckboxStates);
+                }
 
                 var displayAllActive = false;
 
@@ -988,23 +1039,29 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     // Re-apply row highlighting after column changes
                     reapplyRowHighlighting();
                     
-                    console.log('Column:', columnName, 'Visible:', isChecked);
+                    // console.log('Column:', columnName, 'Visible:', isChecked);
                 });
 
                 // Display All button functionality
                 $('#display-all').click(function() {
                     if (!displayAllActive) {
+
+                        // Capture current states as initial states if not already captured
+                        if (Object.keys(initialCheckboxStates).length === 0) {
+                            captureInitialCheckboxStates();
+                        }
+
                         // Activate Display All
                         displayAllActive = true;
                         $(this).removeClass('btn-default').addClass('btn-primary');
                         
                         // Check all checkboxes
-                        $('.dropdown-item-checkbox input[type="checkbox"]').prop('checked', true);
+                        $('.dropdown-item-checkbox input[type="checkbox"]').prop('checked', true).trigger('change');
                         
                         // Show all controllable columns
-                        showAllControllableColumns();
+                        // showAllControllableColumns();
                         
-                        console.log('Display All activated - showing all available columns');
+                        // console.log('Display All activated - showing all available columns');
                     } else {
                         // Deactivate Display All
                         displayAllActive = false;
@@ -1014,14 +1071,16 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         $('.dropdown-item-checkbox input[type="checkbox"]').each(function() {
                             var checkboxId = $(this).attr('id');
                             var initialState = initialCheckboxStates[checkboxId];
-                            $(this).prop('checked', initialState);
-                            
-                            // Toggle column visibility based on restored state
-                            var columnName = $(this).data('column');
-                            toggleTableColumn(columnName, initialState);
+                            if (initialState !== undefined) {
+                                $(this).prop('checked', initialState);
+                                
+                                // Toggle column visibility based on restored state
+                                var columnName = $(this).data('column');
+                                toggleTableColumn(columnName, initialState);
+                            }
                         });
                         
-                        console.log('Display All deactivated - restored initial column selection');
+                        // console.log('Display All deactivated - restored initial column selection');
                     }
                     
                     // Update sticky positions
@@ -1056,6 +1115,8 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             // Completed and Approved
                             $row.find('td').css('background-color', '#83f59cff');
                             $row.attr('title', 'Completed and Approved Components: Users are not allowed to edit or delete these components.');
+                        } else {
+                            $row.find('td').css('background-color', '#f9f9f9');
                         }
                         
                         // Special styling for Total column (column 8) - but only if it's visible
@@ -1068,7 +1129,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
 
                 // Updated function to toggle table columns
                 function toggleTableColumn(columnName, show) {
-                    console.log(`Toggling column: ${columnName}, Show: ${show}`);
+                    // console.log(`Toggling column: ${columnName}, Show: ${show}`);
                     
                     // Handle different column types
                     if (columnName === 'item' || columnName === 'quantity' || columnName === 'total') {
@@ -1126,7 +1187,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
 
                 // Updated sticky positions function
                 function updateStickyPositions() {
-                    console.log('Updating sticky positions...');
+                    // console.log('Updating sticky positions...');
                     
                     // Define all columns with their properties
                     var allColumns = [
@@ -1165,7 +1226,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         }
                         
                         if (isVisible) {
-                            console.log(`Applying sticky position to ${column.name} at left: ${leftPosition}px`);
+                            // console.log(`Applying sticky position to ${column.name} at left: ${leftPosition}px`);
                             
                             if (column.name === 'item') {
                                 // Handle the special Item#/QTY/Total column group
@@ -1175,7 +1236,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 
                                 // Apply sticky positioning to each header type
                                 $(itemSelector).css({
-                                    'position': 'sticky',
+                                    'position': 'sticky !important',
                                     'left': leftPosition + 'px',
                                     'background-color': '#fff',
                                     'z-index': zIndex,
@@ -1183,7 +1244,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 });
                                 
                                 $(qtySelector).css({
-                                    'position': 'sticky',
+                                    'position': 'sticky !important',
                                     'left': leftPosition + 'px',
                                     'background-color': '#fff',
                                     'z-index': zIndex,
@@ -1191,16 +1252,17 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 });
                                 
                                 $(totalSelector).css({
-                                    'position': 'sticky',
+                                    'position': 'sticky !important',
                                     'left': leftPosition + 'px',
                                     'background-color': '#daeef3',
                                     'z-index': zIndex,
-                                    'text-align': 'center'
+                                    'text-align': 'center',
+                                    'border-bottom': '5px solid #8c8c8c !important;'
                                 });
                                 
                                 // Apply to data cells (8th column)
                                 $('#final-items-table tbody td:nth-child(8)').css({
-                                    'position': 'sticky',
+                                    'position': 'sticky !important',
                                     'left': leftPosition + 'px',
                                     'background-color': '#daeef3',
                                     'z-index': (zIndex - 1)
@@ -1209,18 +1271,19 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 // Handle regular columns
                                 var headerSelector = '[data-column="' + column.name + '"]';
                                 $(headerSelector).css({
-                                    'position': 'sticky',
+                                    'position': 'sticky !important',
                                     'left': leftPosition + 'px',
                                     'background-color': '#fff',
                                     'z-index': zIndex,
-                                    'text-align': 'center'
+                                    'text-align': 'center',
+                                    'border-bottom': '5px solid #8c8c8c !important;'
                                 });
                                 
                                 // Apply to corresponding data cells
                                 var columnIndex = getColumnIndex(column.name);
                                 if (columnIndex !== -1) {
                                     $('#final-items-table tbody td:nth-child(' + (columnIndex + 1) + ')').css({
-                                        'position': 'sticky',
+                                        'position': 'sticky !important',
                                         'left': leftPosition + 'px',
                                         'background-color': '#fff',
                                         'z-index': (zIndex - 1)
@@ -1235,12 +1298,12 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     
                     // Update dynamic header positions - NOW PROPERLY DEFINED
                     updateDynamicHeaderPositions(leftPosition);
-                    console.log('Sticky positions updated. Final left position:', leftPosition);
+                    // console.log('Sticky positions updated. Final left position:', leftPosition);
                 }
 
                 // NEW: Define the missing updateDynamicHeaderPositions function
                 function updateDynamicHeaderPositions(stickyColumnsWidth) {
-                    console.log('Updating dynamic header positions with sticky width:', stickyColumnsWidth);
+                    // console.log('Updating dynamic header positions with sticky width:', stickyColumnsWidth);
                     
                     // Reset dynamic headers positioning
                     $('.dynamic-header').css({
@@ -1288,13 +1351,19 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
 
                 // ========================================================================================================================================================================================================================================
 
-                // Store initial checkbox states
-                var initialCheckboxStates = {};
-                $('.dropdown-item-checkbox-partial input[type="checkbox"]').each(function() {
-                    initialCheckboxStates[$(this).attr('id')] = $(this).is(':checked');
-                });
+                // Store initial checkbox states - Move this BEFORE any event handlers
+                var initialCheckboxStatesPartial = {};
 
-                var displayAllActive = false;
+                // Function to capture initial states
+                function captureInitialCheckboxStatesPartial() {
+                    initialCheckboxStatesPartial = {};
+                    $('.dropdown-item-checkbox-partial input[type="checkbox"]').each(function() {
+                        initialCheckboxStatesPartial[$(this).attr('id')] = $(this).is(':checked');
+                    });
+                    // console.log('Initial checkbox states captured:', initialCheckboxStatesPartial);
+                }
+
+                var displayAllActivePartial = false;
 
                 // Calculate initial sticky positions
                 updateStickyPositionsPartial();
@@ -1348,40 +1417,45 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     // Re-apply row highlighting after column changes
                     reapplyRowHighlightingPartial();
                     
-                    console.log('Column:', columnName, 'Visible:', isChecked);
+                    // console.log('Column:', columnName, 'Visible:', isChecked);
                 });
 
-                // Display All button functionality
+                // FIXED: Display All button functionality
                 $('#display-all-partial').click(function() {
-                    if (!displayAllActive) {
-                        // Activate Display All
-                        displayAllActive = true;
+                    if (!displayAllActivePartial) {
+                        // FIRST CLICK: Activate Display All
+                        
+                        // Capture current states as initial states if not already captured
+                        if (Object.keys(initialCheckboxStatesPartial).length === 0) {
+                            captureInitialCheckboxStatesPartial();
+                        }
+                        
+                        displayAllActivePartial = true;
                         $(this).removeClass('btn-default').addClass('btn-primary');
                         
                         // Check all checkboxes
-                        $('.dropdown-item-checkbox-partial input[type="checkbox"]').prop('checked', true);
+                        $('.dropdown-item-checkbox-partial input[type="checkbox"]').prop('checked', true).trigger('change');
                         
-                        // Show all controllable columns
-                        showAllControllableColumnsPartial();
-                        
-                        console.log('Display All activated - showing all available columns');
+                        // console.log('Display All activated - showing all available columns');
                     } else {
-                        // Deactivate Display All
-                        displayAllActive = false;
+                        // SECOND CLICK: Deactivate Display All
+                        displayAllActivePartial = false;
                         $(this).removeClass('btn-primary').addClass('btn-default');
                         
                         // Restore initial checkbox states
                         $('.dropdown-item-checkbox-partial input[type="checkbox"]').each(function() {
                             var checkboxId = $(this).attr('id');
-                            var initialState = initialCheckboxStates[checkboxId];
-                            $(this).prop('checked', initialState);
-                            
-                            // Toggle column visibility based on restored state
-                            var columnName = $(this).data('column');
-                            toggleTableColumnPartial(columnName, initialState);
+                            var initialState = initialCheckboxStatesPartial[checkboxId];
+                            if (initialState !== undefined) {
+                                $(this).prop('checked', initialState);
+                                
+                                // Toggle column visibility based on restored state
+                                var columnName = $(this).data('column');
+                                toggleTableColumnPartial(columnName, initialState);
+                            }
                         });
                         
-                        console.log('Display All deactivated - restored initial column selection');
+                        // console.log('Display All deactivated - restored initial column selection');
                     }
                     
                     // Update sticky positions
@@ -1416,32 +1490,43 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             // Completed and Approved
                             $row.find('td').css('background-color', '#83f59cff');
                             $row.attr('title', 'Completed and Approved Components: Users are not allowed to edit or delete these components.');
+                        } else {
+                            $row.find('td').css('background-color', '#f9f9f9 !important');
                         }
                         
-                        // Special styling for Total column (column 12) - but only if it's visible
-                        var $totalColumn = $row.find('td:nth-child(12)');
+                        // Special styling for Total column (column 11) - but only if it's visible
+                        var $totalColumn = $row.find('td:nth-child(11)');
                         if ($totalColumn.is(':visible')) {
                             $totalColumn.css('background-color', '#daeef3');
                         }
                     });
                 }
 
-                // Updated function to toggle table columns
                 function toggleTableColumnPartial(columnName, show) {
-                    console.log(`Toggling column: ${columnName}, Show: ${show}`);
+                    // console.log(`Toggling column: ${columnName}, Show: ${show}`);
                     
-                    if (columnName === 'item-partial' || columnName === 'quantity-partial' || columnName === 'total-partial') {
+                    if (columnName === 'item-partial') {
+                        // Handle the entire Item # column group (Item #, QTY, Total headers + 11th column data)
                         if (show) {
-                            $('[data-column="item-partial"], [data-column="quantity-partial"], [data-column="total-partial"]').show();
-                            // FIXED: Changed from 12 to 11 (11th column, 1-based)
+                            $('[data-column="item-partial"]').show();
+                            $('[data-column="quantity-partial"]').show(); 
+                            $('[data-column="total-partial"]').show();
                             $('#p-items-table tbody td:nth-child(11)').show();
-                            // Also show dynamic columns for item data
-                            $('#p-items-table tbody td.item-qty, #p-items-table tbody td.partial-qty').show();
                         } else {
-                            $('[data-column="item-partial"], [data-column="quantity-partial"], [data-column="total-partial"]').hide();
+                            $('[data-column="item-partial"]').hide();
+                            $('[data-column="quantity-partial"]').hide(); 
+                            $('[data-column="total-partial"]').hide();
                             $('#p-items-table tbody td:nth-child(11)').hide();
-                            // Also hide dynamic columns for item data
-                            $('#p-items-table tbody td.item-qty, #p-items-table tbody td.partial-qty').hide();
+                        }
+                    } else if (columnName === 'quantity-partial' || columnName === 'total-partial') {
+                        // These are part of the Item # column group, so they should follow item-partial checkbox
+                        var itemCheckbox = $('#display-item-partial');
+                        var isItemChecked = itemCheckbox.is(':checked');
+                        
+                        if (show && isItemChecked) {
+                            $('[data-column="' + columnName + '"]').show();
+                        } else {
+                            $('[data-column="' + columnName + '"]').hide();
                         }
                     } else {
                         // For regular columns, use data-column attribute
@@ -1476,19 +1561,17 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         'partial-partial': 7,
                         'remaining-partial': 8,
                         'remarks-partial': 9,
-                        'item-partial': 10,
-                        'quantity-partial': 10, 
-                        'total-partial': 10     
+                        'item-partial': 10
                     };
                     return columnMap[columnName] || -1;
                 }
 
                 // Updated sticky positions function
                 function updateStickyPositionsPartial() {
-                    console.log('Updating sticky positions...');
+                    // console.log('Updating sticky positions...');
                     
                     // Define all columns with their properties
-                    var allColumns = [
+                    var allColumnsPartial = [
                         { name: 'action-partial', width: 80 },
                         { name: 'no-partial', width: 60 },
                         { name: 'type-partial', width: 100 },
@@ -1502,23 +1585,15 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         { name: 'item-partial', width: 100 }
                     ];
                     
-                    // Reset all sticky positioning first
-                    $('#p-items-table th, #p-items-table td').css({
-                        'position': 'static',
-                        'left': 'auto',
-                        'z-index': 'auto'
-                    });
-                    
-                    var leftPosition = 0;
-                    var zIndex = 13;
+                    var leftPositionPartial = 0;
+                    var zIndexPartial = 13;
                     
                     // Apply sticky positioning to visible columns
-                    allColumns.forEach(function(column) {
+                    allColumnsPartial.forEach(function(column) {
                         var isVisible = false;
                         
-                        // Check visibility based on column type
-                        if (column.name === 'item') {
-                            // Check if any of the Item#/QTY/Total elements are visible
+                        // Special handling for item-partial - check if any part of the column group is visible
+                        if (column.name === 'item-partial') {
                             isVisible = $('[data-column="item-partial"]').is(':visible') || 
                                     $('[data-column="quantity-partial"]').is(':visible') || 
                                     $('[data-column="total-partial"]').is(':visible');
@@ -1527,82 +1602,84 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         }
                         
                         if (isVisible) {
-                            console.log(`Applying sticky position to ${column.name} at left: ${leftPosition}px`);
+                            // console.log(`Applying sticky position to ${column.name} at left: ${leftPositionPartial}px`);
                             
                             if (column.name === 'item-partial') {
-                                // Handle the special Item#/QTY/Total column group
-                                var itemSelector = '[data-column="item-partial"]';
-                                var qtySelector = '[data-column="quantity-partial"]';
-                                var totalSelector = '[data-column="total-partial"]';
+                                // Handle the Item # column
+                                var itemSelectorPartial = '[data-column="item-partial"]';
+                                var qtySelectorPartial = '[data-column="quantity-partial"]';
+                                var totalSelectorPartial = '[data-column="total-partial"]';
                                 
-                                // Apply sticky positioning to each header type
-                                $(itemSelector).css({
-                                    'position': 'sticky',
-                                    'left': leftPosition + 'px',
-                                    'background-color': '#fff',
-                                    'z-index': zIndex,
+                                // Apply sticky positioning to header
+                                $(itemSelectorPartial).css({
+                                    'position': 'sticky !important',
+                                    'left': leftPositionPartial + 'px',
+                                    'background-color': '#fff !important',
+                                    'z-index': zIndexPartial,
+                                    'text-align': 'center',
+                                });
+                                
+                                $(qtySelectorPartial).css({
+                                    'position': 'sticky !important',
+                                    'left': leftPositionPartial + 'px',
+                                    'background-color': '#fff !important',
+                                    'z-index': zIndexPartial,
                                     'text-align': 'center'
                                 });
                                 
-                                $(qtySelector).css({
-                                    'position': 'sticky',
-                                    'left': leftPosition + 'px',
-                                    'background-color': '#fff',
-                                    'z-index': zIndex,
-                                    'text-align': 'center'
+                                $(totalSelectorPartial).css({
+                                    'position': 'sticky !important',
+                                    'left': leftPositionPartial + 'px',
+                                    'background-color': '#daeef3 !important',
+                                    'z-index': zIndexPartial,
+                                    'text-align': 'center',
+                                    'border-bottom': '5px solid #8c8c8c !important;'
                                 });
                                 
-                                $(totalSelector).css({
-                                    'position': 'sticky',
-                                    'left': leftPosition + 'px',
-                                    'background-color': '#daeef3',
-                                    'z-index': zIndex,
-                                    'text-align': 'center'
-                                });
-                                
-                                // Apply to data cells (8th column)
-                                $('#p-items-table tbody td:nth-child(8)').css({
-                                    'position': 'sticky',
-                                    'left': leftPosition + 'px',
-                                    'background-color': '#daeef3',
-                                    'z-index': (zIndex - 1)
+                                // Apply to data cells (11th column)
+                                $('#p-items-table tbody td:nth-child(11)').css({
+                                    'position': 'sticky !important',
+                                    'left': leftPositionPartial + 'px',
+                                    'background-color': '#daeef3 !important',
+                                    'z-index': (zIndexPartial - 1)
                                 });
                             } else {
                                 // Handle regular columns
-                                var headerSelector = '[data-column="' + column.name + '"]';
-                                $(headerSelector).css({
-                                    'position': 'sticky',
-                                    'left': leftPosition + 'px',
-                                    'background-color': '#fff',
-                                    'z-index': zIndex,
-                                    'text-align': 'center'
+                                var headerSelectorPartial = '[data-column="' + column.name + '"]';
+                                $(headerSelectorPartial).css({
+                                    'position': 'sticky !important',
+                                    'left': leftPositionPartial + 'px',
+                                    'background-color': '#fff !important',
+                                    'z-index': zIndexPartial,
+                                    'text-align': 'center',
+                                    'border-bottom': '5px solid #8c8c8c !important;'
                                 });
                                 
                                 // Apply to corresponding data cells
-                                var columnIndex = getColumnIndexPartial(column.name);
-                                if (columnIndex !== -1) {
-                                    $('#p-items-table tbody td:nth-child(' + (columnIndex + 1) + ')').css({
-                                        'position': 'sticky',
-                                        'left': leftPosition + 'px',
-                                        'background-color': '#fff',
-                                        'z-index': (zIndex - 1)
+                                var columnIndexPartial = getColumnIndexPartial(column.name);
+                                if (columnIndexPartial !== -1) {
+                                    $('#p-items-table tbody td:nth-child(' + (columnIndexPartial + 1) + ')').css({
+                                        'position': 'sticky !important',
+                                        'left': leftPositionPartial + 'px',
+                                        'background-color': '#fff !important',
+                                        'z-index': (zIndexPartial - 1)
                                     });
                                 }
                             }
                             
-                            leftPosition += column.width;
-                            zIndex--;
+                            leftPositionPartial += column.width;
+                            zIndexPartial--;
                         }
                     });
                     
-                    // Update dynamic header positions - NOW PROPERLY DEFINED
-                    updateDynamicHeaderPositionsPartial(leftPosition);
-                    console.log('Sticky positions updated. Final left position:', leftPosition);
+                    // Update dynamic header positions
+                    updateDynamicHeaderPositionsPartial(leftPositionPartial);
+                    // console.log('Sticky positions updated. Final left position:', leftPosition);
                 }
 
-                // NEW: Define the missing updateDynamicHeaderPositionsPartial function
-                function updateDynamicHeaderPositionsPartial(stickyColumnsWidth) {
-                    console.log('Updating dynamic header positions with sticky width:', stickyColumnsWidth);
+                // Define the updateDynamicHeaderPositionsPartial function
+                function updateDynamicHeaderPositionsPartial(stickyColumnsWidthPartial) {
+                    // console.log('Updating dynamic header positions with sticky width:', stickyColumnsWidthPartial);
                     
                     // Reset dynamic headers positioning
                     $('.dynamic-header-partial').css({
@@ -1612,7 +1689,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     });
                     
                     // If there are sticky columns, ensure dynamic headers start after them
-                    if (stickyColumnsWidth > 0) {
+                    if (stickyColumnsWidthPartial > 0) {
                         // Set the table container to have enough left margin for sticky columns
                         $('#p-items-table').css('margin-left', '0px');
                         
@@ -1638,7 +1715,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         $('[data-column="' + columnName + '"]').show();
                     });
                     
-                    // Show all tbody columns (1-11, not just 1-11)
+                    // Show all tbody columns (1-11)
                     for (var i = 1; i <= 11; i++) {
                         $('#p-items-table tbody td:nth-child(' + i + ')').show();
                     }
@@ -1647,6 +1724,983 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     $('.dynamic-header-partial').show();
                     $('#p-items-table tbody td.item-qty, #p-items-table tbody td.partial-qty').show();
                 }
+
+                // ========================================================================================================================================================================================================================================
+
+                // Store initial checkbox states - Move this BEFORE any event handlers
+                var initialCheckboxStatesDrafts = {};
+
+                // Function to capture initial states
+                function captureInitialCheckboxStatesDrafts() {
+                    initialCheckboxStatesDrafts = {};
+                    $('.dropdown-item-checkbox-drafts input[type="checkbox"]').each(function() {
+                        initialCheckboxStatesDrafts[$(this).attr('id')] = $(this).is(':checked');
+                    });
+                    // console.log('Initial checkbox states captured:', initialCheckboxStatesDrafts);
+                }
+
+                var displayAllActiveDrafts = false;
+
+                // Calculate initial sticky positions
+                updateStickyPositionsDrafts();
+
+                // Toggle dropdown when button is clicked
+                $('#display-drafts').click(function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    var $dropdownMenuDrafts = $(this).next('.dropdown-menu-drafts');
+                    var $btnGroupDrafts = $(this).closest('.btn-group-drafts');
+                    
+                    // Close all other dropdowns first
+                    $('.dropdown-menu-drafts').not($dropdownMenuDrafts).removeClass('show').hide();
+                    $('.btn-group-drafts').not($btnGroupDrafts).removeClass('open');
+                    
+                    // Toggle current dropdown
+                    if ($dropdownMenuDrafts.hasClass('show')) {
+                        $dropdownMenuDrafts.removeClass('show').hide();
+                        $btnGroupDrafts.removeClass('open');
+                    } else {
+                        $dropdownMenuDrafts.addClass('show').show();
+                        $btnGroupDrafts.addClass('open');
+                    }
+                });
+
+                // Close dropdown when clicking outside
+                $(document).click(function(e) {
+                    if (!$(e.target).closest('.btn-group-drafts').length) {
+                        $('.dropdown-menu-drafts').removeClass('show').hide();
+                        $('.btn-group-drafts').removeClass('open');
+                    }
+                });
+
+                // Prevent dropdown from closing when clicking on checkboxes
+                $('.dropdown-menu-drafts').click(function(e) {
+                    e.stopPropagation();
+                });
+
+                // Handle checkbox changes
+                $('.dropdown-item-checkbox-drafts input[type="checkbox"]').change(function() {
+                    var columnNameDrafts = $(this).data('column');
+                    var isCheckedDrafts = $(this).is(':checked');
+                    
+                    // Show/hide table columns based on checkbox state
+                    toggleTableColumnDrafts(columnNameDrafts, isCheckedDrafts);
+                    
+                    // Update sticky positions after column visibility changes
+                    updateStickyPositionsDrafts();
+                    
+                    // Re-apply row highlighting after column changes
+                    reapplyRowHighlightingDrafts();
+                    
+                    // console.log('Column:', columnNameDrafts, 'Visible:', isCheckedDrafts);
+                });
+
+                // FIXED: Display All button functionality
+                $('#display-all-drafts').click(function() {
+                    if (!displayAllActiveDrafts) {
+                        // FIRST CLICK: Activate Display All
+                        
+                        // Capture current states as initial states if not already captured
+                        if (Object.keys(initialCheckboxStatesDrafts).length === 0) {
+                            captureInitialCheckboxStatesDrafts();
+                        }
+                        
+                        displayAllActiveDrafts = true;
+                        $(this).removeClass('btn-default').addClass('btn-primary');
+                        
+                        // Check all checkboxes
+                        $('.dropdown-item-checkbox-drafts input[type="checkbox"]').prop('checked', true).trigger('change');
+                        
+                        // console.log('Display All activated - showing all available columns');
+                    } else {
+                        // SECOND CLICK: Deactivate Display All
+                        displayAllActiveDrafts = false;
+                        $(this).removeClass('btn-primary').addClass('btn-default');
+                        
+                        // Restore initial checkbox states
+                        $('.dropdown-item-checkbox-drafts input[type="checkbox"]').each(function() {
+                            var checkboxIdDrafts = $(this).attr('id');
+                            var initialStateDrafts = initialCheckboxStatesDrafts[checkboxIdDrafts];
+                            if (initialStateDrafts !== undefined) {
+                                $(this).prop('checked', initialStateDrafts);
+                                
+                                // Toggle column visibility based on restored state
+                                var columnNameDrafts = $(this).data('column');
+                                toggleTableColumnDrafts(columnNameDrafts, initialStateDrafts);
+                            }
+                        });
+                        
+                        // console.log('Display All deactivated - restored initial column selection');
+                    }
+                    
+                    // Update sticky positions
+                    updateStickyPositionsDrafts();
+                    
+                    // Re-apply row highlighting
+                    reapplyRowHighlightingDrafts();
+                });
+
+                // Function to re-apply row highlighting based on current status
+                function reapplyRowHighlightingDrafts() {
+                    $('#drafts-info-table tbody tr').each(function() {
+                        var $row = $(this);
+                        var currentStatusDrafts = parseInt($row.data('current-status'));
+                        var totalRemainingDrafts = parseInt($row.data('orig-remaining'));
+                        var rowBatch = $row.data('batch');
+                        var textBatch = $row.data('row-batch');
+
+                        // console.log('Row batch:', rowBatch, 'Text batch:', textBatch, 'Status:', currentStatusDrafts);
+                        
+                        // Remove existing background colors from all cells in the row
+                        $row.find('td').css('background-color', '');
+                        
+                        if (currentStatusDrafts === 4) {
+                            if (String(rowBatch) === String(textBatch)) {
+                                // For Checking / For Approval
+                                $row.find('td').css('background-color', '#83d9f5ff');
+                                $row.attr('title', 'for Checking / for Approval Components: Users are not allowed to edit or delete these components.');
+                            }
+                        } else if (currentStatusDrafts === 3 && totalRemainingDrafts === 0) {
+                            // Completed and Approved
+                            $row.find('td').css('background-color', '#83f59cff');
+                            $row.attr('title', 'Completed and Approved Components: Users are not allowed to edit or delete these components.');
+                        } else {
+                            $row.find('td').css('background-color', '#f9f9f9 !important');
+                        }
+
+                        // if (currentStatusDrafts === 4) {
+                        //     // Convert both to strings for comparison to avoid type issues
+                        //     if (String(rowBatch) === String(textBatch)) {
+                        //         // For Checking / For Approval
+                        //         $row.find('td').css('background-color', '#83d9f5ff', 'important');
+                        //         $row.attr('title', 'for Checking / for Approval Components: Users are not allowed to edit or delete these components.');
+                        //         alert('RowBatch = ' + rowBatch + ', TextBatch = ' + textBatch);
+                        //     }
+                        // } else if (currentStatusDrafts === 3 && totalRemainingDrafts === 0) {
+                        //     // Completed and Approved
+                        //     $row.find('td').css('background-color', '#83f59cff'); // Fixed: was using wrong color variable
+                        //     $row.attr('title', 'Completed and Approved Components: Users are not allowed to edit or delete these components.');
+                        // } else {
+                        //     // Default background - remove !important as it won't work in JS
+                        //     $row.find('td').css('background-color', '#fff');
+                        // }
+                        
+                        // Special styling for Total column (column 11) - but only if it's visible
+                        var $totalColumnDrafts = $row.find('td:nth-child(11)');
+                        if ($totalColumnDrafts.is(':visible')) {
+                            $totalColumnDrafts.css('background-color', '#daeef3');
+                        }
+                    });
+                }
+
+                // Fixed function to re-apply row highlighting based on current status
+                // function reapplyRowHighlightingDrafts() {
+                //     $('#drafts-info-table tbody tr').each(function() {
+                //         var $row = $(this);
+                //         var currentStatusDrafts = parseInt($row.data('current-status'));
+                //         var totalRemainingDrafts = parseInt($row.data('orig-remaining'));
+                //         var itemBatch = $row.data('batch'); // Get batch from row data
+                //         var textBatch = $('#text_batch').text().trim(); // Get batch from span
+                        
+                //         // Convert both to strings for proper comparison
+                //         var itemBatchStr = String(itemBatch);
+                //         var textBatchStr = String(textBatch);
+                        
+                //         // Remove existing background colors and titles from all cells in the row
+                //         $row.find('td').each(function() {
+                //             var $cell = $(this);
+                //             var currentStyle = $cell.attr('style') || '';
+                            
+                //             // Remove any existing background-color from style attribute
+                //             var newStyle = currentStyle.replace(/background-color:\s*[^;]+;?/gi, '');
+                            
+                //             // Clean up any double semicolons or trailing semicolons
+                //             newStyle = newStyle.replace(/;;+/g, ';').replace(/;$/, '');
+                            
+                //             $cell.attr('style', newStyle);
+                //         });
+                        
+                //         // Remove title attribute from row
+                //         $row.removeAttr('title');
+                        
+                //         // Apply highlighting based on status using attr() method for better control
+                //         if (currentStatusDrafts === 3 && totalRemainingDrafts === 0) {
+                //             // Completed and Approved - Green background
+                //             $row.find('td').each(function() {
+                //                 var $cell = $(this);
+                //                 var currentStyle = $cell.attr('style') || '';
+                //                 var newStyle = currentStyle + (currentStyle ? '; ' : '') + 'background-color: #83f59cff !important';
+                //                 $cell.attr('style', newStyle);
+                //             });
+                //             $row.attr('title', 'Completed and Approved Components: Users are not allowed to edit or delete these components.');
+                            
+                //         } else if (itemBatchStr == textBatchStr) {
+                //             // Drafted components - Blue background
+                //             $row.find('td').each(function() {
+                //                 var $cell = $(this);
+                //                 var currentStyle = $cell.attr('style') || '';
+                //                 var newStyle = currentStyle + (currentStyle ? '; ' : '') + 'background-color: #83d9f5ff !important';
+                //                 $cell.attr('style', newStyle);
+                //             });
+                //             $row.attr('title', 'Drafted Components');
+                            
+                //         } else {
+                //             // Default - White background
+                //             $row.find('td').each(function() {
+                //                 var $cell = $(this);
+                //                 var currentStyle = $cell.attr('style') || '';
+                //                 var newStyle = currentStyle + (currentStyle ? '; ' : '') + 'background-color: #fff !important';
+                //                 $cell.attr('style', newStyle);
+                //             });
+                //         }
+                        
+                //         // Special styling for Total column (column 11) - but only if it's visible
+                //         var $totalColumnDrafts = $row.find('td:nth-child(11)');
+                //         if ($totalColumnDrafts.length > 0 && $totalColumnDrafts.is(':visible')) {
+                //             var currentStyle = $totalColumnDrafts.attr('style') || '';
+                //             // Remove any existing background-color first
+                //             var cleanStyle = currentStyle.replace(/background-color:\s*[^;]+;?/gi, '');
+                //             var newStyle = cleanStyle + (cleanStyle ? '; ' : '') + 'background-color: #daeef3 !important';
+                //             $totalColumnDrafts.attr('style', newStyle);
+                //         }
+                //     });
+                // }
+
+                // // Additional helper function to ensure highlighting works properly
+                // function forceApplyRowBackgroundColor($row, backgroundColor, title) {
+                //     // Remove any existing title
+                //     $row.removeAttr('title');
+                    
+                //     // Apply background color to ALL td elements in the row
+                //     $row.find('td').each(function() {
+                //         var $cell = $(this);
+                        
+                //         // Get current style and remove ALL background-color declarations
+                //         var currentStyle = $cell.attr('style') || '';
+                //         var cleanStyle = currentStyle
+                //             .replace(/background-color:\s*[^;!]+!?important?;?/gi, '')
+                //             .replace(/background:\s*[^;!]+!?important?;?/gi, '')
+                //             .replace(/;;+/g, ';')
+                //             .replace(/^;+|;+$/g, '');
+                        
+                //         // Apply the new background color with !important
+                //         var newStyle = cleanStyle + (cleanStyle ? '; ' : '') + 'background-color: ' + backgroundColor + ' !important';
+                //         $cell.attr('style', newStyle);
+                //     });
+                    
+                //     // Add title if provided
+                //     if (title) {
+                //         $row.attr('title', title);
+                //     }
+                // }
+
+                // // COMPLETELY REWRITTEN reapplyRowHighlightingDrafts function
+                // function reapplyRowHighlightingDrafts() {
+                //     $('#drafts-info-table tbody tr').each(function() {
+                //         var $row = $(this);
+                //         var currentStatusDrafts = parseInt($row.data('current-status'));
+                //         var totalRemainingDrafts = parseInt($row.data('orig-remaining'));
+                //         var itemBatch = $row.data('batch');
+                //         var textBatch = $('#text_batch').text().trim();
+                        
+                //         // Convert both to strings for proper comparison
+                //         var itemBatchStr = String(itemBatch);
+                //         var textBatchStr = String(textBatch);
+                        
+                //         // Apply row highlighting based on status
+                //         if (currentStatusDrafts === 3 && totalRemainingDrafts === 0) {
+                //             // Completed and Approved - Green background
+                //             forceApplyRowBackgroundColor($row, '#83f59cff', 'Completed and Approved Components: Users are not allowed to edit or delete these components.');
+                            
+                //         } else if (itemBatchStr == textBatchStr) {
+                //             // Drafted components - Blue background  
+                //             forceApplyRowBackgroundColor($row, '#83d9f5ff', 'Drafted Components');
+                            
+                //         } else {
+                //             // Default - White background
+                //             forceApplyRowBackgroundColor($row, '#fff', null);
+                //         }
+                        
+                //         // RESTORE SPECIAL COLUMN BACKGROUNDS after row highlighting
+                        
+                //         // 1. Restore Total column background (should always be light blue)
+                //         var $totalColumn = $row.find('td[data-column="total-drafts"]');
+                //         if ($totalColumn.length > 0 && $totalColumn.is(':visible')) {
+                //             var totalStyle = $totalColumn.attr('style') || '';
+                //             var cleanTotalStyle = totalStyle
+                //                 .replace(/background-color:\s*[^;!]+!?important?;?/gi, '')
+                //                 .replace(/;;+/g, ';')
+                //                 .replace(/^;+|;+$/g, '');
+                            
+                //             var newTotalStyle = cleanTotalStyle + (cleanTotalStyle ? '; ' : '') + 'background-color: #daeef3 !important';
+                //             $totalColumn.attr('style', newTotalStyle);
+                //         }
+                        
+                //         // 2. Restore partial-qty-drafts column backgrounds (should be gray)
+                //         $row.find('td.partial-qty-drafts').each(function() {
+                //             var $partialCell = $(this);
+                //             if ($partialCell.is(':visible')) {
+                //                 var partialStyle = $partialCell.attr('style') || '';
+                //                 var cleanPartialStyle = partialStyle
+                //                     .replace(/background-color:\s*[^;!]+!?important?;?/gi, '')
+                //                     .replace(/;;+/g, ';')
+                //                     .replace(/^;+|;+$/g, '');
+                                
+                //                 var newPartialStyle = cleanPartialStyle + (cleanPartialStyle ? '; ' : '') + 'background-color: #f2f2f2 !important';
+                //                 $partialCell.attr('style', newPartialStyle);
+                //             }
+                //         });
+                //     });
+                // }
+
+                // function toggleTableColumnDrafts(columnNameDrafts, show) {
+                //     // console.log(`Toggling column: ${columnNameDrafts}, Show: ${show}`);
+                    
+                //     if (columnNameDrafts === 'item-drafts') {
+                //         // Handle the entire Item # column group (Item #, QTY, Total headers + 11th column data)
+                //         if (show) {
+                //             $('[data-column="item-drafts"]').show();
+                //             $('[data-column="quantity-drafts"]').show(); 
+                //             $('[data-column="total-drafts"]').show();
+                //             $('#drafts-info-table tbody td:nth-child(11)').show();
+                //         } else {
+                //             $('[data-column="item-drafts"]').hide();
+                //             $('[data-column="quantity-drafts"]').hide(); 
+                //             $('[data-column="total-drafts"]').hide();
+                //             $('#drafts-info-table tbody td:nth-child(11)').hide();
+                //         }
+                //     } else if (columnNameDrafts === 'quantity-drafts' || columnNameDrafts === 'total-drafts') {
+                //         // These are part of the Item # column group, so they should follow item-drafts checkbox
+                //         var itemCheckbox = $('#display-item-drafts');
+                //         var isItemChecked = itemCheckbox.is(':checked');
+                        
+                //         if (show && isItemChecked) {
+                //             $('[data-column="' + columnNameDrafts + '"]').show();
+                //         } else {
+                //             $('[data-column="' + columnNameDrafts + '"]').hide();
+                //         }
+                //     } else {
+                //         // For regular columns, use data-column attribute
+                //         if (show) {
+                //             $('[data-column="' + columnNameDrafts + '"]').show();
+                //             var columnIndex = getColumnIndexDrafts(columnNameDrafts);
+                //             if (columnIndex !== -1) {
+                //                 $('#drafts-info-table tbody td:nth-child(' + (columnIndex + 1) + ')').show();
+                //             }
+                //         } else {
+                //             $('[data-column="' + columnNameDrafts + '"]').hide();
+                //             var columnIndex = getColumnIndexDrafts(columnNameDrafts);
+                //             if (columnIndex !== -1) {
+                //                 $('#drafts-info-table tbody td:nth-child(' + (columnIndex + 1) + ')').hide();
+                //             }
+                //         }
+                //     }
+                    
+                //     updateStickyPositionsDrafts();
+                // }
+
+                function toggleTableColumnDrafts(columnNameDrafts, show) {
+                    console.log(`Toggling column: ${columnNameDrafts}, Show: ${show}`);
+                    
+                    if (columnNameDrafts === 'item-drafts') {
+                        // Handle the entire Item # column group (Item #, QTY, Total headers + 11th column data)
+                        if (show) {
+                            $('[data-column="item-drafts"]').show();
+                            $('[data-column="quantity-drafts"]').show(); 
+                            $('[data-column="total-drafts"]').show();
+                            $('#drafts-info-table tbody td:nth-child(11)').show();
+                        } else {
+                            $('[data-column="item-drafts"]').hide();
+                            $('[data-column="quantity-drafts"]').hide(); 
+                            $('[data-column="total-drafts"]').hide();
+                            $('#drafts-info-table tbody td:nth-child(11)').hide();
+                        }
+                    } else {
+                        // For regular columns, use data-column attribute
+                        if (show) {
+                            $('[data-column="' + columnNameDrafts + '"]').show();
+                            var columnIndex = getColumnIndexDrafts(columnNameDrafts);
+                            if (columnIndex !== -1) {
+                                $('#drafts-info-table tbody td:nth-child(' + (columnIndex + 1) + ')').show();
+                            }
+                        } else {
+                            $('[data-column="' + columnNameDrafts + '"]').hide();
+                            var columnIndex = getColumnIndexDrafts(columnNameDrafts);
+                            if (columnIndex !== -1) {
+                                $('#drafts-info-table tbody td:nth-child(' + (columnIndex + 1) + ')').hide();
+                            }
+                        }
+                    }
+                    
+                    // Always update sticky positions after column visibility changes
+                    updateStickyPositionsDrafts();
+                }
+
+                // Helper function to get column index
+                function getColumnIndexDrafts(columnNameDrafts) {
+                    var columnMap = {
+                        'action-drafts': 0,
+                        'no-drafts': 1,
+                        'type-drafts': 2,
+                        'model-drafts': 3,
+                        'order-code-drafts': 4,
+                        'description-drafts': 5,
+                        'brand-drafts': 6,
+                        'partial-drafts': 7,
+                        'remaining-drafts': 8,
+                        'remarks-drafts': 9,
+                        'item-drafts': 10
+                    };
+                    return columnMap[columnNameDrafts] || -1;
+                }
+
+                // Updated sticky positions function
+                // function updateStickyPositionsDrafts() {
+                //     // console.log('Updating sticky positions...');
+                    
+                //     // Define all columns with their properties
+                //     var allColumnsDrafts = [
+                //         { name: 'action-drafts', widthDrafts: 80 },
+                //         { name: 'no-drafts', widthDrafts: 60 },
+                //         { name: 'type-drafts', widthDrafts: 100 },
+                //         { name: 'model-drafts', widthDrafts: 120 },
+                //         { name: 'order-code-drafts', widthDrafts: 140 },
+                //         { name: 'description-drafts', widthDrafts: 200 },
+                //         { name: 'brand-drafts', widthDrafts: 120 },
+                //         { name: 'partial-drafts', widthDrafts: 100 },
+                //         { name: 'remaining-drafts', widthDrafts: 100 },
+                //         { name: 'remarks-drafts', widthDrafts: 120 },
+                //         { name: 'item-drafts', widthDrafts: 100 }
+                //     ];
+                    
+                //     // Reset all sticky positioning first
+                //     // $('#drafts-info-table th, #drafts-info-table td').css({
+                //     //     'position': 'static',
+                //     //     'left': 'auto',
+                //     //     'z-index': 'auto'
+                //     // });
+                    
+                //     var leftPositionDrafts = 0;
+                //     var zIndexDrafts = 13;
+                    
+                //     // Apply sticky positioning to visible columns
+                //     allColumnsDrafts.forEach(function(column) {
+                //         var isVisible = false;
+                        
+                //         // Special handling for item-drafts - check if any part of the column group is visible
+                //         if (column.name === 'item-drafts') {
+                //             isVisible = $('[data-column="item-drafts"]').is(':visible') || 
+                //                     $('[data-column="quantity-drafts"]').is(':visible') || 
+                //                     $('[data-column="total-drafts"]').is(':visible');
+                //         } else {
+                //             isVisible = $('[data-column="' + column.name + '"]').is(':visible');
+                //         }
+                        
+                //         if (isVisible) {
+                //             // console.log(`Applying sticky position to ${column.name} at left: ${leftPositionDrafts}px`);
+                            
+                //             if (column.name === 'item-drafts') {
+                //                 // Handle the Item # column
+                //                 var itemSelectorDrafts = '[data-column="item-partial"]';
+                //                 var qtySelectorDrafts = '[data-column="quantity-partial"]';
+                //                 var totalSelectorDrafts = '[data-column="total-partial"]';
+                                
+                //                 // Apply sticky positioning to header
+                //                 $(itemSelectorDrafts).css({
+                //                     'position': 'sticky !important',
+                //                     'left': leftPositionDrafts + 'px',
+                //                     'background-color': '#fff',
+                //                     'z-index': zIndexDrafts,
+                //                     'text-align': 'center',
+                //                 });
+                                
+                //                 $(qtySelectorDrafts).css({
+                //                     'position': 'sticky !important',
+                //                     'left': leftPositionDrafts + 'px',
+                //                     'background-color': '#fff',
+                //                     'z-index': zIndexDrafts,
+                //                     'text-align': 'center'
+                //                 });
+                                
+                //                 $(totalSelectorDrafts).css({
+                //                     'position': 'sticky !important',
+                //                     'left': leftPositionDrafts + 'px',
+                //                     'background-color': '#daeef3',
+                //                     'z-index': zIndexDrafts,
+                //                     'text-align': 'center',
+                //                     'border-bottom': '5px solid #8c8c8c !important;'
+                //                 });
+                                
+                //                 // Apply to data cells (11th column)
+                //                 $('#p-items-table tbody td:nth-child(11)').css({
+                //                     'position': 'sticky !important',
+                //                     'left': leftPositionDrafts + 'px',
+                //                     'background-color': '#daeef3',
+                //                     'z-index': (zIndexDrafts - 1)
+                //                 });
+                //             } else {
+                //                 // Handle regular columns
+                //                 var headerSelectorDrafts = '[data-column="' + column.name + '"]';
+                //                 $(headerSelectorDrafts).css({
+                //                     'position': 'sticky',
+                //                     'left': leftPositionDrafts + 'px',
+                //                     'background-color': '#fff !important',
+                //                     'z-index': zIndexDrafts,
+                //                     'text-align': 'center',
+                //                     'border-bottom': '5px solid #8c8c8c !important;'
+                //                 });
+                                
+                //                 // Apply to corresponding data cells
+                //                 var columnIndexDrafts = getColumnIndexDrafts(column.name);
+                //                 if (columnIndexDrafts !== -1) {
+                //                     $('#drafts-info-table tbody td:nth-child(' + (columnIndexDrafts + 1) + ')').css({
+                //                         'position': 'sticky',
+                //                         'left': leftPositionDrafts + 'px',
+                //                         'background-color': '#fff !important',
+                //                         'z-index': (zIndexDrafts - 1)
+                //                     });
+                //                 }
+                //             }
+                            
+                //             leftPositionDrafts += column.widthDrafts;
+                //             zIndexDrafts--;
+                //         }
+                //     });
+                    
+                //     // Update dynamic header positions
+                //     updateDynamicHeaderPositionsDrafts(leftPositionDrafts);
+                //     // console.log('Sticky positions updated. Final left position:', leftPositionDrafts);
+                // }
+
+                function updateStickyPositionsDrafts() {
+                    console.log('Updating sticky positions...');
+                    
+                    // Define all columns with their properties
+                    var allColumnsDrafts = [
+                        { name: 'action-drafts', widthDrafts: 80 },
+                        { name: 'no-drafts', widthDrafts: 60 },
+                        { name: 'type-drafts', widthDrafts: 100 },
+                        { name: 'model-drafts', widthDrafts: 120 },
+                        { name: 'order-code-drafts', widthDrafts: 140 },
+                        { name: 'description-drafts', widthDrafts: 200 },
+                        { name: 'brand-drafts', widthDrafts: 120 },
+                        { name: 'partial-drafts', widthDrafts: 100 },
+                        { name: 'remaining-drafts', widthDrafts: 100 },
+                        { name: 'remarks-drafts', widthDrafts: 120 },
+                        { name: 'item-drafts', widthDrafts: 100 }
+                    ];
+                    
+                    var leftPositionDrafts = 0;
+                    var zIndexDrafts = 13;
+                    
+                    // Apply sticky positioning to visible columns
+                    allColumnsDrafts.forEach(function(column) {
+                        var isVisible = false;
+                        
+                        // Check if column is visible
+                        if (column.name === 'item-drafts') {
+                            // For item-drafts, check if the Item # checkbox is checked
+                            isVisible = $('#display-item-drafts').is(':checked');
+                        } else {
+                            // For other columns, check their respective checkboxes
+                            var checkboxId = '#display-' + column.name.replace('-drafts', '-drafts');
+                            isVisible = $(checkboxId).is(':checked');
+                        }
+                        
+                        if (isVisible) {
+                            console.log(`Applying sticky position to ${column.name} at left: ${leftPositionDrafts}px`);
+                            
+                            if (column.name === 'item-drafts') {
+                                // Handle the Item # column group (Item #, QTY, Total)
+                                $('[data-column="item-drafts"]').css({
+                                    'position': 'sticky',
+                                    'left': leftPositionDrafts + 'px',
+                                    'background-color': '#fff',
+                                    'z-index': zIndexDrafts,
+                                    'border-right': '5px solid #8c8c8c'
+                                });
+                                
+                                $('[data-column="quantity-drafts"]').css({
+                                    'position': 'sticky',
+                                    'left': leftPositionDrafts + 'px',
+                                    'background-color': '#fff',
+                                    'z-index': zIndexDrafts,
+                                    'border-right': '5px solid #8c8c8c'
+                                });
+                                
+                                $('[data-column="total-drafts"]').css({
+                                    'position': 'sticky',
+                                    'left': leftPositionDrafts + 'px',
+                                    'background-color': '#daeef3',
+                                    'z-index': zIndexDrafts,
+                                    'border-right': '5px solid #8c8c8c'
+                                });
+                                
+                                // Apply to data cells (11th column)
+                                $('#drafts-info-table tbody td:nth-child(11)').css({
+                                    'position': 'sticky',
+                                    'left': leftPositionDrafts + 'px',
+                                    'background-color': '#daeef3',
+                                    'z-index': (zIndexDrafts - 1),
+                                    'border-right': '5px solid #8c8c8c'
+                                });
+                            } else {
+                                // Handle regular columns
+                                var headerSelectorDrafts = '[data-column="' + column.name + '"]';
+                                $(headerSelectorDrafts).css({
+                                    'position': 'sticky',
+                                    'left': leftPositionDrafts + 'px',
+                                    'background-color': '#fff',
+                                    'z-index': zIndexDrafts
+                                });
+                                
+                                // Apply to corresponding data cells
+                                var columnIndexDrafts = getColumnIndexDrafts(column.name);
+                                if (columnIndexDrafts !== -1) {
+                                    $('#drafts-info-table tbody td:nth-child(' + (columnIndexDrafts + 1) + ')').css({
+                                        'position': 'sticky',
+                                        'left': leftPositionDrafts + 'px',
+                                        // 'background-color': '#fff',
+                                        'z-index': (zIndexDrafts - 1)
+                                    });
+                                }
+                            }
+                            
+                            leftPositionDrafts += column.widthDrafts;
+                            zIndexDrafts--;
+                        }
+                    });
+                    
+                    // Update dynamic header positions
+                    updateDynamicHeaderPositionsDrafts(leftPositionDrafts);
+                    console.log('Sticky positions updated. Final left position:', leftPositionDrafts);
+                }
+
+                // Define the updateDynamicHeaderPositionsDrafts function
+                function updateDynamicHeaderPositionsDrafts(stickyColumnsWidth) {
+                    // console.log('Updating dynamic header positions with sticky width:', stickyColumnsWidth);
+                    
+                    // Reset dynamic headers positioning
+                    $('.dynamic-header-drafts').css({
+                        'position': 'relative',
+                        'left': 'auto',
+                        'z-index': '1'
+                    });
+                    
+                    // If there are sticky columns, ensure dynamic headers start after them
+                    if (stickyColumnsWidth > 0) {
+                        // Set the table container to have enough left margin for sticky columns
+                        $('#drafts-info-table').css('margin-left', '0px');
+                        
+                        // Ensure dynamic headers have lower z-index than sticky columns
+                        $('.dynamic-header-drafts').css({
+                            'z-index': '1',
+                            'position': 'relative'
+                        });
+                        
+                        // Ensure the table wrapper allows horizontal scrolling
+                        $('.table-container').css({
+                            'overflow-x': 'auto',
+                            'position': 'relative'
+                        });
+                    }
+                }
+
+                // Updated function to show all controllable columns
+                function showAllControllableColumnsDrafts() {
+                    var columnNamesDrafts = ['action-drafts', 'no-drafts', 'type-drafts', 'model-drafts', 'order-code-drafts', 'description-drafts', 'brand-drafts', 'partial-drafts', 'remaining-drafts', 'remarks-drafts', 'item-drafts', 'quantity-drafts', 'total-drafts'];
+                    
+                    columnNamesDrafts.forEach(function(columnNameDrafts) {
+                        $('[data-column="' + columnNameDrafts + '"]').show();
+                    });
+                    
+                    // Show all tbody columns (1-11)
+                    for (var i = 1; i <= 11; i++) {
+                        $('#drafts-info-table tbody td:nth-child(' + i + ')').show();
+                    }
+                    
+                    // Show dynamic columns
+                    $('.dynamic-header-drafts').show();
+                    $('#drafts-info-table tbody td.item-qty, #p-items-table tbody td.partial-qty').show();
+                }
+
+                // ========================================================================================================================================================================================================================================
+
+
+                // Add click event to complete all the components
+                $('#complete-all').click(function(e) {
+                    e.preventDefault();
+                    // alert('HI');
+
+                    $('#select-all-partial').prop('checked', true).trigger('change');
+
+                    // // Make specific columns editable for p-items-table
+                    $('#p-items-table tbody tr').each(function () {
+                        // Select only Remarks columns
+                        var editableColumns = [9]; // Column indices (0-based)
+
+                        var row = $(this);
+                        var checkbox = row.find('.item-checkbox-partial');
+                        var inputs = row.find('input, select, textarea');
+                        var partialQtyInputs = row.find('td.partial-qty input.partial-qty');
+
+                        checkbox.change(function () {
+                            if (checkbox.is(':checked')) {
+                                // Enable editing when checkbox is checked
+                                row.find('td').each(function (index) {
+                                    if (editableColumns.includes(index)) {
+                                        var currentText = $(this).text().trim();
+
+                                        // Handle Remarks column (index 9)
+                                        if (index === 9) { // Remarks column
+                                            $(this).html(`
+                                                <textarea
+                                                    class="form-control remarks"
+                                                    id="remarks"
+                                                    style=" width: 100%; background: transparent; border: none; box-shadow: none; text-align: center;"
+                                                    title="Add Remarks"
+                                                    rows="3"
+                                                >${(currentText === "null") ? '' : currentText}</textarea>
+                                            `);
+                                        }
+                                    }
+                                });
+                                
+                                // Enable partial-qty inputs ONLY if they're not complete
+                                row.find('td.partial-qty').each(function() {
+                                    var input = $(this).find('input.partial-qty');
+                                    var currentValue = input.val();
+                                    var itemQty = $(this).prev().text().trim();
+                                    
+                                    // Only enable if not complete
+                                    var isComplete = (itemQty == currentValue || itemQty === '');
+                                    if (!isComplete) {
+                                        input.prop('readonly', false);
+                                    }
+                                });
+                                
+                                inputs.not('.partial-qty').prop('readonly', false);
+                                
+                            } else {
+                                // Disable editing when checkbox is unchecked
+                                row.find('td').each(function (index) {
+                                    if (editableColumns.includes(index)) {
+                                        var input = $(this).find('textarea, input, select');
+                                        if (input.length > 0) {
+                                            var currentValue = input.val() || input.text();
+                                            $(this).html(currentValue);
+                                        }
+                                    }
+                                });
+                                
+                                // Disable ALL partial-qty inputs when unchecked
+                                row.find('td.partial-qty input.partial-qty').prop('readonly', true);
+                                inputs.prop('readonly', true);
+                            }
+                        });
+
+                        // Initialize each row based on checkbox state
+                        row.find('td').each(function (index) {
+                            if ($(this).hasClass('partial-qty')) {
+                                var $input = $(this);
+                                var initialValue = parseInt($input.data('original')) || 0;
+                                var itemNo = $(this).prev('.item-qty').data('original'); // hindi naka-times sa qty
+                                var currentText = $(this).text().trim();
+                                var itemQty = $(this).prev().text().trim(); // nakatimes na sa qty value
+
+                                var partialColor = (itemQty == currentText) ? 'color: green;' : 'color: red;';
+                                var value = (itemQty === '') ? '' : currentText;
+
+                                // Calculate how much can be added
+                                var remainingQty = itemQty - initialValue;
+
+                                var isComplete = (itemQty == currentText || itemQty === '');
+                                var isReadonly = isComplete || !checkbox.is(':checked');
+                                var readonlyAttr = isReadonly ? 'readonly' : '';
+
+                                // console.log("isComplete:", isComplete);
+                                // console.log("isReadonly:", isReadonly);
+
+                                var disabledCheckbox = row.find('.item-checkbox-disabled');
+
+                                // Prevent any interaction with disabled checkboxes
+                                disabledCheckbox.on('change click', function(e) {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    $(this).prop('checked', false); // Always keep unchecked
+                                    return false;
+                                });
+
+                                if (itemQty !== '' && !isReadonly) {
+                                    $(this).html(`
+                                        <input class="form-control partial-qty" 
+                                            style="${partialColor} width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-decoration: underline; font-size: .75rem; text-align: center;" 
+                                            value="${remainingQty}" 
+                                            type="number" 
+                                            min="0" 
+                                            max="${itemQty}" 
+                                            data-original="${value}" 
+                                            data-item-no="${$(this).data('item-no')}" 
+                                            data-initial-qty="${itemNo}"
+                                            ${readonlyAttr}>
+                                    `);
+                                }
+
+                                // Add keypress event for special character prevention
+                                $(this).find('input.partial-qty').on('keypress', function (e) {
+                                    var char = String.fromCharCode(e.which);
+                                    if (char === '+' || char === '-') {
+                                        e.preventDefault(); // Prevent the character from being entered
+                                        Swal.fire({
+                                            title: 'Invalid Quantity!',
+                                            text: 'Value cannot contain special characters like - or +',
+                                            icon: 'info',
+                                            confirmButtonText: 'OK'
+                                        });
+                                        return false;
+                                    }
+                                });
+
+                                // Add keydown event to trigger validation on Enter key
+                                $(this).find('input.partial-qty').on('keydown', function (e) {
+                                    if (e.which === 13 || e.keyCode === 13) { // Enter key
+                                        e.preventDefault(); // Prevent default Enter behavior
+                                        
+                                        var $input = $(this);
+                                        var initialValue = parseInt($input.data('original')) || 0;
+                                        var currentValue = $input.val();
+                                        
+                                        // Only validate if there's a value entered
+                                        if (currentValue.trim() !== '') {
+                                            var numericValue = parseInt(currentValue) || 0;
+                                            
+                                            // Check for special characters (backup check)
+                                            if (/[+-]/.test(currentValue)) {
+                                                Swal.fire({
+                                                    title: 'Invalid Quantity!',
+                                                    text: 'Value cannot contain special characters like - or +',
+                                                    icon: 'info',
+                                                    confirmButtonText: 'OK'
+                                                });
+                                                $input.val($input.data('original'));
+                                                return;
+                                            }
+
+                                            // Calculate how much can be added
+                                            var remainingQty = itemQty - initialValue;
+                                            
+                                            // Check if input exceeds remaining quantity
+                                            if (!isNaN(numericValue) && numericValue > remainingQty) {
+                                                Swal.fire({
+                                                    title: 'Invalid Input!',
+                                                    text: 'You can only add ' + remainingQty + ' more for this component',
+                                                    icon: 'info',
+                                                    confirmButtonText: 'OK'
+                                                });
+                                                $input.val($input.data('original'));
+                                                return;
+                                            }
+
+                                            // Check if total would exceed itemQty
+                                            var totalAfterInput = initialValue + numericValue;
+                                            if (!isNaN(numericValue) && totalAfterInput > itemQty) {
+                                                Swal.fire({
+                                                    title: 'Invalid Input!',
+                                                    text: 'Value must not exceed ' + itemQty,
+                                                    icon: 'info',
+                                                    confirmButtonText: 'OK'
+                                                });
+                                                $input.val($input.data('original'));
+                                            }
+                                        }
+                                    }
+                                });
+
+                                $(this).find('input.partial-qty').on('blur', function () {
+                                    var $input = $(this);
+                                    var initialValue = parseInt($input.data('original')) || 0;
+                                    var currentValue = $input.val();
+
+                                    // Only validate if there's a value entered
+                                    if (currentValue.trim() !== '') {
+                                        var numericValue = parseInt(currentValue) || 0;
+                                        
+                                        // Check for special characters (backup check)
+                                        if (/[+-]/.test(currentValue)) {
+                                            Swal.fire({
+                                                title: 'Invalid Quantity!',
+                                                text: 'Value cannot contain special characters like - or +',
+                                                icon: 'info',
+                                                confirmButtonText: 'OK'
+                                            });
+                                            $input.val($input.data('original'));
+                                            return;
+                                        }
+
+                                        // Calculate how much can be added
+                                        var remainingQty = itemQty - initialValue;
+                                        
+                                        // Check if input exceeds remaining quantity
+                                        if (!isNaN(numericValue) && numericValue > remainingQty) {
+                                            Swal.fire({
+                                                title: 'Invalid Input!',
+                                                text: 'You can only add ' + remainingQty + ' more for this component',
+                                                icon: 'info',
+                                                confirmButtonText: 'OK'
+                                            });
+                                            $input.val($input.data('original'));
+                                            return;
+                                        }
+
+                                        // Check if total would exceed itemQty
+                                        var totalAfterInput = initialValue + numericValue;
+                                        if (!isNaN(numericValue) && totalAfterInput > itemQty) {
+                                            Swal.fire({
+                                                title: 'Invalid Input!',
+                                                text: 'Value must not exceed ' + itemQty,
+                                                icon: 'info',
+                                                confirmButtonText: 'OK'
+                                            });
+                                            $input.val($input.data('original'));
+                                        }
+                                    }
+                                });
+
+                                // Add paste event handling
+                                $(this).find('input.partial-qty').on('paste', function () {
+                                    var $input = $(this);
+                                    var initialValue = $input.data('original');
+
+                                    setTimeout(function() {
+                                        var currentValue = $input.val();
+                                        
+                                        // Check for special characters in pasted content
+                                        if (/[+-]/.test(currentValue)) {
+                                            Swal.fire({
+                                                title: 'Invalid Quantity!',
+                                                text: 'Value cannot contain special characters like - or +',
+                                                icon: 'info',
+                                                confirmButtonText: 'OK'
+                                            });
+                                            $input.val(initialValue);
+                                        }
+                                    }, 10);
+                                });
+                            }
+                        });
+
+                        // Initialize remarks column based on checkbox state
+                        if (!checkbox.is(':checked')) {
+                            row.find('td').each(function (index) {
+                                if (editableColumns.includes(index)) {
+                                    var currentText = $(this).text().trim();
+                                    $(this).html(currentText);
+                                }
+                            });
+                        }
+                    });
+                });
                 
                 // When SO number changes, So details will be fetched
                 $('#text_so_number').change(function() {
@@ -1654,6 +2708,10 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
 
                     $('#display-all').show();
                     $('#display').show();
+
+                    $('#display-all-partial').show();
+                    $('#display-partial').show();
+                    $('#complete-all').show();
 
                     // alert(so_number);
 
@@ -1851,18 +2909,18 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                     data-orig-remaining="${total_remaining}"
                                     data-orig-partial="${item.partial}"
                                     data-current-status="${item.current_status}">
-                                    <td data-column="action" style="width: 30px; text-align: center; vertical-align: middle;">
+                                    <td data-column="action" style="width: 30px; text-align: center; vertical-align: middle; position: sticky; left: 0; z-index: 8;">
                                         <button class="btn btn-sm delete-row-btn ml-2" style="margin-left: 5px; background: transparent; border: none; ${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? 'pointer-events: none; opacity: 0.7;' : ''}" data-item-id="${item.id}">
                                             <i class="fas fa-trash" style="color: red;"></i>
                                         </button>
                                     </td>
-                                    <td data-column="no" style="text-align: center; vertical-align: middle;">${rowNum++}</td>
-                                    <td data-column="type" style="text-align: center; vertical-align: middle;" contenteditable="false" list="type-list">${item.type}</td>
-                                    <td data-column="model" style="text-align: center; vertical-align: middle;" contenteditable="false" list="model-list">${item.model}</td>
-                                    <td data-column="order-code" style="text-align: center; vertical-align: middle;" contenteditable="false">${item.ord_code}</td>  
-                                    <td data-column="description" style="text-align: center; vertical-align: middle; font-size: 15px;" contenteditable="false" list="description-list">${formatDescription(item.description)}</td>
-                                    <td data-column="brand" style="text-align: center; vertical-align: middle;" contenteditable="false" list="brand-list">${item.brand}</td>
-                                    <td data-column="total" style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle;">${rowTotal}</td>`;
+                                    <td data-column="no" style="text-align: center; vertical-align: middle; position: sticky; left: 80px; z-index: 7;">${rowNum++}</td>
+                                    <td data-column="type" style="text-align: center; vertical-align: middle; position: sticky; left: 140px; z-index: 6;" contenteditable="false" list="type-list">${item.type}</td>
+                                    <td data-column="model" style="text-align: center; vertical-align: middle; position: sticky; left: 240px; z-index: 5;" contenteditable="false" list="model-list">${item.model}</td>
+                                    <td data-column="order-code" style="text-align: center; vertical-align: middle; position: sticky; left: 360px; z-index: 4;" contenteditable="false">${item.ord_code}</td>  
+                                    <td data-column="description" style="text-align: center; vertical-align: middle; font-size: 15px; position: sticky; left: 500px; z-index: 3;" contenteditable="false" list="description-list">${formatDescription(item.description)}</td>
+                                    <td data-column="brand" style="text-align: center; vertical-align: middle; position: sticky; left: 700px; z-index: 2;" contenteditable="false" list="brand-list">${item.brand}</td>
+                                    <td data-column="total" style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle; border-right: 5px solid #8c8c8c !important; position: sticky; left: 820px; z-index: 1;">${rowTotal}</td>`;
 
                                 // Add columns for each item number
                                 itemNumbers.forEach(function (itemNo) {
@@ -1919,6 +2977,18 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                             return 'style="' + existingStyles + (existingStyles.endsWith(';') ? '' : ';') + ' background-color: #83f59cff;"' + ' title="Completed and Approved Components: Users are not allowed to edit or delete these components."';
                                         }
                                     });
+                                } 
+                                
+                                else {
+                                    rowHtml = rowHtml.replace(/style="([^"]*)"/g, function(match, existingStyles) {
+                                        if (existingStyles.includes('background-color:')) {
+                                            // Replace existing background-color with yellow
+                                            return 'style="' + existingStyles.replace(/background-color:\s*[^;]+;?/, 'background-color: #f9f9f9;') + '"';
+                                        } else {
+                                            // Append background-color: yellow to existing styles
+                                            return 'style="' + existingStyles + (existingStyles.endsWith(';') ? '' : ';') + ' background-color: #f9f9f9;"';
+                                        }
+                                    });
                                 }
 
                                 rowHtml += '</tr>';
@@ -1958,25 +3028,25 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                     data-orig-partial="${totalPartial}"
                                     data-orig-remarks="${item.remarks}"
                                     data-current-status="${item.current_status}">
-                                    <td style="width: 30px; text-align: center; vertical-align: middle;">
+                                    <td data-column="action-partial" style="width: 30px; text-align: center; vertical-align: middle; position: sticky; left: 0; z-index: 11;">
                                         <input type="checkbox"
                                         class="${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? 'item-checkbox-disabled' : 'item-checkbox-partial'}"
                                         data-item-id="${item.id}" data-current-status="${item.current_status}"
                                         style="${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? 'pointer-events: none; opacity: 0.7;' : ''}"
                                         ${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? 'disabled' : ''}>
                                     </td>
-                                    <td style="text-align: center; vertical-align: middle;">${partialRowNum1++}</td>
-                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="type-list">${item.type}</td>
-                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="model-list">${item.model}</td>
-                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false">${item.ord_code}</td>  
-                                    <td style="vertical-align: middle;" contenteditable="false" list="description-list">
+                                    <td data-column="no-partial" style="text-align: center; vertical-align: middle; position: sticky; left: 80px; z-index: 10;">${partialRowNum1++}</td>
+                                    <td data-column="type-partial" style="text-align: center; vertical-align: middle; position: sticky; left: 140px; z-index: 9;" contenteditable="false" list="type-list">${item.type}</td>
+                                    <td data-column="model-partial" style="text-align: center; vertical-align: middle; position: sticky; left: 240px; z-index: 8;" contenteditable="false" list="model-list">${item.model}</td>
+                                    <td data-column="ord-code-partial" style="text-align: center; vertical-align: middle; position: sticky; left: 360px; z-index: 7;" contenteditable="false">${item.ord_code}</td>  
+                                    <td data-column="description-partial" style="vertical-align: middle; position: sticky; left: 500px; z-index: 6;" contenteditable="false" list="description-list">
                                         ${item.description.split('- ').map((desc, idx) => idx === 0 ? desc : '<br>' + desc).join('')}
                                     </td>
-                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="brand-list">${item.brand}</td>
-                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false";>${totalPartial}</td>  
-                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false">${total_remaining}</td>
-                                    <td style="text-align: center; vertical-align: middle;" contenteditable="false">${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? final_remarks : ''}</td>
-                                    <td style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle;">${rowTotal}</td>`;
+                                    <td data-column="brand-partial" style="text-align: center; vertical-align: middle; position: sticky; left: 700px; z-index: 5;" contenteditable="false" list="brand-list">${item.brand}</td>
+                                    <td data-column="partial-partial" style="text-align: center; vertical-align: middle; position: sticky; left: 820px; z-index: 4;" contenteditable="false";>${totalPartial}</td>  
+                                    <td data-column="remaining-partial" style="text-align: center; vertical-align: middle; position: sticky; left: 920px; z-index: 3;" contenteditable="false">${total_remaining}</td>
+                                    <td data-column="remarks-partial" style="text-align: center; vertical-align: middle; position: sticky; left: 1020px; z-index: 2;" contenteditable="false">${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? final_remarks : ''}</td>
+                                    <td data-column="item-partial" style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle; border-right: 5px solid #8c8c8c !important; position: sticky; left: 1140px; z-index: 1;">${rowTotal}</td>`;
 
                                 // ETO YUNG VALUES/NUMBERS NG ITEM AT QTY 
                                 // Add columns for each item number
@@ -2071,7 +3141,17 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                             return 'style="' + existingStyles.replace(/background-color:\s*[^;]+;?/, 'background-color: #5be278ff;') + '"' + ' title="Completed and Approved Components: Users are not allowed to edit or delete these components."';
                                         } else {
                                             // Append background-color: yellow to existing styles
-                                            return 'style="' + existingStyles + (existingStyles.endsWith(';') ? '' : ';') + ' background-color: #83f59cff;"' + ' title="Completed and Approved Components: Users are not allowed to edit or delete these components."';
+                                            return 'style="' + existingStyles + (existingStyles.endsWith(';') ? '' : ';') + ' background-color: #5be278ff;"' + ' title="Completed and Approved Components: Users are not allowed to edit or delete these components."';
+                                        }
+                                    });
+                                } else {
+                                    rowHtml1 = rowHtml1.replace(/style="([^"]*)"/g, function(match, existingStyles) {
+                                        if (existingStyles.includes('background-color:')) {
+                                            // Replace existing background-color with yellow
+                                            return 'style="' + existingStyles.replace(/background-color:\s*[^;]+;?/, 'background-color: #f9f9f9;') + '"';
+                                        } else {
+                                            // Append background-color: yellow to existing styles
+                                            return 'style="' + existingStyles + (existingStyles.endsWith(';') ? '' : ';') + ' background-color: #f9f9f9;"';
                                         }
                                     });
                                 }
@@ -2183,7 +3263,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         <input type="text" value="${currentText}" 
                                                             class="form-control" 
                                                             list="type-list"
-                                                            style="width: 80%;
+                                                            style="width: 100%;
                                                             background: transparent;
                                                             border: none;
                                                             -webkit-box-shadow: none;
@@ -2196,7 +3276,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         <input type="text" value="${currentText}" 
                                                             class="form-control" 
                                                             list="brand-list"
-                                                            style="width: 80%;
+                                                            style="width: 100%;
                                                             background: transparent;
                                                             border: none;
                                                             -webkit-box-shadow: none;
@@ -2209,7 +3289,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         <input type="text" value="${currentText}"
                                                             class="form-control"
                                                             list="model-list"
-                                                            style="width: 80%;
+                                                            style="width: 100%;
                                                             background: transparent;
                                                             border: none;
                                                             -webkit-box-shadow: none;
@@ -2264,7 +3344,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         $(this).html(`
                                                         <input type="text" value="${currentText}" 
                                                             class="form-control" 
-                                                            style="width: 80%;
+                                                            style="width: 100%;
                                                             background: transparent;
                                                             border: none;
                                                             -webkit-box-shadow: none;
@@ -2294,7 +3374,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         <input type="text" value="${currentText}" 
                                                             class="form-control" 
                                                             list="type-list"
-                                                            style="width: 80%;
+                                                            style="width: 100%;
                                                             background: transparent;
                                                             border: none;
                                                             -webkit-box-shadow: none;
@@ -2309,7 +3389,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         <input type="text" value="${currentText}" 
                                                             class="form-control" 
                                                             list="brand-list"
-                                                            style="width: 80%;
+                                                            style="width: 100%;
                                                             background: transparent;
                                                             border: none;
                                                             -webkit-box-shadow: none;
@@ -2325,7 +3405,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         <input type="text" value="${currentText}"
                                                             class="form-control"
                                                             list="model-list"
-                                                            style="width: 80%;
+                                                            style="width: 100%;
                                                             background: transparent;
                                                             border: none;
                                                             -webkit-box-shadow: none;
@@ -2371,7 +3451,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         $(this).html(`
                                                         <input type="text" value="${currentText}" 
                                                             class="form-control" 
-                                                            style="width: 80%;
+                                                            style="width: 100%;
                                                             background: transparent;
                                                             border: none;
                                                             -webkit-box-shadow: none;
@@ -2394,7 +3474,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                             id="item-qty"
                                                             value="${currentText == 0 ? '' : currentText}" 
                                                             class="form-control quantity-input" 
-                                                            style="width: 80%;
+                                                            style="width: 100%;
                                                             background: transparent;
                                                             border: none;
                                                             -webkit-box-shadow: none;
@@ -2414,7 +3494,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         <input type="number" 
                                                             value="${currentText == 0 ? '' : currentText}" 
                                                             class="form-control" 
-                                                            style="width: 80%;
+                                                            style="width: 100%;
                                                             background: transparent;
                                                             border: none;
                                                             -webkit-box-shadow: none;
@@ -2448,6 +3528,92 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                         });
 
                                         // Add keydown event to trigger validation on Enter key
+                                        // $(this).find('input.quantity-input').on('keydown', function (e) {
+                                        //     if (e.which === 13 || e.keyCode === 13) { // Enter key
+                                        //         e.preventDefault(); // Prevent default Enter behavior
+                                                
+                                        //         var $input = $(this);
+                                        //         var initialValue = $input.data('original');
+                                        //         var currentValue = $input.val();
+                                                
+                                        //         // Get the column index
+                                        //         var columnIndex = $input.closest('td').index();
+                                        //         var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
+                                        //         var qtyText = secondRowHeaders.eq(columnIndex).text().trim();
+
+                                        //         // Only validate if there's a value entered
+                                        //         if (currentValue.trim() !== '') {
+                                        //             var numericValue = parseInt(currentValue);
+                                                    
+                                        //             // Check for special characters (backup check)
+                                        //             if (/[+-]/.test(currentValue)) {
+                                        //                 Swal.fire({
+                                        //                     title: 'Invalid Quantity!',
+                                        //                     text: 'Value cannot contain special characters like - or +',
+                                        //                     icon: 'info',
+                                        //                     confirmButtonText: 'OK'
+                                        //                 });
+                                        //                 $input.val(initialValue);
+                                        //                 return;
+                                        //             }
+
+                                        //             // Check divisibility
+                                        //             if (!isNaN(numericValue) && numericValue % parseInt(qtyText) !== 0) {
+                                        //                 Swal.fire({
+                                        //                     title: 'Invalid Quantity!',
+                                        //                     text: 'Value must be divisible by ' + qtyText,
+                                        //                     icon: 'info',
+                                        //                     confirmButtonText: 'OK'
+                                        //                 });
+                                        //                 $input.val(initialValue);
+                                        //             }
+                                        //         }
+                                        //     }
+                                        // });
+
+                                        // $(this).find('input.quantity-input').on('blur', function () {
+                                        //     var $input = $(this);
+                                        //     var initialValue = $input.data('original');
+                                        //     var currentValue = $input.val();
+                                            
+                                        //     // Get the column index
+                                        //     var columnIndex = $(this).closest('td').index();
+                                            
+                                        //     var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
+
+                                        //     var qtyText = secondRowHeaders.eq(columnIndex).text().trim();
+                                            
+                                        //     // alert('Changed from ' + initialValue + ' to ' + newValue + ' for: ' + qtyText);
+
+                                        //     // Only validate if there's a value entered
+                                        //     if (currentValue.trim() !== '') {
+                                        //         var numericValue = parseInt(currentValue);
+                                                
+                                        //         // Check for special characters (backup check)
+                                        //         if (/[+-]/.test(currentValue)) {
+                                        //             Swal.fire({
+                                        //                 title: 'Invalid Quantity!',
+                                        //                 text: 'Value cannot contain special characters like - or +',
+                                        //                 icon: 'info',
+                                        //                 confirmButtonText: 'OK'
+                                        //             });
+                                        //             $input.val(initialValue);
+                                        //             return;
+                                        //         }
+
+                                        //         // Check divisibility
+                                        //         if (!isNaN(numericValue) && numericValue % parseInt(qtyText) !== 0) {
+                                        //             Swal.fire({
+                                        //                 title: 'Invalid Quantity!',
+                                        //                 text: 'Value must be divisible by ' + qtyText,
+                                        //                 icon: 'info',
+                                        //                 confirmButtonText: 'OK'
+                                        //             });
+                                        //             $input.val(initialValue);
+                                        //         }
+                                        //     }
+                                        // });
+
                                         $(this).find('input.quantity-input').on('keydown', function (e) {
                                             if (e.which === 13 || e.keyCode === 13) { // Enter key
                                                 e.preventDefault(); // Prevent default Enter behavior
@@ -2456,11 +3622,15 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                 var initialValue = $input.data('original');
                                                 var currentValue = $input.val();
                                                 
-                                                // Get the column index
                                                 var columnIndex = $input.closest('td').index();
-                                                
+
+                                                // Get ALL th elements from the second row (including dynamically added ones)
                                                 var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
-                                                var qtyText = secondRowHeaders.eq(columnIndex - 10).text().trim();
+                                                
+                                                // Adjust index: subtract 7 (rowspan columns) to get the correct header position
+                                                // Column 8 in tbody = index 1 in second row (after the "QTY" header at index 0)
+                                                var adjustedIndex = columnIndex - 7;
+                                                var qtyText = secondRowHeaders.eq(adjustedIndex).text().trim();
 
                                                 // Only validate if there's a value entered
                                                 if (currentValue.trim() !== '') {
@@ -2497,14 +3667,12 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                             var initialValue = $input.data('original');
                                             var currentValue = $input.val();
                                             
-                                            // Get the column index
-                                            var columnIndex = $(this).closest('td').index();
-                                            
-                                            var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
+                                            var columnIndex = $input.closest('td').index();
 
-                                            var qtyText = secondRowHeaders.eq(columnIndex - 10).text().trim();
-                                            
-                                            // alert('Changed from ' + initialValue + ' to ' + newValue + ' for: ' + qtyText);
+                                            // Get ALL th elements from the second row
+                                            var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
+                                            var adjustedIndex = columnIndex - 7;
+                                            var qtyText = secondRowHeaders.eq(adjustedIndex).text().trim();
 
                                             // Only validate if there's a value entered
                                             if (currentValue.trim() !== '') {
@@ -2640,7 +3808,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 <textarea
                                                                     class="form-control remarks"
                                                                     id="remarks"
-                                                                    style=" width: 80%; background: transparent; border: none; box-shadow: none; text-align: center;"
+                                                                    style=" width: 100%; background: transparent; border: none; box-shadow: none; text-align: center;"
                                                                     title="Add Remarks"
                                                                     rows="3"
                                                                 >${(currentText === "null") ? '' : currentText}</textarea>
@@ -3096,7 +4264,24 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         <i class="fa fa-eye" style="margin-right: 5px;"></i>VIEW</button>`
                                                     }
                                                 </td>
-                                                <td style="text-align: center; vertical-align: middle;">${value.final_batch}</td>`;
+                                                <td style="text-align: center; vertical-align: middle;">${value.final_batch}</td>
+                                                <td style="font-size: .75rem; font-weight: bold; text-align: center; vertical-align: middle;">
+                                                    ${value.status == 3 ?
+                                                        `DRAFT` :
+                                                        value.status == 0 ?
+                                                            `<button class="btn btn-danger" id="delete-batch" style="color: white; text-decoration: underline;"
+                                                                data-h_id="${value.boc_header_id}"
+                                                                data-b_id="${value.boc_body_id}"
+                                                                data-so-number="${value.so_number}"
+                                                                data-cust-name="${value.final_batch}"
+                                                                data-prepared-by="${value.prepared_by_name}"
+                                                                data-checked-by="${cBy}"
+                                                                data-approved-by="${aBy}">
+                                                            <i class="fas fa-trash" style="margin-right: 5px;"></i>DELETE</button>` :
+                                                            `<button class="btn btn-danger" style="color: white; text-decoration: underline;"  title="Cannot be deleted due to batch record is already checked or approved." disabled>
+                                                            <i class="fas fa-trash" style="margin-right: 5px;"></i>DELETE</button>`
+                                                    }
+                                                </td>`;
                                             rowHtml += '</tr>';
                                             
                                             // <td style="width: 30px; text-align: center; vertical-align: middle;">
@@ -3380,6 +4565,124 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                         });
                                     }
                                 }
+                            });
+
+                            $(document).on('click', '#delete-batch', function() {    
+                                // alert("delete batch" + 
+                                // "\n\n SO Number: " + $(this).data('so-number') + 
+                                // "\n Batch Number: " + $(this).data('cust-name') +
+                                // "\n Prepared By: " + $(this).data('prepared-by') +
+                                // "\n Checked By: " + $(this).data('checked-by') +
+                                // "\n Approved By: " + $(this).data('approved-by'));
+                                
+                                Swal.fire({
+                                icon: 'question',
+                                title: 'Delete Selected Batch Record',
+                                text: 'Are you sure you want to delete this batch record?',
+                                showCancelButton: true,
+                                confirmButtonText: 'Yes, delete it!',
+                                cancelButtonText: 'Cancel',
+                                customClass: {
+                                    container: 'swal-on-top'
+                                },
+                                didOpen: () => {
+                                    // Ensure SweetAlert appears above modal
+                                    const swalContainer = document.querySelector('.swal2-container');
+                                    if (swalContainer) {
+                                        swalContainer.style.zIndex = '99999';
+                                    }
+                                }
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+
+                                        // Send both edited items and quantity updates to server
+                                        $.ajax({
+                                            url: handler,
+                                            type: 'POST',
+                                            data: {
+                                                delete_batch: true,
+                                                so_number: $(this).data('so-number'),
+                                                batch_number: $(this).data('cust-name'),
+                                                preparedBy: $(this).data('prepared-by'),
+                                                checkedBy: $(this).data('checked-by'),
+                                                approvedBy: $(this).data('approved-by')
+                                            },
+                                            dataType: 'json',
+                                            success: function (response) {
+                                                if (response.status === 'success') {
+                                                    Swal.fire({
+                                                        icon: 'success',
+                                                        title: 'Deleted Successfully',
+                                                        text: 'Batch record have been deleted.',
+                                                        confirmButtonText: 'Okay',
+                                                        customClass: {
+                                                            container: 'swal-on-top'
+                                                        },
+                                                        didOpen: () => {
+                                                            // Ensure SweetAlert appears above modal
+                                                            const swalContainer = document.querySelector('.swal2-container');
+                                                            if (swalContainer) {
+                                                                swalContainer.style.zIndex = '99999';
+                                                            }
+                                                        }
+                                                    });
+
+                                                    $('#text_so_number').trigger('change');
+                                                } else {
+                                                    Swal.fire({
+                                                        icon: 'error',
+                                                        title: 'Error',
+                                                        text: response.message || 'Failed to delete batch record',
+                                                        customClass: {
+                                                            container: 'swal-on-top'
+                                                        },
+                                                        didOpen: () => {
+                                                            // Ensure SweetAlert appears above modal
+                                                            const swalContainer = document.querySelector('.swal2-container');
+                                                            if (swalContainer) {
+                                                                swalContainer.style.zIndex = '99999';
+                                                            }
+                                                        }
+                                                    });
+                                                }
+                                            },
+                                            error: function (xhr, status, error) {
+                                                Swal.fire({
+                                                    icon: 'error',
+                                                    title: 'Error',
+                                                    text: 'Error ' + xhr.status + ': ' + error,
+                                                    customClass: {
+                                                        container: 'swal-on-top'
+                                                    },
+                                                    didOpen: () => {
+                                                        // Ensure SweetAlert appears above modal
+                                                        const swalContainer = document.querySelector('.swal2-container');
+                                                        if (swalContainer) {
+                                                            swalContainer.style.zIndex = '99999';
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        });
+                                    } else if (result.isDismissed && result.dismiss === Swal.DismissReason.cancel) {
+                                        Swal.fire({
+                                            icon: 'info',
+                                            title: 'Deleting Cancelled',
+                                            text: 'Batch record has not been deleted.',
+                                            confirmButtonText: 'Okay',
+                                            customClass: {
+                                                container: 'swal-on-top'
+                                            },
+                                            didOpen: () => {
+                                                const swalContainer = document.querySelector('.swal2-container');
+                                                if (swalContainer) {
+                                                    swalContainer.style.zIndex = '99999';
+                                                }
+                                            }
+                                        });
+                                    }
+                                });
+                                return;
                             });
 
                             // disapproved partial batches table
@@ -3785,7 +5088,10 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                     data-date-time="${date} : ${time}" 
                                                     data-old-date="${value.date_time_drafted}"
                                                     data-batch="${value.batch}" data-toggle="modal" data-target="#drafts-modal"
-                                                    onclick="$('#text_title').text($(this).data('title')); $('#text_date_time').text($(this).data('date-time')); $('#text-batch').text($(this).data('batch'));"><i class="fa fa-eye" style="margin-right: 5px;"></i>VIEW</button>
+                                                    onclick="$('#text_title').text($(this).data('title')); $('#text_date_time').text($(this).data('date-time')); $('#text_batch').text($(this).data('batch'));"><i class="fa fa-eye" style="margin-right: 5px;"></i>VIEW</button>
+                                                    <button class="btn btn-danger" id="delete-drafts" style="color: white; style="color: orange; text-decoration: underline;"
+                                                    data-so-number="${value.so_number}"
+                                                    data-batch="${value.batch}"><i class="fas fa-trash" style="margin-right: 5px;"></i>DELETE</button>
                                                 </td>`;
 
                                                 // <td style="width: 30px; text-align: center; vertical-align: middle;">
@@ -3981,24 +5287,25 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 data-orig-remarks="${item.remarks}"
                                                                 data-orig-partial="${item.partial}"
                                                                 data-current-status="${item.current_status}"
-                                                                data-batch="${item.batch}">
-                                                                <td style="width: 30px; text-align: center; vertical-align: middle;">
+                                                                data-batch="${item.batch}"
+                                                                data-row-batch="${batch}">
+                                                                <td data-column="action-drafts" style="width: 30px; text-align: center; vertical-align: middle; position: sticky; left: 0; z-index: 11;">
                                                                     <button class="btn btn-sm delete-draft-row-btn ml-2" style="margin-left: 5px; background: transparent; border: none; ${(item.current_status === 3 && total_remaining === 0) ? 'pointer-events: none; opacity: 0.7;' : ''}" data-item-id="${item.id}">
                                                                         <i class="fas fa-trash" style="color: red;"></i>
-                                                                    </button>${item.current_status}
+                                                                    </button>
                                                                 </td>
-                                                                <td style="text-align: center; vertical-align: middle;">${infoRowNum}</td>
-                                                                <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="type-list">${item.type}</td>
-                                                                <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="model-list">${item.model}</td>
-                                                                <td style="text-align: center; vertical-align: middle;" contenteditable="false">${item.ord_code}</td>  
-                                                                <td style="vertical-align: middle;" contenteditable="false" list="description-list">
+                                                                <td data-column="no-drafts" style="text-align: center; vertical-align: middle; position: static; left: 80px; z-index: 10;">${infoRowNum}</td>
+                                                                <td data-column="type-drafts" style="text-align: center; vertical-align: middle; position: sticky; left: 140px; z-index: 9;" contenteditable="false" list="type-list">${item.type}</td>
+                                                                <td data-column="model-drafts" style="text-align: center; vertical-align: middle; position: sticky; left: 240px; z-index: 8;" contenteditable="false" list="model-list">${item.model}</td>
+                                                                <td data-column="order-code-drafts" style="text-align: center; vertical-align: middle; position: sticky; left: 360px; z-index: 7;" contenteditable="false">${item.ord_code}</td>  
+                                                                <td data-column="description-drafts" style="vertical-align: middle; position: sticky; left: 500px; z-index: 6;" contenteditable="false" list="description-list">
                                                                     ${item.description.split('- ').map((desc, idx) => idx === 0 ? desc : '<br>' + desc).join('')}
                                                                 </td>
-                                                                <td style="text-align: center; vertical-align: middle;" contenteditable="false" list="brand-list">${item.brand}</td>
-                                                                <td style="text-align: center; vertical-align: middle;" contenteditable="false";>${totalPartial}</td>  
-                                                                <td style="text-align: center; vertical-align: middle;" contenteditable="false">${total_remaining}</td>
-                                                                <td style="text-align: center; vertical-align: middle;" contenteditable="false">${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? item.remarks : ''}</td>
-                                                                <td style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle;">${rowTotal}</td>`;
+                                                                <td data-column="brand-drafts" style="text-align: center; vertical-align: middle; position: sticky; left: 700px; z-index: 5;" contenteditable="false" list="brand-list">${item.brand}</td>
+                                                                <td data-column="partial-drafts" style="text-align: center; vertical-align: middle; position: sticky; left: 820px; z-index: 4;" contenteditable="false";>${totalPartial}</td>  
+                                                                <td data-column="remaining-drafts" style="text-align: center; vertical-align: middle; position: sticky; left: 920px; z-index: 3;" contenteditable="false">${total_remaining}</td>
+                                                                <td data-column="remarks-drafts" style="text-align: center; vertical-align: middle; position: sticky; left: 1020px; z-index: 2;" contenteditable="false">${![0, 3, 5, 6].includes(item.current_status) || (item.current_status === 3 && total_remaining === 0) ? item.remarks : ''}</td>
+                                                                <td data-column="total-drafts" style="font-size: .75rem; font-weight: bold; background-color: #daeef3; text-align: center; vertical-align: middle; border-right: 5px solid #8c8c8c !important; position: sticky; left: 1140px; z-index: 1;">${rowTotal}</td>`;
 
                                                             // Add columns for each item number
                                                             itemNumbers.forEach(function (itemNo) {
@@ -4021,6 +5328,8 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 rowHtml += `<td class="item-qty-drafts" style="text-align: center; vertical-align: middle;" data-original="${initialValue}">${columnValue}</td>`;
                                                                 rowHtml += `<td style="background-color: #f2f2f2; text-align: center; vertical-align: middle; text-decoration: underline" title="Add partial components to this item" class="partial-qty-drafts" data-original="${columnValue === '' ? '' : partialValue}" data-item-no="${itemNo}" data-item-column="${initialValue}">${columnValue === '' ? '' : partialValue}</td>`;
                                                             });
+
+                                                            showAllControllableColumnsDrafts();
                                                             
                                                             // <td style="width: 30px; text-align: center; vertical-align: middle;">
                                                             //     <input type="checkbox" class="item-checkbox-drafts" data-item-id="${item.id}" >
@@ -4052,6 +5361,16 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                         return 'style="' + existingStyles + (existingStyles.endsWith(';') ? '' : ';') + ' background-color: #83f59cff;"' + ' title="Completed and Approved Components: Users are not allowed to edit or delete these components."';
                                                                     }
                                                                 });
+                                                            } else {
+                                                                rowHtml = rowHtml.replace(/style="([^"]*)"/g, function(match, existingStyles) {
+                                                                    if (existingStyles.includes('background-color:')) {
+                                                                        // Replace existing background-color with yellow
+                                                                        return 'style="' + existingStyles.replace(/background-color:\s*[^;]+;?/, 'background-color: #f9f9f9;') + '"';
+                                                                    } else {
+                                                                        // Append background-color: yellow to existing styles
+                                                                        return 'style="' + existingStyles + (existingStyles.endsWith(';') ? '' : ';') + ' background-color: #f9f9f9;"';
+                                                                    }
+                                                                });
                                                             }
 
                                                             rowHtml += '</tr>';
@@ -4073,16 +5392,16 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         }
 
                                                         // Clear existing dynamic columns by class for partial-items-table
-                                                        $partialItemNoRow.find('.dynamic-header').remove();
-                                                        $partialQtyRow.find('.dynamic-header').remove();
-                                                        $partialTotalRow.find('.dynamic-header').remove();
-                                                        $partialRowLabel.find('.dynamic-header').remove();
+                                                        $partialItemNoRow.find('.dynamic-header-drafts').remove();
+                                                        $partialQtyRow.find('.dynamic-header-drafts').remove();
+                                                        $partialTotalRow.find('.dynamic-header-drafts').remove();
+                                                        $partialRowLabel.find('.dynamic-header-drafts').remove();
 
                                                         // Add item numbers to the first row with a class for partial-items-table
                                                         itemNumbers.forEach(function (itemNo) {
                                                             $partialItemNoRow.append($('<th>', {
-                                                                class: 'dynamic-header',
-                                                                style: 'font-size: .75rem; font-weight: bold; min-width: 32px; max-width: 32px; border-top: 1px solid #8c8c8c !important;',
+                                                                class: 'dynamic-header-drafts',
+                                                                style: 'font-size: .75rem; font-weight: bold; min-width: 100px; max-width: 100px; width: 100px; border-top: 1px solid #8c8c8c !important;',
                                                                 colspan: '2',
                                                                 text: itemNo
                                                             }));
@@ -4100,8 +5419,8 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 });
                                                             });
                                                             $partialQtyRow.append($('<th>', {
-                                                                class: 'dynamic-header',
-                                                                style: 'font-size: .75rem; font-weight: bold; min-width: 32px; max-width: 32px;',
+                                                                class: 'dynamic-header-drafts',
+                                                                style: 'font-size: .75rem; font-weight: bold; min-width: 100px; max-width: 100px; width: 100px;',
                                                                 colspan: '2',
                                                                 text: qtyValue
                                                             }));
@@ -4110,8 +5429,8 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         // Add panel names to the third row with a class for partial-items-table
                                                         panelNames.forEach(function (panel) {
                                                             $partialTotalRow.append($('<th>', {
-                                                                class: 'dynamic-header',
-                                                                style: 'font-size: .75rem; font-weight: bold; min-width: 32px; max-width: 32px;',
+                                                                class: 'dynamic-header-drafts',
+                                                                style: 'font-size: .75rem; font-weight: bold; min-width: 100px; max-width: 100px; width: 100px;',
                                                                 colspan: '2',
                                                                 text: panel
                                                             }));
@@ -4120,16 +5439,18 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         // Add VALUE and PARTIAL headers for each panel
                                                         panelNames.forEach(function (panel) {
                                                             $partialRowLabel.append($('<th>', {
-                                                                class: 'dynamic-header',
-                                                                style: 'font-size: .70rem; font-weight: bold; color: #BEBEBE; min-width: 16px; max-width: 16px; text-align: center;',
+                                                                class: 'dynamic-header-drafts',
+                                                                style: 'font-size: .70rem; font-weight: bold; color: #BEBEBE; min-width: 50px; max-width: 50px; text-align: center;',
                                                                 text: 'QTY'
                                                             }));
                                                             $partialRowLabel.append($('<th>', {
-                                                                class: 'dynamic-header',
-                                                                style: 'font-size: .70rem; font-weight: bold; color: #BEBEBE; min-width: 16px; max-width: 16px; text-align: center;',
+                                                                class: 'dynamic-header-drafts',
+                                                                style: 'font-size: .70rem; font-weight: bold; color: #BEBEBE; min-width: 50px; max-width: 50px; text-align: center;',
                                                                 text: 'PAR'
                                                             }));
                                                         });
+
+                                                        showAllControllableColumnsDrafts();
 
                                                         // Make specific columns editable for drafts-info-table
                                                         $('#drafts-info-table tbody tr').each(function () {
@@ -4158,7 +5479,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             <textarea
                                                                                 class="form-control remarksDraft"
                                                                                 id="remarks"
-                                                                                style=" width: 80%; background: transparent; border: none; box-shadow: none; text-align: center;"
+                                                                                style=" width: 100%; background: transparent; border: none; box-shadow: none; text-align: center;"
                                                                                 title="Add Remarks"
                                                                                 rows="3"
                                                                             >${(currentText === "null") ? '' : currentText}</textarea>
@@ -4168,7 +5489,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             <input type="text" value="${currentText}" 
                                                                                 class="form-control type" 
                                                                                 list="type-list"
-                                                                                style="width: 80%;
+                                                                                style="width: 100%;
                                                                                 background: transparent;
                                                                                 border: none;
                                                                                 -webkit-box-shadow: none;
@@ -4181,7 +5502,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             <input type="text" value="${currentText}" 
                                                                                 class="form-control brand" 
                                                                                 list="brand-list"
-                                                                                style="width: 80%;
+                                                                                style="width: 100%;
                                                                                 background: transparent;
                                                                                 border: none;
                                                                                 -webkit-box-shadow: none;
@@ -4195,7 +5516,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             <input type="text" value="${currentText}"
                                                                                 class="form-control model"
                                                                                 list="model-list"
-                                                                                style="width: 80%;
+                                                                                style="width: 100%;
                                                                                 background: transparent;
                                                                                 border: none;
                                                                                 -webkit-box-shadow: none;
@@ -4208,7 +5529,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             $(this).html(`
                                                                             <input type="text" value="${currentText}"
                                                                                 class="form-control ordCode"
-                                                                                style="width: 80%;
+                                                                                style="width: 100%;
                                                                                 background: transparent;
                                                                                 border: none;
                                                                                 -webkit-box-shadow: none;
@@ -4262,7 +5583,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             <textarea
                                                                                 class="form-control remarksDraft"
                                                                                 id="remarks"
-                                                                                style=" width: 80%; background: transparent; border: none; box-shadow: none; text-align: center;"
+                                                                                style=" width: 100%; background: transparent; border: none; box-shadow: none; text-align: center;"
                                                                                 title="Add Remarks"
                                                                                 rows="3"
                                                                                 readonly
@@ -4273,7 +5594,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             <input type="text" value="${currentText}" 
                                                                                 class="form-control type" 
                                                                                 list="type-list"
-                                                                                style="width: 80%;
+                                                                                style="width: 100%;
                                                                                 background: transparent;
                                                                                 border: none;
                                                                                 -webkit-box-shadow: none;
@@ -4287,7 +5608,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             <input type="text" value="${currentText}" 
                                                                                 class="form-control brand" 
                                                                                 list="brand-list"
-                                                                                style="width: 80%;
+                                                                                style="width: 100%;
                                                                                 background: transparent;
                                                                                 border: none;
                                                                                 -webkit-box-shadow: none;
@@ -4302,7 +5623,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             <input type="text" value="${currentText}"
                                                                                 class="form-control model"
                                                                                 list="model-list"
-                                                                                style="width: 80%;
+                                                                                style="width: 100%;
                                                                                 background: transparent;
                                                                                 border: none;
                                                                                 -webkit-box-shadow: none;
@@ -4316,7 +5637,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             $(this).html(`
                                                                             <input type="text" value="${currentText}"
                                                                                 class="form-control ordCode"
-                                                                                style="width: 80%;
+                                                                                style="width: 100%;
                                                                                 background: transparent;
                                                                                 border: none;
                                                                                 -webkit-box-shadow: none;
@@ -4596,7 +5917,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             id="item-qty"
                                                                             value="${currentText == 0 ? '' : currentText}" 
                                                                             class="form-control quantity-input" 
-                                                                            style="width: 80%;
+                                                                            style="width: 100%;
                                                                             background: transparent;
                                                                             border: none;
                                                                             -webkit-box-shadow: none;
@@ -4645,7 +5966,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                                 var actualColumnIndex = $currentTd.index();
                                                                                 
                                                                                 // Count static columns (non-dynamic columns before the dynamic ones)
-                                                                                var staticColumnsCount = $('#drafts-info-table thead tr:first-child th').not('.dynamic-header').length;
+                                                                                var staticColumnsCount = $('#drafts-info-table thead tr:first-child th').not('.dynamic-header-drafts').length;
                                                                                 
                                                                                 // Calculate which dynamic column group this belongs to
                                                                                 var dynamicColumnIndex = actualColumnIndex - staticColumnsCount;
@@ -4654,7 +5975,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                                 var qtyHeaderIndex = Math.floor(dynamicColumnIndex / 2);
                                                                                 
                                                                                 // Get the qtyText from the second row header
-                                                                                var qtyText = $('#drafts-info-table thead tr:nth-child(2) th.dynamic-header').eq(qtyHeaderIndex).text().trim();
+                                                                                var qtyText = $('#drafts-info-table thead tr:nth-child(2) th.dynamic-header-drafts').eq(qtyHeaderIndex).text().trim();
 
                                                                                 // Only validate if there's a value entered
                                                                                 if (currentValue.trim() !== '') {
@@ -4714,7 +6035,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             var actualColumnIndex = $currentTd.index();
                                                                             
                                                                             // Count static columns (non-dynamic columns before the dynamic ones)
-                                                                            var staticColumnsCount = $('#drafts-info-table thead tr:first-child th').not('.dynamic-header').length;
+                                                                            var staticColumnsCount = $('#drafts-info-table thead tr:first-child th').not('.dynamic-header-drafts').length;
                                                                             
                                                                             // Calculate which dynamic column group this belongs to
                                                                             var dynamicColumnIndex = actualColumnIndex - staticColumnsCount;
@@ -4723,7 +6044,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             var qtyHeaderIndex = Math.floor(dynamicColumnIndex / 2);
                                                                             
                                                                             // Get the qtyText from the second row header
-                                                                            var qtyText = $('#drafts-info-table thead tr:nth-child(2) th.dynamic-header').eq(qtyHeaderIndex).text().trim();
+                                                                            var qtyText = $('#drafts-info-table thead tr:nth-child(2) th.dynamic-header-drafts').eq(qtyHeaderIndex).text().trim();
 
                                                                             // Only validate if there's a value entered
                                                                             if (currentValue.trim() !== '') {
@@ -4812,7 +6133,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                             id="item-qty"
                                                                             value="${currentText == 0 ? '' : currentText}" 
                                                                             class="form-control quantity-input" 
-                                                                            style="width: 80%;
+                                                                            style="width: 100%;
                                                                             background: transparent;
                                                                             border: none;
                                                                             -webkit-box-shadow: none;
@@ -4894,6 +6215,117 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 }
                             });
 
+                            $(document).on('click', '#delete-drafts', function() {    
+                                // alert("delete draft" + 
+                                // "\n\n SO Number: " + $(this).data('so-number') + 
+                                // "\n Batch Number: " + $(this).data('batch'));
+                                
+                                Swal.fire({
+                                icon: 'question',
+                                title: 'Delete Selected Draft Record',
+                                text: 'Are you sure you want to delete this draft record?',
+                                showCancelButton: true,
+                                confirmButtonText: 'Yes, delete it!',
+                                cancelButtonText: 'Cancel',
+                                customClass: {
+                                    container: 'swal-on-top'
+                                },
+                                didOpen: () => {
+                                    // Ensure SweetAlert appears above modal
+                                    const swalContainer = document.querySelector('.swal2-container');
+                                    if (swalContainer) {
+                                        swalContainer.style.zIndex = '99999';
+                                    }
+                                }
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+
+                                        // Send both edited items and quantity updates to server
+                                        $.ajax({
+                                            url: handler,
+                                            type: 'POST',
+                                            data: {
+                                                delete_drafts: true,
+                                                so_number: $(this).data('so-number'),
+                                                batch_number: $(this).data('batch')
+                                            },
+                                            dataType: 'json',
+                                            success: function (response) {
+                                                if (response.status === 'success') {
+                                                    Swal.fire({
+                                                        icon: 'success',
+                                                        title: 'Deleted Successfully',
+                                                        text: 'Draft record have been deleted.',
+                                                        confirmButtonText: 'Okay',
+                                                        customClass: {
+                                                            container: 'swal-on-top'
+                                                        },
+                                                        didOpen: () => {
+                                                            // Ensure SweetAlert appears above modal
+                                                            const swalContainer = document.querySelector('.swal2-container');
+                                                            if (swalContainer) {
+                                                                swalContainer.style.zIndex = '99999';
+                                                            }
+                                                        }
+                                                    });
+
+                                                    $('#text_so_number').trigger('change');
+                                                } else {
+                                                    Swal.fire({
+                                                        icon: 'error',
+                                                        title: 'Error',
+                                                        text: response.message || 'Failed to delete draft record',
+                                                        customClass: {
+                                                            container: 'swal-on-top'
+                                                        },
+                                                        didOpen: () => {
+                                                            // Ensure SweetAlert appears above modal
+                                                            const swalContainer = document.querySelector('.swal2-container');
+                                                            if (swalContainer) {
+                                                                swalContainer.style.zIndex = '99999';
+                                                            }
+                                                        }
+                                                    });
+                                                }
+                                            },
+                                            error: function (xhr, status, error) {
+                                                Swal.fire({
+                                                    icon: 'error',
+                                                    title: 'Error',
+                                                    text: 'Error ' + xhr.status + ': ' + error,
+                                                    customClass: {
+                                                        container: 'swal-on-top'
+                                                    },
+                                                    didOpen: () => {
+                                                        // Ensure SweetAlert appears above modal
+                                                        const swalContainer = document.querySelector('.swal2-container');
+                                                        if (swalContainer) {
+                                                            swalContainer.style.zIndex = '99999';
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        });
+                                    } else if (result.isDismissed && result.dismiss === Swal.DismissReason.cancel) {
+                                        Swal.fire({
+                                            icon: 'info',
+                                            title: 'Deleting Cancelled',
+                                            text: 'Draft record has not been deleted.',
+                                            confirmButtonText: 'Okay',
+                                            customClass: {
+                                                container: 'swal-on-top'
+                                            },
+                                            didOpen: () => {
+                                                const swalContainer = document.querySelector('.swal2-container');
+                                                if (swalContainer) {
+                                                    swalContainer.style.zIndex = '99999';
+                                                }
+                                            }
+                                        });
+                                    }
+                                });
+                                return;
+                            });
 
                             // Update header rows dynamically
                             var $thead = $('#final-items-table thead');
@@ -4908,11 +6340,18 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             var $partialTotalRow = $partialThead.find('tr:nth-child(3)');
 
                             // Check if 4th row exists, if not create it, if yes just clear its dynamic content
+                            // var $partialRowLabel = $partialThead.find('#partial-label-row');
+                            // if ($partialRowLabel.length === 0) {
+                            //     // Create the 4th row only if it doesn't exist
+                            //     $partialTotalRow.after($('<tr>'));
+                            //     $partialRowLabel = $partialThead.find('tr:nth-child(4)');
+                            // }
+
                             var $partialRowLabel = $partialThead.find('#partial-label-row');
                             if ($partialRowLabel.length === 0) {
-                                // Create the 4th row only if it doesn't exist
-                                $partialTotalRow.after($('<tr>'));
-                                $partialRowLabel = $partialThead.find('tr:nth-child(4)');
+                                // Create the 4th row only if it doesn't exist and assign the ID
+                                $partialTotalRow.after($('<tr id="partial-label-row">'));
+                                $partialRowLabel = $partialThead.find('#partial-label-row');
                             }
 
                             // Update headers for Addendum Items (tab3)
@@ -5058,7 +6497,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 $partialRowLabel.append($('<th>', {
                                     class: 'dynamic-header-partial',
                                     style: 'font-size: .70rem; font-weight: bold; color: #BEBEBE; text-align: center;',
-                                    text: 'PARTIAL'
+                                    text: 'PAR'
                                 }));
                             });
                         }
@@ -5067,6 +6506,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
 
                 showAllControllableColumns();
                 showAllControllableColumnsPartial();
+                showAllControllableColumnsDrafts();
 
 // ****************************************************************************************************************************************************************************************
 
@@ -5131,7 +6571,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         // Add new input field with remove button
                         var newDescriptionField = `
                             <input type="text" list="description-list" class="form-control additional-description-selection" 
-                                style="flex-grow: 1; width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" 
+                                style="flex-grow: 1; width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" 
                                 placeholder="Select Additional description" title="Select Additional description"
                             >
                         `;
@@ -5216,7 +6656,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowNumber" 
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" value="${newRow_Number}">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" value="${newRow_Number}">
                                 </td>
                             `);
 
@@ -5224,7 +6664,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowType" list="type-list"
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
                                 </td>
                             `);
 
@@ -5232,7 +6672,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowModel" list="model-list"
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
                                 </td>
                             `);
 
@@ -5240,7 +6680,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <textarea class="form-control newRowOrdCode"
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center; resize: none;"
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center; resize: none;"
                                         rows="3"></textarea>
                                 </td>
                             `);
@@ -5251,7 +6691,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                     <div class="description-container">
                                         <div additional-descriptions-wrapper style="display: flex; flex-direction: row; align-items: center; margin-bottom: 5px;">
                                             <input type="text" list="description-list" class="form-control new-additional-description-selection" 
-                                                style="flex-grow: 1; width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" 
+                                                style="flex-grow: 1; width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" 
                                                 placeholder="Select Additional description" title="Select Additional description">
                                         </div>
                                         <div class="additional-descriptions-wrapper"></div>
@@ -5263,7 +6703,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowBrand" list="brand-list"
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
                                 </td>
                             `);
 
@@ -5271,7 +6711,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="background-color: #daeef3; text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowTotal" readonly
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
                                 </td>
                             `);
 
@@ -5283,7 +6723,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 $row.append(`
                                     <td style="text-align: center; vertical-align: middle;">
                                         <input type="number" class="form-control quantity-input"
-                                            style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;"
+                                            style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;"
                                             min="0" value="0" data-original="0">
                                     </td>
                                 `);
@@ -5436,7 +6876,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowNumberDraft" 
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" value="${newRow_Number_drafts}">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" value="${newRow_Number_drafts}">
                                 </td>
                             `);
 
@@ -5444,7 +6884,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowTypeDraft" list="type-list"
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
                                 </td>
                             `);
 
@@ -5452,7 +6892,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowModelDraft" list="model-list"
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
                                 </td>
                             `);
 
@@ -5460,7 +6900,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <textarea class="form-control newRowOrdCodeDraft"
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center; resize: none;"
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center; resize: none;"
                                         rows="3"></textarea>
                                 </td>
                             `);
@@ -5471,7 +6911,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                     <div class="description-container">
                                         <div additional-descriptions-wrapper style="display: flex; flex-direction: row; align-items: center; margin-bottom: 5px;">
                                             <input type="text" list="description-list" class="form-control new-additional-description-selectionDraft" 
-                                                style="flex-grow: 1; width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" 
+                                                style="flex-grow: 1; width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" 
                                                 placeholder="Select Additional description" title="Select Additional description">
                                         </div>
                                         <div class="additional-descriptions-wrapper"></div>
@@ -5483,7 +6923,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowBrandDraft" list="brand-list"
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
                                 </td>
                             `);
 
@@ -5491,7 +6931,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowPartialDraft" readonly
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
                                 </td>
                             `);
 
@@ -5499,14 +6939,14 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowRemainingDraft" readonly
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;">
                                 </td>
                             `);
 
                             // Column 10: Remarks
                             $row.append(`
                                 <td style="text-align: center; vertical-align: middle;">
-                                    <textarea class="form-control newRowRemarksDraft" style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;"></textarea>
+                                    <textarea class="form-control newRowRemarksDraft" style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;"></textarea>
                                 </td>
                             `);
 
@@ -5514,7 +6954,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             $row.append(`
                                 <td style="background-color: #daeef3; text-align: center; vertical-align: middle;">
                                     <input type="text" class="form-control newRowTotalDraft" readonly
-                                        style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" row="3">
+                                        style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;" row="3">
                                 </td>
                             `);
 
@@ -5526,12 +6966,12 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 $row.append(`
                                     <td style="text-align: center; vertical-align: middle;">
                                         <input type="number" class="form-control quantity-inputDraft"
-                                            style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;"
+                                            style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center;"
                                             min="0" value="0" data-original="0">
                                     </td>
                                     <td style="background-color: #f2f2f2; text-align: center; vertical-align: middle;">
                                         <input type="number" class="form-control partial-inputDraft"
-                                            style="width: 80%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center; text-decoration: underline;"
+                                            style="width: 100%; background: transparent; border: none; -webkit-box-shadow: none; -moz-box-shadow: none; text-align: center; text-decoration: underline;"
                                             min="0" value="0" data-original="0">
                                     </td>
                                 `);
@@ -6385,148 +7825,6 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                         });
                     });
 
-                    // // for partial items
-                    // $('#p-items-table tbody tr').each(function(rowIndex) {
-                    //     var $row = $(this);
-                    //     var rowNumber = $row.find('td:nth-child(2)').text().trim();
-                        
-                    //     // Check if the checkbox is checked
-                    //     var isChecked = $row.find('.item-checkbox-partial').is(':checked');
-                        
-                    //     if (isChecked) {
-                    //         // First, check if remarks are filled
-                    //         var orig_remarks = $row.find('td:nth-child(10)').find('textarea.remarks').data('orig-remarks');
-                    //         var remarks = $row.find('td:nth-child(10)').find('textarea.remarks').val();
-                            
-                    //         // var hasValidRemarks = remarks && remarks.trim() !== ''; // && remarks !== orig_remarks
-                            
-                    //         // Then, check if at least one partial-qty has been modified
-                    //         var hasModifiedPartialQty = false;
-                    //         var validPartialItems = [];
-                            
-                    //         $row.find('input.partial-qty').each(function(inputIndex) {
-                    //             var $input = $(this);
-                    //             var newValue = parseInt($input.val()) || 0;
-                    //             var originalValue = parseInt($input.data('original')) || 0;
-                    //             var initialQty = parseInt($input.data('initial-qty')) || 0 ;
-
-                    //             // alert("newValue: " + newValue + ", originalValue: " + originalValue + ", initialQty: " + initialQty);
-                                
-                    //             // Check if this partial-qty has been modified
-                    //             // if (newValue !== originalValue && newValue > 0 && initialQty === 2 && newValue === 1) {
-                    //             if (newValue !== originalValue && newValue > 0) {
-                    //                 hasModifiedPartialQty = true;
-                                    
-                    //                 // Calculate the actual column index (accounting for the first 9 columns)
-                    //                 var actualColumnIndex = 9 + inputIndex;
-                    //                 var itemNo = $input.data('item-no');
-                                    
-                    //                 // Get header text and qty text
-                    //                 const headerText = $('#p-items-table thead tr:first-child th:nth-child(' + actualColumnIndex + ')').text().trim();
-                    //                 const qtyText = $('#p-items-table thead tr:nth-child(2) th.dynamic-header').eq(inputIndex).text().trim();
-                                    
-                    //                 var productValue = newValue * parseInt(qtyText);
-                    //                 var originalProductValue = originalValue * parseInt(qtyText);
-                                    
-                    //                 // Validate if the product value is divisible by qty
-                    //                 if (productValue % parseInt(qtyText) !== 0) {
-                    //                     alert("Invalid Quantity! Added value (" + productValue + ") not saved.\n\nValue must be divisible by " + qtyText + ".");
-                    //                     validationFailed = true;
-                    //                     return false; // Break out of the loop
-                    //                 } else {
-                    //                     // Store valid partial item
-                    //                     validPartialItems.push({
-                    //                         item_id: $row.attr('data-id'),
-                    //                         item_no: headerText,
-                    //                         qty: qtyText,
-                    //                         column_index: actualColumnIndex,
-                    //                         original_value: originalValue,
-                    //                         new_value: newValue,
-                    //                         remarks: remarks,
-                    //                         rowNumber: rowNumber,
-                    //                         boc_item_no: itemNo,
-                    //                         orig_type: $row.attr('data-orig-type'),
-                    //                         orig_model: $row.attr('data-orig-model'),
-                    //                         orig_ord_code: $row.attr('data-orig-ord-code'),
-                    //                         orig_description: $row.attr('data-orig-description'),
-                    //                         orig_brand: $row.attr('data-orig-brand'),
-                    //                         orig_partial: $row.attr('data-orig-partial')
-                    //                     });
-                    //                 }
-                    //             } else if (newValue === originalValue) {
-                    //                 if (initialQty === 2 && newValue === 1) {
-                    //                     hasModifiedPartialQty = true;
-
-                    //                     // Calculate the actual column index (accounting for the first 9 columns)
-                    //                     var actualColumnIndex = 9 + inputIndex;
-                    //                     var itemNo = $input.data('item-no');
-                                        
-                    //                     // Get header text and qty text
-                    //                     const headerText = $('#p-items-table thead tr:first-child th:nth-child(' + actualColumnIndex + ')').text().trim();
-                    //                     const qtyText = $('#p-items-table thead tr:nth-child(2) th.dynamic-header').eq(inputIndex).text().trim();
-                                        
-                    //                     var productValue = newValue * parseInt(qtyText);
-                    //                     var originalProductValue = originalValue * parseInt(qtyText);
-                                        
-                    //                     // Validate if the product value is divisible by qty
-                    //                     if (productValue % parseInt(qtyText) !== 0) {
-                    //                         alert("Invalid Quantity! Added value (" + productValue + ") not saved.\n\nValue must be divisible by " + qtyText + ".");
-                    //                         validationFailed = true;
-                    //                         return false; // Break out of the loop
-                    //                     } else {
-                    //                         // Store valid partial item
-                    //                         validPartialItems.push({
-                    //                             item_id: $row.attr('data-id'),
-                    //                             item_no: headerText,
-                    //                             qty: qtyText,
-                    //                             column_index: actualColumnIndex,
-                    //                             original_value: originalValue,
-                    //                             new_value: newValue,
-                    //                             remarks: remarks,
-                    //                             rowNumber: rowNumber,
-                    //                             boc_item_no: itemNo,
-                    //                             orig_type: $row.attr('data-orig-type'),
-                    //                             orig_model: $row.attr('data-orig-model'),
-                    //                             orig_ord_code: $row.attr('data-orig-ord-code'),
-                    //                             orig_description: $row.attr('data-orig-description'),
-                    //                             orig_brand: $row.attr('data-orig-brand'),
-                    //                             orig_partial: $row.attr('data-orig-partial')
-                    //                         });
-                    //                     }
-                    //                 }
-                    //             }
-                    //         });
-                            
-                    //         // Original
-                    //         // // Validation for checked rows
-                    //         // if (!hasValidRemarks && !hasModifiedPartialQty) {
-                    //         //     alert('Row #' + rowNumber + ' doesn\'t have any remarks or partial quantity values. Please add remarks and modify at least one partial quantity, or uncheck the checkbox to proceed.');
-                    //         //     validationFailed = true;
-                    //         //     return false; // Break out of the main loop
-                    //         // } else if (!hasValidRemarks) {
-                    //         //     alert('Row #' + rowNumber + ' doesn\'t have valid remarks. Please add remarks to proceed.');
-                    //         //     validationFailed = true;
-                    //         //     return false;
-                    //         // } else if (!hasModifiedPartialQty) {
-                    //         //     alert('Row #' + rowNumber + ' doesn\'t have any modified partial quantity values. Please modify at least one partial quantity or uncheck the checkbox to proceed.');
-                    //         //     validationFailed = true;
-                    //         //     return false;
-                    //         // } else {
-                    //         //     // All validations passed, add the valid items to the main array
-                    //         //     partialItems.push(...validPartialItems);
-                    //         // }
-
-                    //         // Now check validation conditions for this row
-                    //         if (hasModifiedPartialQty) { // Row has modified quantities
-                    //             partialItems.push(...validPartialItems);
-                    //         } else { // Row has no modified quantities
-                    //             alert('Row #' + rowNumber + ' doesn\'t have any modified partial quantity values. Please modify at least one partial quantity or uncheck the checkbox to proceed.');
-                    //             validationFailed = true;
-                    //             return false;
-                    //         }
-                    //     }
-                    // });
-
                     // for partial items
                     $('#p-items-table tbody tr').each(function(rowIndex) {
                         var $row = $(this);
@@ -6569,7 +7867,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                     
                                     // Get header text and qty text
                                     const headerText = $('#p-items-table thead tr:first-child th:nth-child(' + actualColumnIndex + ')').text().trim();
-                                    const qtyText = $('#p-items-table thead tr:nth-child(2) th.dynamic-header').eq(inputIndex).text().trim();
+                                    const qtyText = $('#p-items-table thead tr:nth-child(2) th.dynamic-header-partial').eq(inputIndex).text().trim();
                                     
                                     var productValue = newValue * parseInt(qtyText);
                                     var originalProductValue = originalValue * parseInt(qtyText);
@@ -6609,7 +7907,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                         
                                         // Get header text and qty text
                                         const headerText = $('#p-items-table thead tr:first-child th:nth-child(' + actualColumnIndex + ')').text().trim();
-                                        const qtyText = $('#p-items-table thead tr:nth-child(2) th.dynamic-header').eq(inputIndex).text().trim();
+                                        const qtyText = $('#p-items-table thead tr:nth-child(2) th.dynamic-header-partial').eq(inputIndex).text().trim();
                                         
                                         var productValue = newValue * parseInt(qtyText);
                                         var originalProductValue = originalValue * parseInt(qtyText);
@@ -6643,20 +7941,11 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 }
                             });
 
-                            // // Now check validation conditions for this row
-                            // if (hasModifiedPartialQty) { // Row has modified quantities but no valid remarks
-                            //     partialItems.push(...validPartialItems);
-                            // } else if (!hasModifiedPartialQty) { // Row has no modified quantities
-                            //     rowNums.push(rowNumber);
-                            // }
-
                             if (hasModifiedPartialQty && !hasValidOrdCode) { // Row has modified quantities but no valid ord code
                                 rowNums.push(rowNumber);
-                                // alert('hihe?')
                             } else if (!hasModifiedPartialQty) { // Row has no modified quantities
                                 if (!hasValidOrdCode) { // No ord code AND no modified quantities
                                     alert('Row #' + rowNumber + ' doesn\'t have any ordering code and partial quantity values. Please add ordering code and modify at least one partial quantity, or uncheck the checkbox to proceed.');
-                                    // alert('what????')
                                 } else { // Has remarks but no modified quantities  
                                     alert('Row #' + rowNumber + ' doesn\'t have any modified partial quantity values. Please modify at least one partial quantity or uncheck the checkbox to proceed.');
                                 }
@@ -6685,7 +7974,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     // Check if any actual changes were made
                     var hasChanges = addedItems.length > 0 || editedItems.length > 0 || quantityUpdates.length > 0 || quantityAddition.length > 0 || partialItems.length > 0;
 
-                    alert("addedItems:" + addedItems.length + " " + "editedItems:" + editedItems.length + " " + "quantityUpdates:" + quantityUpdates.length + " " + "quantityAddition:" + quantityAddition.length + " " + "partialItems:" + partialItems.length);
+                    // alert("addedItems:" + addedItems.length + " " + "editedItems:" + editedItems.length + " " + "quantityUpdates:" + quantityUpdates.length + " " + "quantityAddition:" + quantityAddition.length + " " + "partialItems:" + partialItems.length);
 
                     if (!hasChanges || validationFailed) {
                         Swal.fire({
@@ -6804,7 +8093,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                             
                                             // Get header text and qty text
                                             const headerText = $('#p-items-table thead tr:first-child th:nth-child(' + actualColumnIndex + ')').text().trim();
-                                            const qtyText = $('#p-items-table thead tr:nth-child(2) th.dynamic-header').eq(inputIndex).text().trim();
+                                            const qtyText = $('#p-items-table thead tr:nth-child(2) th.dynamic-header-partial').eq(inputIndex).text().trim();
                                             
                                             var productValue = newValue * parseInt(qtyText);
                                             var originalProductValue = originalValue * parseInt(qtyText);
@@ -6844,7 +8133,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                 
                                                 // Get header text and qty text
                                                 const headerText = $('#p-items-table thead tr:first-child th:nth-child(' + actualColumnIndex + ')').text().trim();
-                                                const qtyText = $('#p-items-table thead tr:nth-child(2) th.dynamic-header').eq(inputIndex).text().trim();
+                                                const qtyText = $('#p-items-table thead tr:nth-child(2) th.dynamic-header-partial').eq(inputIndex).text().trim();
                                                 
                                                 var productValue = newValue * parseInt(qtyText);
                                                 var originalProductValue = originalValue * parseInt(qtyText);
@@ -6878,24 +8167,6 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                         }
                                     });
                                     
-                                    // // Validation for checked rows
-                                    // if (!hasValidRemarks && !hasModifiedPartialQty) {
-                                    //     alert('Row #' + rowNumber + ' doesn\'t have any remarks or partial quantity values. Please add remarks and modify at least one partial quantity, or uncheck the checkbox to proceed.');
-                                    //     validationFailed = true;
-                                    //     return false; // Break out of the main loop
-                                    // } else if (!hasValidRemarks) {
-                                    //     alert('Row #' + rowNumber + ' doesn\'t have valid remarks. Please add remarks to proceed.');
-                                    //     validationFailed = true;
-                                    //     return false;
-                                    // } else if (!hasModifiedPartialQty) {
-                                    //     alert('Row #' + rowNumber + ' doesn\'t have any modified partial quantity values. Please modify at least one partial quantity or uncheck the checkbox to proceed.');
-                                    //     validationFailed = true;
-                                    //     return false;
-                                    // } else {
-                                    //     // All validations passed, add the valid items to the main array
-                                    //     partialItems.push(...validPartialItems);
-                                    // }
-                                    
                                     if (hasModifiedPartialQty && !hasValidOrdCode) { // Row has modified quantities but no valid ord code
                                         rowNums.push(rowNumber);
                                     } else if (!hasModifiedPartialQty) { // Row has no modified quantities
@@ -6923,7 +8194,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             // Check if any actual changes were made
                             var hasChanges = partialItems.length > 0;
 
-                            alert("partialItems:" + partialItems.length);
+                            // alert("partialItems:" + partialItems.length);
 
                             if (!hasChanges || validationFailed) {
                                 Swal.fire({
@@ -7388,7 +8659,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             var itemNo = $input.attr('data-item-no');
                             var currentStatus = $row.attr('data-current-status');
                             var batch = $row.attr('data-batch');
-                            var batchNo = $('#text-batch').text().trim();
+                            var batchNo = $('#text_batch').text().trim();
 
                             // console.log(batchNo);
                             
@@ -7397,7 +8668,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                             
                             // Get header text and qty text
                             const headerText = $('#drafts-info-table thead tr:first-child th:nth-child(' + actualColumnIndex + ')').text().trim();
-                            const qtyText = $('#drafts-info-table thead tr:nth-child(2) th.dynamic-header').eq(inputIndex).text().trim();
+                            const qtyText = $('#drafts-info-table thead tr:nth-child(2) th.dynamic-header-drafts').eq(inputIndex).text().trim();
 
                             var remarks = $row.find('td:nth-child(10)').find('textarea.remarksDraft').val();
                             
@@ -7442,7 +8713,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     // Check if any actual changes were made
                     var hasChanges = addedItems.length > 0 || editedItems.length > 0 || quantityUpdates.length > 0 || quantityAddition.length > 0 || partialItems.length > 0;
 
-                    alert("addedItems:" + addedItems.length + " " + "editedItems:" + editedItems.length + " " + "quantityUpdates:" + quantityUpdates.length + " " + "quantityAddition:" + quantityAddition.length + " " + "partialItems:" + partialItems.length + " " + "allItems:" + allItems.length + " " + "toDeleteDrafts:" + toDeleteDrafts.length);
+                    // alert("addedItems:" + addedItems.length + " " + "editedItems:" + editedItems.length + " " + "quantityUpdates:" + quantityUpdates.length + " " + "quantityAddition:" + quantityAddition.length + " " + "partialItems:" + partialItems.length + " " + "allItems:" + allItems.length + " " + "toDeleteDrafts:" + toDeleteDrafts.length);
 
                     if (hasChanges || toDeleteDrafts.length > 0) {
                             Swal.fire({
@@ -7803,6 +9074,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                 setTimeout(function() {
                     window.showAllControllableColumns();
                     window.showAllControllableColumnsPartial();
+                    window.showAllControllableColumnsDrafts();
                 }, 100);
             }
         </script>

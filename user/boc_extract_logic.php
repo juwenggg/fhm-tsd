@@ -10,11 +10,6 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 // Autoload the PHPSpreadsheet library
 require 'vendor/autoload.php';
 
-// $host = "localhost";
-// $username = "root";
-// $password = "";
-// $dbname = "fhe_mer";
-
 try {
 // Create a PDO connection
 $pdo = new PDO("mysql:host=$servername;dbname=$db", $username, $pw);
@@ -215,9 +210,9 @@ function fetchAllItems($pdo) {
 // fetch data for history
 function fetchUploadedData($pdo) {
     $stmt = $pdo->query("SELECT DISTINCT u.fullname, b.created_at, b.file_name, b.file_location 
-                          FROM boc_items b 
-                          JOIN user u ON b.user_id = u.user_id 
-                          ORDER BY b.created_at DESC");
+                            FROM boc_items b 
+                            JOIN user u ON b.user_id = u.user_id 
+                            ORDER BY b.created_at DESC");
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -272,6 +267,7 @@ function cleanAndConvertToNumber($value) {
     return floor($numValue);
 }
 
+// jowee
 // process items for BOC to head and body items
 function processItemsForBOC($pdo, $items, $userId) {
     try {
@@ -387,7 +383,7 @@ function processItemsForBOC($pdo, $items, $userId) {
                     boc_description, 
                     boc_brand, 
                     boc_remarks
-                ) VALUES (
+                ) VALUES (  
                     :header_id, 
                     :boc_item_qty, 
                     :boc_section,     
@@ -667,9 +663,9 @@ function processItemsForBOM($pdo, $items, $userId) {
             $headerItem = $group[0];
 
             // Check if the header item already exists
-            $checkHeaderStmt = $pdo->prepare("SELECT id FROM item_bom_header 
-                WHERE so_number = :so_number 
-                AND item_number = :item_number 
+            $checkHeaderStmt = $pdo->prepare("SELECT id FROM item_bom_header
+                WHERE so_number = :so_number
+                AND item_number = :item_number
                 AND bom_qty = :bom_qty");
             
             $checkHeaderStmt->execute([
@@ -796,7 +792,107 @@ function insertEmptyOrdCode($pdo) {
     $stmt->execute();
 }
 
+    // Update selected items
+    if (isset($_POST['action']) && $_POST['action'] === 'update_selected_items') {
+        $updatedItems = json_decode($_POST['updated_items'], true);
 
+        if (!$updatedItems) {
+            echo json_encode(['success' => false, 'message' => 'No items to update']);
+            exit;
+        }
+
+        try {
+            $pdo->beginTransaction();
+
+            // First, collect all sections to handle empty section logic
+            $sectionsMap = [];
+            $lastKnownSection = null;
+
+            foreach ($updatedItems as $index => $item) {
+                $sectionName = trim($item['section_name']);
+
+                // If section is empty or N/A, use the last known section
+                if (empty($sectionName) || $sectionName === 'N/A') {
+                    $sectionsMap[$index] = $lastKnownSection;
+                } else {
+                    $lastKnownSection = $sectionName;
+                    $sectionsMap[$index] = $sectionName;
+                }
+            }
+
+            // Now update each item
+            foreach ($updatedItems as $index => $item) {
+                $itemId = $item['id'];
+                $sectionName = $sectionsMap[$index];
+
+                // Get or create section_id
+                $sectionId = null;
+                if (!empty($sectionName) && $sectionName !== 'N/A') {
+                    // Check if section exists
+                    $sectionStmt = $pdo->prepare("SELECT id FROM boc_sections WHERE section_name = :section_name");
+                    $sectionStmt->execute([':section_name' => $sectionName]);
+                    $sectionResult = $sectionStmt->fetch(PDO::FETCH_ASSOC);
+
+                    if ($sectionResult) {
+                        $sectionId = $sectionResult['id'];
+                    } else {
+                        // Create new section
+                        $insertSectionStmt = $pdo->prepare("INSERT INTO boc_sections (section_name) VALUES (:section_name)");
+                        $insertSectionStmt->execute([':section_name' => $sectionName]);
+                        $sectionId = $pdo->lastInsertId();
+                    }
+                }
+
+                // Update the boc_items record
+                $updateStmt = $pdo->prepare("
+                UPDATE boc_items 
+                SET 
+                    item_qty = :item_qty,
+                    unit_of_pcs = :unit_of_pcs,
+                    panel_name = :panel_name,
+                    panel_name_desc = :panel_name_desc,
+                    section_id = :section_id,
+                    type = :type,
+                    model = :model,
+                    description = :description,
+                    brand = :brand,
+                    remarks = :remarks
+                WHERE id = :id
+            ");
+
+                $updateStmt->execute([
+                    ':item_qty' => $item['item_qty'],
+                    ':unit_of_pcs' => $item['unit_of_pcs'],
+                    ':panel_name' => $item['panel_name'],
+                    ':panel_name_desc' => $item['panel_name_desc'],
+                    ':section_id' => $sectionId,
+                    ':type' => $item['type'],
+                    ':model' => $item['model'],
+                    ':description' => $item['description'],
+                    ':brand' => $item['brand'],
+                    ':remarks' => $item['remarks'],
+                    ':id' => $itemId
+                ]);
+            }
+
+            $pdo->commit();
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Items updated successfully',
+                'updated_count' => count($updatedItems)
+            ]);
+
+        } catch (Exception $e) {
+            $pdo->rollBack();
+            echo json_encode([
+                'success' => false,
+                'message' => 'Error updating items: ' . $e->getMessage()
+            ]);
+        }
+
+        exit;
+    }
 
 // process_boc_items handler
 if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
@@ -808,6 +904,8 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
         if (empty($matchedItems)) {
             throw new Exception("No items to process");
         }
+
+        $soNumber = $matchedItems[0]['soNumber'];
 
         // Prepare to collect all items to process
         $itemsToProcess = [];
@@ -927,6 +1025,216 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
             $bomResult = processItemsForBOM($pdo, $bomItems, $userId);
         }
 
+        // JOWEE UPDATE FOR LUGS (10-15-2025)
+        $stmt = $pdo->prepare("SELECT project_type FROM so_number WHERE so_number = :so_number");
+        $stmt->execute([':so_number' => $soNumber]);
+        $so = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $stmt = $pdo->prepare("SELECT item_number, prod_line FROM item WHERE so_number = :so_number");
+        $stmt->execute([':so_number' => $soNumber]);
+        $prod = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Fetch lugs from boc_items table
+        $stmt = $pdo->prepare("
+            SELECT DISTINCT 
+                b.description,
+                SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1) AS Ampacity,
+                TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) AS Poles,
+                b.item_no,
+                b.qty,
+                b.type,
+                b.model,
+                b.brand,
+                b.section_id AS boc_section,
+                b.so_number,
+                b.item_qty,
+                a.id AS amp_id,
+                a.*,
+                IF(:projType = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial) AS crimping_lugs,
+                CASE 
+                    WHEN TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) IN ('3', '4') 
+                    THEN m.4p_3p_multiplier
+                    WHEN TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) IN ('1', '2') 
+                    THEN m.2p_1p_multiplier
+                    ELSE NULL
+                END AS pole_multiplier,
+                m.ground_multiplier AS grounds_multiplier
+            FROM boc_items b
+            LEFT JOIN bom_ampacity a ON a.ampacity = SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1)
+            LEFT JOIN item i ON i.item_number = b.item_no
+            LEFT JOIN bom_lugs_multiplier m ON m.product_line = i.prod_line
+            WHERE b.so_number = :so_number
+            AND b.description REGEXP '^[0-9]'
+        ");
+        $stmt->execute(['so_number' => $soNumber, 'projType' => $so['project_type']]);
+        $lugs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($lugs as $lug) {
+            $stmt = $pdo->prepare("
+                INSERT INTO item_bom_body (
+                    qty,
+                    comp_partial_qty,
+                    bom_symbol,
+                    ampacity_id,
+                    lugs,
+                    row_num,
+                    pole_multiplier,
+                    ground_multiplier
+                )
+                VALUES (
+                    :boc_item_qty,
+                    :comp_partial_qty,
+                    :bom_symbol,
+                    :amp_id,
+                    :crimping_lugs,
+                    :header_id,
+                    :pole_multiplier,
+                    :ground_multiplier
+                )
+            ");
+            
+            $stmt->execute([
+                'header_id' => $lug['item_no'],
+                'boc_item_qty' => $lug['item_qty'],
+                'comp_partial_qty' => $lug['qty'],
+                'bom_symbol' => "CL",
+                'amp_id' => $lug['amp_id'],
+                'crimping_lugs' => $lug['crimping_lugs'],
+                'pole_multiplier' => $lug['pole_multiplier'],
+                'ground_multiplier' => $lug['grounds_multiplier']
+            ]);
+        }
+
+        foreach ($prod as $prodline) {
+            $stmt = $pdo->prepare("UPDATE item_bom_header
+                SET prod_line = :prod_line
+                WHERE item_number = :item_number
+            ");
+            $stmt->execute([
+                'prod_line' => $prodline['prod_line'],
+                'item_number' => $prodline['item_number']
+            ]);
+        }
+
+        // foreach ($lugs as $lug2) {
+        //     // Fetch ground lugs from boc_items table
+        //     $stmt = $pdo->prepare("
+        //         SELECT DISTINCT 
+        //             b.description,
+        //             SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1) AS Ampacity,
+        //             TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) AS Poles,
+        //             b.item_no,
+        //             b.qty,
+        //             b.type,
+        //             b.model,
+        //             b.brand,
+        //             b.section_id AS boc_section,
+        //             b.so_number,
+        //             b.item_qty,
+        //             a.id AS amp_id,
+        //             a.*,
+        //             IF(:projType = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial) AS crimping_lugs
+        //         FROM boc_items b
+        //         LEFT JOIN bom_ampacity a ON a.ampacity = SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1)
+        //         WHERE b.so_number = :so_number
+        //         AND b.description REGEXP '^[0-9]'
+        //         AND a.wire_size = :wire_size
+        //     ");
+        //     $stmt->execute(['so_number' => $soNumber, 'projType' => $so['project_type'], 'wire_size' => $lug2['ground']]);
+        //     $lugs2 = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        //     foreach ($lugs2 as $lug2) {
+        //         $stmt = $pdo->prepare("
+        //             INSERT INTO item_bom_body (
+        //                 qty,
+        //                 comp_partial_qty,
+        //                 bom_symbol,
+        //                 ampacity_id,
+        //                 lugs,
+        //                 row_num
+        //             )
+        //             VALUES (
+        //                 :boc_item_qty,
+        //                 :comp_partial_qty,
+        //                 :bom_symbol,
+        //                 :amp_id,
+        //                 :crimping_lugs,
+        //                 :header_id
+        //             )
+        //         ");
+                
+        //         $stmt->execute([
+        //             'header_id' => $lug2['item_no'],
+        //             'boc_item_qty' => $lug2['item_qty'],
+        //             'comp_partial_qty' => $lug2['qty'],
+        //             'bom_symbol' => "GL",
+        //             'amp_id' => $lug2['amp_id'],
+        //             'crimping_lugs' => $lug2['crimping_lugs']
+        //         ]);
+        //     }
+        // } wala
+
+        foreach ($lugs as $glug) {
+            // Fetch ground lugs from boc_items table
+            $stmt = $pdo->prepare("
+                SELECT DISTINCT 
+                    b.description,
+                    SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1) AS Ampacity,
+                    TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) AS Poles,
+                    b.item_no,
+                    b.qty,
+                    b.type,
+                    b.model,
+                    b.brand,
+                    b.section_id AS boc_section,
+                    b.so_number,
+                    b.item_qty,
+                    a.id AS amp_id,
+                    a.*,
+                    IF(:projType = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial) AS crimping_lugs
+                FROM boc_items b
+                LEFT JOIN bom_ampacity a ON a.ampacity = SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1)
+                WHERE b.so_number = :so_number
+                AND b.description REGEXP '^[0-9]'
+                AND a.wire_size = :wire_size
+                GROUP BY a.ampacity
+            ");
+            $stmt->execute(['so_number' => $soNumber, 'projType' => $so['project_type'], 'wire_size' => $glug['ground']]);
+            $ground = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            foreach ($ground as $groundLug) {  // Changed from $glug to $groundLug
+                $stmt = $pdo->prepare("
+                    INSERT INTO item_bom_body (
+                        qty,
+                        comp_partial_qty,
+                        bom_symbol,
+                        ampacity_id,
+                        lugs,
+                        row_num
+                    )
+                    VALUES (
+                        :boc_item_qty,
+                        :comp_partial_qty,
+                        :bom_symbol,
+                        :amp_id,
+                        :crimping_lugs,
+                        :header_id
+                    )
+                ");
+                
+                $stmt->execute([
+                    'header_id' => $groundLug['item_no'],      // Changed
+                    'boc_item_qty' => $groundLug['item_qty'],  // Changed
+                    'comp_partial_qty' => $groundLug['qty'],   // Changed
+                    'bom_symbol' => "GL",
+                    'amp_id' => $groundLug['amp_id'],          // Changed
+                    'crimping_lugs' => $groundLug['crimping_lugs'] // Changed
+                ]);
+            }
+        }
+
+        // END OF JOWEE UPDATE FOR LUGS
+
         // Update is_bocUpload to 'yes' for the SO Number
         if (($bocResult || $bomResult) && !empty($itemsToProcess)) {
             $soNumber = $itemsToProcess[0]['so_number'];
@@ -941,7 +1249,9 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
             'message' => ($bocResult && $bomResult) ? 'Items processed successfully' : 'Error processing items',
             'processed_boc_count' => count($bocItems),
             'processed_bom_count' => count($bomItems),
-            'total_processed' => count($itemsToProcess)
+            'total_processed' => count($itemsToProcess),
+            'processed_lugs_count' => count($lugs),
+            'processed_lugs2_count' => count($lugs2)
         ]);
         exit;
     } catch (Exception $e) {
@@ -991,23 +1301,6 @@ if (isset($_POST['action']) && $_POST['action'] === 'get_selected_items') {
     exit;
 }
 
-// if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
-//     // Decode the items
-//     $items = json_decode($_POST['items'], true);
-//     $so_number = $_POST['so_number'];
-
-//     // Process the items
-//     $result = processItemsForBOC($pdo, $items, $so_number, $userId);
-
-//     // Send JSON response
-//     header('Content-Type: application/json');
-//     echo json_encode([
-//         'success' => $result,
-//         'message' => $result ? 'Items processed successfully' : 'Error processing items'
-//     ]);
-//     exit;
-// }
-
 // Archive existing file
 if (isset($_POST['action']) && $_POST['action'] === 'confirm_archive') {
     $fileName = $_POST['file_name'];
@@ -1029,15 +1322,6 @@ $bocItems = retrieveAllItemsForBOC($pdo);
 
 $mostRecentTimestamp = fetchMostRecentTimestamp($pdo);
 
-// // fetch items that match this timestamp
-// $itemsWithRecentTimestamp = fetchItemsByTimestamp($pdo, $mostRecentTimestamp);
-
-// // Check if any items were found
-// if ($itemsWithRecentTimestamp) {
-//     // You can now use $itemsWithRecentTimestamp to display the data
-// } else {
-//     echo "No items found for the most recent timestamp.";
-// }
 $SOData = fetchSOData($pdo);
 $allItemDatas = fetchAllItems($pdo);
 $uploadedData = fetchUploadedData($pdo); // Fetch uploaded data
@@ -1114,9 +1398,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file']) && $_FILES['
             throw new Exception("No valid item indices found in the file.");
         }
 
-        // excluded Type at the beginning of the extraction loop
-        // $excludedTypes = ['SPACE', 'LOT', 'LUGS', 'MLO'];
-
         // Modify the existing extraction loop
         foreach ($itemIndices as $itemIdx) {
             $itemMetadata = extractItemMetadata($sheet, $itemIdx);
@@ -1146,16 +1427,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file']) && $_FILES['
                     if ($itemQty == 0) {
                         continue;
                     }
-                
-                    // Skip items with brand "NEMA" 
-                    // if (strtoupper(trim($brand)) === 'NEMA' || strtoupper(trim($brand)) === 'NEMA 1' || strtoupper(trim($brand)) === 'NEMA 3R' || strtoupper(trim($brand)) === 'NEMA 12' || strtoupper(trim($brand)) === 'NEMA 4X' || strtoupper(trim($brand)) === 'NEMA 2') {
-                    //     continue; // Skip this item and move to the next
-                    // }
-
-                    // Skip items with excluded types (case-insensitive)
-                    // if (in_array(strtoupper(trim($type)), array_map('strtoupper', $excludedTypes))) {
-                    //     continue; // Skip this item and move to the next
-                    // }
                 
                     $stmt = $pdo->prepare("INSERT INTO boc_items
                         (so_number, item_no, qty, unit_of_pcs, panel_name, panel_name_desc, section_id, type, model, description, brand, item_qty, remarks, created_at, user_id, file_name, file_location)
@@ -1331,7 +1602,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'confirm_archive') {
 }
 
 
-  }else{
+}else{
     header("location:../index.php");
 }
 
@@ -1517,11 +1788,6 @@ function processDescriptions($pdo, $items) {
     }
 }
 
-
-
-
-
-//
 // handler to check if an item has been processed
 if (isset($_POST['action']) && $_POST['action'] === 'check_item_processed') {
     $soNumber = $_POST['so_number'];
@@ -1582,30 +1848,6 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_partial_boc_items')
     }
     exit;
 }
-
-
-//
-// handler to check if an item has been processed
-// if (isset($_POST['action']) && $_POST['action'] === 'check_item_processed') {
-//     $soNumber = $_POST['so_number'];
-//     $itemNo = $_POST['item_no'];
-//     $qty = $_POST['qty'];
-    
-//     // Check if the item exists in item_boc_header
-//     $stmt = $pdo->prepare("SELECT COUNT(*) as count 
-//         FROM item_boc_header 
-//         WHERE so_number = :so_number 
-//         AND boc_item_no = :item_no 
-//         AND boc_qty = :qty");
-//     $stmt->execute([
-//         ':so_number' => $soNumber,
-//         ':item_no' => $itemNo,
-//         ':qty' => $qty
-//     ]);
-//     $result = $stmt->fetch(PDO::FETCH_ASSOC);
-    
-//     echo json_encode(['processed' => $result['count'] > 0]);
-// }
 
 ?>
 

@@ -112,6 +112,7 @@ if (isset($_SESSION['upload_warning'])): ?>
     <!--for swal -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.18/dist/sweetalert2.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.18/dist/sweetalert2.all.min.js"></script>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     <style>
         /* Custom styles for the file input button */
         .upload-form input[type="file"]::file-selector-button {
@@ -295,6 +296,119 @@ if (isset($_SESSION['upload_warning'])): ?>
             border-top-color: rgba(206, 12, 12, 0.8);
             margin-bottom: -5px;
         }
+
+        /* Edit Modal Styling */
+        .modal-xl {
+            width: 100%;
+        }
+
+        #edit-items-table .form-control {
+            font-size: 0.75rem;
+            padding: 2px 5px;
+            height: auto;
+            border: 1px solid #ddd;
+        }
+
+        #edit-items-table .editable-field:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 3px rgba(0, 123, 255, .25);
+        }
+
+        .modal-body {
+            padding: 15px;
+        }
+
+        .modal-header .close {
+            margin: -1rem -1rem -1rem auto;
+            padding: 1rem;
+        }
+
+        /* Custom styles for Quill editors in table */
+        .quill-editor-container {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: white;
+            min-height: 100px;
+        }
+
+        .quill-editor-container .ql-toolbar {
+            border-bottom: 1px solid #ccc;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+            padding: 5px;
+        }
+
+        .quill-editor-container .ql-container {
+            border: none;
+            min-height: 60px;
+        }
+
+        .quill-editor-container .ql-editor {
+            min-height: 60px;
+            padding: 8px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        /* Adjust toolbar size for table display */
+        .quill-editor-container .ql-toolbar .ql-formats {
+            margin-right: 8px;
+            width: 10px;
+        }
+
+        .quill-editor-container .ql-toolbar button {
+            padding: 2px 4px;
+            margin: 1px;
+        }
+
+        /* Make toolbar more compact */
+        .quill-editor-container .ql-toolbar {
+            padding: 3px 5px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .quill-editor-container {
+                width: 200px !important;
+            }
+
+            .quill-editor-container .ql-editor {
+                min-height: 50px;
+                font-size: 11px;
+            }
+        }
+
+        .ql-snow {
+            width: 250px;
+            margin-left: 10px;
+        }
+
+        .description-suggestions {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+        }
+
+        .suggestion-item:hover {
+            background-color: #f8f9fa !important;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none !important;
+        }
+
+        .quill-editor-container {
+            position: relative;
+        }
+
+        .description-trigger {
+            background: white;
+            border: 1px solid #ccc;
+        }
+
+        .description-trigger:hover {
+            background: #f8f9fa;
+        }
     </style>
 </head>
 
@@ -339,7 +453,7 @@ if (isset($_SESSION['upload_warning'])): ?>
         //     echo "<div class='success-message'>" . $_SESSION['upload_success'] . "</div>";
         //     unset($_SESSION['upload_success']); // Clear the message after displaying
         // }
-
+        
         // // Display error message if it exists
         // if (isset($_SESSION['upload_error'])) {
         //     echo "<div class='error-message'>" . $_SESSION['upload_error'] . "</div>";
@@ -350,7 +464,7 @@ if (isset($_SESSION['upload_warning'])): ?>
 
 
         <div class="text-center" style="padding-top: 1rem;">
-            <h1>Quotation Extraction </h1>
+            <h1>Quotation Extraction</h1>
         </div>
         <div class="container-fluid">
             <div style="display: flex; justify-content: space-between;">
@@ -431,8 +545,11 @@ if (isset($_SESSION['upload_warning'])): ?>
                                     <tr>
                                         <th style="font-size: .75rem; font-weight: bold;">
                                             <input type="checkbox" id="select-all-items">
-                                            <i style="cursor: pointer;" class="fas fa-sort-amount-up-alt asc-icon" onclick="sortErrorMatchItemsTable('asc'); toggleSortIcons('asc')"></i>
-                                            <i style="cursor: pointer;" class="fas fa-sort-amount-down-alt d-none desc-icon" onclick="sortErrorMatchItemsTable('desc'); toggleSortIcons('desc')"></i>
+                                            <i style="cursor: pointer;" class="fas fa-sort-amount-up-alt asc-icon"
+                                                onclick="sortErrorMatchItemsTable('asc'); toggleSortIcons('asc')"></i>
+                                            <i style="cursor: pointer;"
+                                                class="fas fa-sort-amount-down-alt d-none desc-icon"
+                                                onclick="sortErrorMatchItemsTable('desc'); toggleSortIcons('desc')"></i>
                                         </th>
                                         <th style="font-size: .75rem; font-weight: bold;">SO Number</th>
                                         <th style="font-size: .75rem; font-weight: bold;">Item No.</th>
@@ -446,7 +563,10 @@ if (isset($_SESSION['upload_warning'])): ?>
                             </table>
                         </div>
                         <div style="padding-top: 1rem;" class="text-right mt-3">
-                            <button style="border-radius: 5px; height: 2rem; font-size: 1rem;" class="btn btn-success proceed-btn" disabled>Proceed</button>
+                            <button style="border-radius: 5px; height: 2rem; font-size: .8rem;"
+                                class="btn btn-primary edit-btn">Edit Items</button>
+                            <button style="border-radius: 5px; height: 2rem; font-size: 1rem;"
+                                class="btn btn-success proceed-btn" disabled>Proceed</button>
                         </div>
                     </div>
                 </div>
@@ -465,10 +585,11 @@ if (isset($_SESSION['upload_warning'])): ?>
                         <div class="widget-title"> <span class="icon"> <i class="fa-solid fa-list"></i> </span>
                             <!-- <h5>List of Extracted Items</h5> -->
                             <ul class="nav nav-tabs" style="font-size: .9rem;">
-                                <li class="active"><a id="#insert-link" data-toggle="tab" href="#tab1">Selected Items</a></li>
+                                <li class="active"><a id="#insert-link" data-toggle="tab" href="#tab1">Selected
+                                        Items</a></li>
                                 <li><a data-toggle="tab" href="#tab2">Compare Items</a></li>
                                 <!-- <li><a data-toggle="tab" href="#tab3" >Inserted Items</a></li> -->
-                                <li><a data-toggle="tab" href="#tab4">Archived Items</a></li>
+                                <li><a data-toggle="tab" href="#tab4">Archieve Items</a></li>
                                 <!-- <li><a data-toggle="tab" href="#tab5" >Selected Items</a></li> -->
                             </ul>
                         </div>
@@ -477,7 +598,8 @@ if (isset($_SESSION['upload_warning'])): ?>
                         <div class="widget-content nopadding table-responsive">
                             <div id="tab1" class="table-responsive-list table-fixed-container">
                                 <div class="search-container">
-                                    <input type="text" class="custom-search-input" id="selected-items-search" placeholder="Search Selected Items">
+                                    <input type="text" class="custom-search-input" id="selected-items-search"
+                                        placeholder="Search Selected Items">
                                 </div>
                                 <table id="selected-items-table" class="table table-bordered table-striped htable">
                                     <thead>
@@ -487,9 +609,10 @@ if (isset($_SESSION['upload_warning'])): ?>
                                             <th style="font-size: .75rem; font-weight: bold;">Item No.</th>
                                             <th style="font-size: .75rem; font-weight: bold;">Item QTY</th>
                                             <th style="font-size: .75rem; font-weight: bold;">Quotation QTY</th>
-                                            <th style="font-size: .75rem; font-weight: bold;">Unit of pcs</th>
+                                            <th style="font-size: .75rem; font-weight: bold;">Unit</th>
                                             <th style="font-size: .75rem; font-weight: bold;">Panel Name</th>
-                                            <th style="font-size: .75rem; font-weight: bold;">Panel Name Description</th>
+                                            <th style="font-size: .75rem; font-weight: bold;">Panel Name Description
+                                            </th>
                                             <th style="font-size: .75rem; font-weight: bold;">Section</th>
                                             <th style="font-size: .75rem; font-weight: bold;">Type</th>
                                             <th style="font-size: .75rem; font-weight: bold;">Model</th>
@@ -524,7 +647,8 @@ if (isset($_SESSION['upload_warning'])): ?>
                             <!-- Tab2 Compare Items -->
                             <div id="tab2" class="table-responsive-list table-fixed-container">
                                 <div class="search-container">
-                                    <input type="text" class="custom-search-input" id="compare-items-search" placeholder="Search Compare Items">
+                                    <input type="text" class="custom-search-input" id="compare-items-search"
+                                        placeholder="Search Compare Items">
                                 </div>
                                 <table id="compare-items-table" class="table table-bordered table-striped htable">
                                     <thead>
@@ -587,7 +711,8 @@ if (isset($_SESSION['upload_warning'])): ?>
                             <!-- Tab4 ARchived Files -->
                             <div id="tab4" class="table-responsive-list table-fixed-container">
                                 <div class="search-container">
-                                    <input type="text" class="custom-search-input" id="archived-items-search" placeholder="Search Archived Items">
+                                    <input type="text" class="custom-search-input" id="archived-items-search"
+                                        placeholder="Search Archived Items">
                                 </div>
                                 <table id="archived-items-table" class="table table-bordered table-striped htable">
                                     <thead>
@@ -618,7 +743,8 @@ if (isset($_SESSION['upload_warning'])): ?>
                                             <th style="font-size: .75rem; font-weight: bold;">Item QTY</th>
                                             <th style="font-size: .75rem; font-weight: bold;">Unit of pcs</th>
                                             <th style="font-size: .75rem; font-weight: bold;">Panel Name</th>
-                                            <th style="font-size: .75rem; font-weight: bold;">Panel Name Description</th>
+                                            <th style="font-size: .75rem; font-weight: bold;">Panel Name Description
+                                            </th>
                                             <th style="font-size: .75rem; font-weight: bold;">Section</th>
                                             <th style="font-size: .75rem; font-weight: bold;">Type</th>
                                             <th style="font-size: .75rem; font-weight: bold;">Model</th>
@@ -645,7 +771,8 @@ if (isset($_SESSION['upload_warning'])): ?>
                         <div class="widget-content nopadding table-responsive">
                             <div id="sales-order-table" class="table-fixed-container">
                                 <div class="search-container">
-                                    <input type="text" class="custom-search-input" id="sales-order-search" placeholder="Search Sales Order">
+                                    <input type="text" class="custom-search-input" id="sales-order-search"
+                                        placeholder="Search Sales Order">
                                 </div>
                                 <table id="sales-order-table" class="table table-bordered table-striped htable">
                                     <thead>
@@ -685,19 +812,19 @@ if (isset($_SESSION['upload_warning'])): ?>
                 <!-- </thead> -->
                 <!-- <tbody> -->
                 <!-- <?php foreach ($uploadedData as $upload): ?> -->
-                <!-- <tr> -->
-                <!-- <td>Testing123</td> -->
-                <!-- <td><?= htmlspecialchars($upload['fullname']) ?></td> -->
-                <!-- <td style="text-align: center;"><?= htmlspecialchars($upload['created_at']) ?></td> -->
-                <!-- <td style="text-align: center;"><?= htmlspecialchars($upload['file_name']) ?></td> -->
-                <!-- <td style="text-align: center;"> -->
-                <!-- <a href="<?= htmlspecialchars($upload['file_location']) ?>" download> -->
-                <!-- <i style="font-size: 1rem; color: #555;" class="fa fa-download" aria-hidden="true" onmouseover="this.style.color='#007bff'" onmouseout="this.style.color='#555'"></i>  -->
-                <!-- </a> -->
-                <!-- </td> -->
-                <!-- <td style="text-align: center;"><?= htmlspecialchars($upload['file_location']) ?></td> -->
-                <!-- </tr> -->
-                <!-- <?php endforeach; ?> -->
+                    <!-- <tr> -->
+                    <!-- <td>Testing123</td> -->
+                    <!-- <td><?= htmlspecialchars($upload['fullname']) ?></td> -->
+                    <!-- <td style="text-align: center;"><?= htmlspecialchars($upload['created_at']) ?></td> -->
+                    <!-- <td style="text-align: center;"><?= htmlspecialchars($upload['file_name']) ?></td> -->
+                    <!-- <td style="text-align: center;"> -->
+                    <!-- <a href="<?= htmlspecialchars($upload['file_location']) ?>" download> -->
+                    <!-- <i style="font-size: 1rem; color: #555;" class="fa fa-download" aria-hidden="true" onmouseover="this.style.color='#007bff'" onmouseout="this.style.color='#555'"></i>  -->
+                    <!-- </a> -->
+                    <!-- </td> -->
+                    <!-- <td style="text-align: center;"><?= htmlspecialchars($upload['file_location']) ?></td> -->
+                    <!-- </tr> -->
+                    <!-- <?php endforeach; ?> -->
                 <!-- </tbody> -->
                 <!-- </table> -->
                 <!-- </div> -->
@@ -709,17 +836,913 @@ if (isset($_SESSION['upload_warning'])): ?>
 
 
 
-
+        <!-- Edit Items Modal -->
+        <div id="editItemsModal" class="modal fade" tabindex="-1" role="dialog"
+            style="display: none; width: 1700px; position: absolute; top: 37%; left: 60%; transform: translate(-50%, -50%);">
+            <div class="modal-dialog modal-xl" role="document" style="width: 1700px;">
+                <div class="modal-content">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"
+                        style="font-size: 1.5rem;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <div class="modal-header">
+                        <h5 class="modal-title" style="font-size: 1.5rem; color: #2a6086;">Edit Selected Items</h5>
+                    </div>
+                    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                        <div class="table-responsive">
+                            <table id="edit-items-table" class="table table-bordered table-striped">
+                                <thead>
+                                    <tr>
+                                        <th style="font-size: .75rem; font-weight: bold;">SO Number</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Item No.</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Item QTY</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Quotation QTY</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Unit of pcs</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Panel Name</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Panel Name Description</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Section</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Type</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Model</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Description</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Brand</th>
+                                        <th style="font-size: .75rem; font-weight: bold;">Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="edit-items-tbody">
+                                    <!-- Items will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary" id="add-row-btn">Add Row</button>
+                        <button type="button" class="btn btn-success" id="save-changes-btn">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <script>
             // Close the alert
-            setTimeout(function() {
+            setTimeout(function () {
                 $(".alert").alert("close");
             }, 10000); // 10 seconds
 
             // Fetch SO items and project/customer details via AJAX when SO number is selected
-            $(document).ready(function() {
-                $('#so_number').change(function() {
+            $(document).ready(function () {
+                // start of edit boc_items function
+                $('.edit-btn').click(function () {
+                    var soNumber = $('#so_number').val();
+
+                    if (!soNumber) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'No SO Number Selected',
+                            text: 'Please select an SO Number first.'
+                        });
+                        return;
+                    }
+
+                    // Fetch selected items data for editing
+                    $.ajax({
+                        url: '',
+                        type: 'POST',
+                        data: {
+                            action: 'get_selected_items',
+                            so_number: soNumber
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            var editItemsTbody = $('#edit-items-tbody');
+                            editItemsTbody.empty();
+
+                            // Clear existing Quill editors array
+                            window.quillEditors = [];
+                            window.currentSONumber = soNumber; // Store SO number for adding new rows
+
+                            if (response.length > 0) {
+                                // Sort items numerically by item_no
+                                response.sort(function (a, b) {
+                                    return parseInt(a.item_no) - parseInt(b.item_no);
+                                });
+
+                                // Process section formatting
+                                var previousSection = null;
+
+                                $.each(response, function (index, item) {
+                                    // Format section name
+                                    var currentSection = item.section_name || 'Null';
+                                    var displaySection = '';
+
+                                    // Convert "Null" to "N/A"
+                                    if (currentSection === 'Null') {
+                                        currentSection = 'N/A';
+                                    }
+
+                                    // Only show section name if it's different from previous row
+                                    if (currentSection !== previousSection) {
+                                        displaySection = currentSection;
+                                    } else {
+                                        displaySection = ''; // Empty for consecutive identical sections
+                                    }
+
+                                    // Update previous section for next iteration
+                                    previousSection = currentSection;
+
+                                    addRowToTable(editItemsTbody, item, index, displaySection, false);
+                                });
+
+                                // Initialize Quill editors after DOM elements are created
+                                setTimeout(function () {
+                                    $.each(response, function (index, item) {
+                                        initializeQuillEditor(index, item.description || '');
+                                    });
+
+                                    // Initialize Excel-like navigation after all elements are ready
+                                    initializeExcelNavigation();
+                                }, 100);
+
+                                // Show the modal
+                                $('#editItemsModal').modal('show');
+                            } else {
+                                Swal.fire({
+                                    icon: 'info',
+                                    title: 'No Items Found',
+                                    text: 'No items available for editing.'
+                                });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Failed to fetch items for editing.'
+                            });
+                        }
+                    });
+                });
+
+                // Function to add a row to the table
+                function addRowToTable(tbody, item, index, displaySection, isNewRow) {
+                    var rowHtml = `
+                            <tr data-item-id="${item.id || 'new-' + index}" data-is-new="${isNewRow ? 'true' : 'false'}">
+                                <td style="text-align: center;">${item.so_number}</td>
+                                <td style="text-align: center;">${item.item_no}</td>
+                                <td style="text-align: center;">${item.qty}</td>
+                                <td style="text-align: center;">
+                                    <input type="number" class="form-control editable-field navigable-input" 
+                                        data-field="item_qty" value="${item.item_qty || ''}" 
+                                        data-row="${index}" data-col="0"
+                                        style="width: 50px; margin: 0 auto; border: none; background: transparent;">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="text" class="form-control editable-field navigable-input" 
+                                        data-field="unit_of_pcs" value="${item.unit_of_pcs || ''}" 
+                                        data-row="${index}" data-col="1"
+                                        style="width: 50px; margin: 0 auto; border: none; background: transparent;">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="text" class="form-control editable-field navigable-input" 
+                                        data-field="panel_name" value="${item.panel_name || ''}" 
+                                        data-row="${index}" data-col="2"
+                                        style="width: 100px; margin: 0 auto; border: none; background: transparent;">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="text" class="form-control editable-field navigable-input" 
+                                        data-field="panel_name_desc" value="${item.panel_name_desc || ''}" 
+                                        data-row="${index}" data-col="3"
+                                        style="width: 150px; margin: 0 auto; border: none; background: transparent;">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="text" class="form-control editable-field navigable-input" 
+                                        data-field="section_name" value="${displaySection || ''}" 
+                                        data-row="${index}" data-col="4" list="section-list"
+                                        style="width: 100px; margin: 0 auto; border: none; background: transparent;">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="text" class="form-control editable-field navigable-input" 
+                                        data-field="type" value="${item.type || ''}" 
+                                        data-row="${index}" data-col="5" list="type-list"
+                                        style="width: 50px; margin: 0 auto; border: none; background: transparent;">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="text" class="form-control editable-field navigable-input" 
+                                        data-field="model" value="${item.model || ''}" 
+                                        data-row="${index}" data-col="6" list="model-list"
+                                        style="width: 100px; margin: 0 auto; border: none; background: transparent;">
+                                </td>
+                                <td style="text-align: center;">
+                                    <div class="description-container" style="position: relative; width: 250px; margin: 0 auto;">
+                                        <div id="quill-editor-${index}" class="quill-editor-container description-editor" 
+                                            data-field="description" data-item-index="${index}"
+                                            data-row="${index}" data-col="7"
+                                            style="width: 100%; background: transparent; border: none;">
+                                        </div>
+                                        <button type="button" class="description-dropdown-btn" data-row="${index}" 
+                                            style="position: absolute; right: 5px; top: 5px; background: none; border: none; cursor: pointer; font-size: 12px; color: #666;">
+                                            ▼
+                                        </button>
+                                    </div>
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="text" class="form-control editable-field navigable-input" 
+                                        data-field="brand" value="${item.brand || ''}" 
+                                        data-row="${index}" data-col="8" list="brand-list"
+                                        style="width: 100px; margin: 0 auto; border: none; background: transparent;">
+                                </td>
+                                <td style="text-align: center;">
+                                    <textarea class="form-control editable-field navigable-input" 
+                                        data-field="remarks" data-row="${index}" data-col="9"
+                                        style="width: 100px; margin: 0 auto; height: 100px; border: none; background: transparent;">${item.remarks || ''}</textarea>
+                                </td>
+                                <td style="text-align: center; display: none;">${item.id || ''}</td>
+                            </tr>
+                        `;
+
+                    tbody.append(rowHtml);
+                }
+
+                // Function to initialize DataLists
+                function initializeDataLists() {
+                    if ($('#datalist-container').length === 0) {
+                        var datalistHtml = `
+                            <div id="datalist-container" style="display: none;">
+                                <datalist id="type-list"></datalist>
+                                <datalist id="model-list"></datalist>
+                                <datalist id="section-list"></datalist>
+                                <datalist id="brand-list"></datalist>
+                                <datalist id="description-list"></datalist>
+                            </div>
+                        `;
+                        $('body').append(datalistHtml);
+                    }
+                }
+
+                // Function to populate DataLists
+                function populateDataLists() {
+                    // Fetch types
+                    $.ajax({
+                        url: '',
+                        type: 'POST',
+                        data: { action: 'get_types' },
+                        dataType: 'json',
+                        success: function (response) {
+                            var typeList = $('#type-list');
+                            typeList.empty();
+                            response.forEach(function (type) {
+                                typeList.append('<option value="' + type.type_name + '">');
+                            });
+                        }
+                    });
+
+                    // Fetch models
+                    $.ajax({
+                        url: '',
+                        type: 'POST',
+                        data: { action: 'get_models' },
+                        dataType: 'json',
+                        success: function (response) {
+                            var modelList = $('#model-list');
+                            modelList.empty();
+                            response.forEach(function (model) {
+                                modelList.append('<option value="' + model.model_name + '">');
+                            });
+                        }
+                    });
+
+                    // Fetch sections
+                    $.ajax({
+                        url: '',
+                        type: 'POST',
+                        data: { action: 'get_sections' },
+                        dataType: 'json',
+                        success: function (response) {
+                            var sectionList = $('#section-list');
+                            sectionList.empty();
+                            response.forEach(function (section) {
+                                sectionList.append('<option value="' + section.section_name + '">');
+                            });
+                        }
+                    });
+
+                    // Fetch brands
+                    $.ajax({
+                        url: '',
+                        type: 'POST',
+                        data: { action: 'get_brands' },
+                        dataType: 'json',
+                        success: function (response) {
+                            var brandList = $('#brand-list');
+                            brandList.empty();
+                            response.forEach(function (brand) {
+                                brandList.append('<option value="' + brand.brand_name + '">');
+                            });
+                        }
+                    });
+
+                    // Fetch descriptions
+                    $.ajax({
+                        url: '',
+                        type: 'POST',
+                        data: { action: 'get_descriptions' },
+                        dataType: 'json',
+                        success: function (response) {
+                            var descList = $('#description-list');
+                            descList.empty();
+                            response.forEach(function (desc) {
+                                descList.append('<option value="' + desc.desc_name + '">');
+                            });
+                        }
+                    });
+                }
+
+                // Initialize datalists when modal is shown
+                $('#editItemsModal').on('show.bs.modal', function () {
+                    initializeDataLists();
+                    populateDataLists();
+                });
+
+                // Add Row button handler
+                $('#add-row-btn').click(function () {
+                    var editItemsTbody = $('#edit-items-tbody');
+                    var currentRowCount = editItemsTbody.find('tr').length;
+                    var newIndex = currentRowCount;
+
+                    // Get the last item_no to increment
+                    var lastItemNo = 1;
+                    if (currentRowCount > 0) {
+                        var lastRow = editItemsTbody.find('tr:last');
+                        lastItemNo = parseInt(lastRow.find('td:nth-child(2)').text()) + 1;
+                    }
+
+                    // Create new empty row data
+                    var newItem = {
+                        so_number: window.currentSONumber || '',
+                        item_no: lastItemNo,
+                        qty: 0,
+                        item_qty: '',
+                        unit_of_pcs: '',
+                        panel_name: '',
+                        panel_name_desc: '',
+                        section_name: '',
+                        type: '',
+                        model: '',
+                        description: '',
+                        brand: '',
+                        remarks: '',
+                        id: 'new-' + newIndex
+                    };
+
+                    // Add the new row
+                    addRowToTable(editItemsTbody, newItem, newIndex, '', true);
+
+                    // Initialize Quill editor for the new row
+                    setTimeout(function () {
+                        initializeQuillEditor(newIndex, '');
+
+                        // Re-initialize navigation to include new row
+                        initializeExcelNavigation();
+
+                        // Focus on first editable field of new row
+                        editItemsTbody.find('tr:last .navigable-input[data-col="0"]').focus();
+                    }, 100);
+                });
+
+                // Excel-like navigation function
+                function initializeExcelNavigation() {
+                    // Handle keydown events for navigation
+                    $(document).off('keydown.excelNav').on('keydown.excelNav', '.navigable-input, .quill-editor-container', function (e) {
+                        var currentElement = $(this);
+                        var currentRow = parseInt(currentElement.data('row'));
+                        var currentCol = parseInt(currentElement.data('col'));
+                        var totalRows = $('.navigable-input[data-col="0"]').length;
+                        var totalCols = 10; // Total number of navigable columns
+
+                        var preventDefault = false;
+                        var targetRow = currentRow;
+                        var targetCol = currentCol;
+
+                        switch (e.keyCode) {
+                            case 37: // Left arrow
+                                if (currentCol > 0) {
+                                    targetCol = currentCol - 1;
+                                    preventDefault = true;
+                                }
+                                break;
+                            case 39: // Right arrow
+                                if (currentCol < totalCols - 1) {
+                                    targetCol = currentCol + 1;
+                                    preventDefault = true;
+                                }
+                                break;
+                            case 38: // Up arrow
+                                if (currentRow > 0) {
+                                    targetRow = currentRow - 1;
+                                    preventDefault = true;
+                                }
+                                break;
+                            case 40: // Down arrow
+                                if (currentRow < totalRows - 1) {
+                                    targetRow = currentRow + 1;
+                                    preventDefault = true;
+                                }
+                                break;
+                            case 9: // Tab - move to next column or next row first column
+                                if (e.shiftKey) {
+                                    // Shift+Tab - move backwards
+                                    if (currentCol > 0) {
+                                        targetCol = currentCol - 1;
+                                    } else if (currentRow > 0) {
+                                        targetRow = currentRow - 1;
+                                        targetCol = totalCols - 1;
+                                    }
+                                } else {
+                                    // Tab - move forwards
+                                    if (currentCol < totalCols - 1) {
+                                        targetCol = currentCol + 1;
+                                    } else if (currentRow < totalRows - 1) {
+                                        targetRow = currentRow + 1;
+                                        targetCol = 0;
+                                    }
+                                }
+                                preventDefault = true;
+                                break;
+                        }
+
+                        if (preventDefault) {
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            // Find and focus the target element
+                            var targetElement;
+                            if (targetCol === 7) {
+                                // Special handling for Quill editor
+                                targetElement = $(`.quill-editor-container[data-row="${targetRow}"][data-col="${targetCol}"]`);
+                                if (targetElement.length > 0) {
+                                    var quillInstance = window.quillEditors[targetRow];
+                                    if (quillInstance) {
+                                        quillInstance.focus();
+                                    }
+                                }
+                            } else {
+                                // Regular input/textarea
+                                targetElement = $(`.navigable-input[data-row="${targetRow}"][data-col="${targetCol}"]`);
+                                if (targetElement.length > 0) {
+                                    targetElement.focus();
+                                    targetElement.select(); // Select all text for easy editing
+                                }
+                            }
+                        }
+                    });
+
+                    // Add visual feedback for focused elements
+                    $(document).off('focus.excelNav blur.excelNav', '.navigable-input')
+                        .on('focus.excelNav', '.navigable-input', function () {
+                            $(this).addClass('excel-focused');
+                        })
+                        .on('blur.excelNav', '.navigable-input', function () {
+                            $(this).removeClass('excel-focused');
+                        });
+                }
+
+                // Add CSS for visual feedback
+                var excelNavStyles = `
+                            <style id="excel-nav-styles">
+
+                            .excel-focused {
+                                border: 2px solid #007bff !important;
+                                box-shadow: 0 0 5px rgba(0, 123, 255, 0.5) !important;
+                                background-color: #f8f9ff !important;
+                            }
+
+                            .navigable-input:focus {
+                                outline: none;
+                            }
+
+                            .quill-editor-container .ql-editor:focus {
+                                border: 2px solid #007bff !important;
+                                box-shadow: 0 0 5px rgba(0, 123, 255, 0.5) !important;
+                            }
+
+                            /* Description dropdown styles */
+                            .description-container {
+                                position: relative;
+                            }
+
+                            .description-dropdown-btn {
+                                position: absolute;
+                                right: 5px;
+                                top: 5px;
+                                background: none;
+                                border: none;
+                                cursor: pointer;
+                                font-size: 12px;
+                                color: #666;
+                                z-index: 10;
+                                padding: 2px 5px;
+                                border-radius: 3px;
+                            }
+
+                            .description-dropdown-btn:hover {
+                                color: #007bff;
+                                background-color: #f8f9fa;
+                            }
+
+                            .description-dropdown {
+                                background: white;
+                                border: 1px solid #ddd;
+                                border-radius: 4px;
+                                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                                max-height: 200px;
+                                overflow-y: auto;
+                                z-index: 1070 !important; /* Higher than Bootstrap modal (1050) */
+                            }
+
+                            .description-suggestion {
+                                padding: 8px 12px;
+                                cursor: pointer;
+                                border-bottom: 1px solid #f0f0f0;
+                                font-size: 14px;
+                            }
+
+                            .description-suggestion:hover {
+                                background-color: #007bff;
+                                color: white;
+                            }
+
+                            .description-suggestion:last-child {
+                                border-bottom: none;
+                            }
+
+                            /* Ensure Quill editor doesn't interfere with dropdown button */
+                            .ql-toolbar {
+                                padding-right: 25px !important;
+                            }
+
+                            .ql-container {
+                                min-height: 100px;
+                            }
+                            
+                            .validation-error {
+                                border: 2px solid #dc3545 !important;
+                                background-color: #fff5f5 !important;
+                            }
+
+                            .quill-editor-container .ql-editor:focus {
+                                border: 2px solid #007bff !important;
+                                box-shadow: 0 0 5px rgba(0, 123, 255, 0.5) !important;
+                            }
+                            </style>
+                        `;
+
+                // Append styles to head if not already added
+                if (!$('#excel-nav-styles').length) {
+                    $('head').append(excelNavStyles);
+                }
+
+                // Clean up event listeners when modal is closed
+                $('#editItemsModal').on('hidden.bs.modal', function () {
+                    $(document).off('keydown.excelNav focus.excelNav blur.excelNav');
+                    // Remove description dropdown if exists
+                    $('#description-dropdown').remove();
+                });
+
+                // Function to initialize Quill editor
+                function initializeQuillEditor(index, content) {
+                    var containerId = '#quill-editor-' + index;
+
+                    // Check if container exists
+                    if ($(containerId).length === 0) {
+                        console.error('Quill container not found:', containerId);
+                        return;
+                    }
+
+                    var quill = new Quill(containerId, {
+                        theme: 'snow',
+                        modules: {
+                            toolbar: [
+                                ['bold', 'italic', 'underline', 'strike'],
+                                [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                                [{ 'align': [] }],
+                                [{ 'color': [] }, { 'background': [] }]
+                            ]
+                        },
+                        formats: [
+                            'bold', 'italic', 'underline', 'strike', 'blockquote', 'code-block',
+                            'list', 'bullet', 'script', 'indent', 'size', 'header',
+                            'color', 'background', 'align'
+                        ]
+                    });
+
+                    // Set initial content
+                    if (content) {
+                        quill.root.innerHTML = content;
+                    }
+
+                    // Store reference to the editor
+                    if (!window.quillEditors) {
+                        window.quillEditors = [];
+                    }
+                    window.quillEditors[index] = quill;
+
+                    // Adjust the editor height to accommodate the dropdown button
+                    var editorElement = $(containerId).find('.ql-editor');
+                    if (editorElement.length) {
+                        editorElement.css('min-height', '100px');
+                    }
+                }
+
+                // Function to show description suggestions - FIXED VERSION WITH SEARCH
+                function showDescriptionSuggestions(rowIndex) {
+                    // Remove any existing dropdown first
+                    $('#description-dropdown').remove();
+
+                    // Create dropdown with search input
+                    var dropdown = $('<div id="description-dropdown" class="description-dropdown"></div>');
+                    var searchInput = $('<input type="text" id="description-search" class="description-search-input" placeholder="Search descriptions..." />');
+                    var suggestionsList = $('<div class="description-suggestions-list"></div>');
+
+                    dropdown.append(searchInput);
+                    dropdown.append(suggestionsList);
+
+                    // Append to modal body instead of body to maintain proper z-index context
+                    $('#editItemsModal .modal-body').append(dropdown);
+
+                    // Position dropdown near the description editor
+                    var editorContainer = $(`.description-container [data-row="${rowIndex}"]`).closest('.description-container');
+                    var modalBody = $('#editItemsModal .modal-body');
+
+                    // Get offsets
+                    var editorOffset = editorContainer.offset();
+                    var modalBodyOffset = modalBody.offset();
+                    var modalBodyScrollTop = modalBody.scrollTop();
+
+                    // Calculate position relative to the modal body
+                    var topPosition = (editorOffset.top - modalBodyOffset.top) + editorContainer.outerHeight() + modalBodyScrollTop + 5;
+                    var leftPosition = editorOffset.left - modalBodyOffset.left;
+
+                    dropdown.css({
+                        position: 'absolute',
+                        top: topPosition + 'px',
+                        left: leftPosition + 'px',
+                        width: editorContainer.outerWidth() + 'px',
+                        'z-index': 1070
+                    });
+
+                    // Get all descriptions
+                    var allDescriptions = [];
+                    $('#description-list option').each(function () {
+                        var descValue = $(this).val();
+                        if (descValue) {
+                            allDescriptions.push(descValue);
+                        }
+                    });
+
+                    // Function to filter and display suggestions
+                    function filterSuggestions(searchTerm) {
+                        var filteredDescriptions = allDescriptions;
+
+                        if (searchTerm) {
+                            searchTerm = searchTerm.toLowerCase();
+                            filteredDescriptions = allDescriptions.filter(function (desc) {
+                                return desc.toLowerCase().indexOf(searchTerm) !== -1;
+                            });
+                        }
+
+                        var suggestionsHtml = '';
+                        if (filteredDescriptions.length > 0) {
+                            filteredDescriptions.forEach(function (desc) {
+                                suggestionsHtml += `<div class="description-suggestion" data-value="${escapeHtml(desc)}">${escapeHtml(desc)}</div>`;
+                            });
+                        } else {
+                            suggestionsHtml = '<div class="description-suggestion" style="cursor: default; color: #999;">No results found</div>';
+                        }
+
+                        suggestionsList.html(suggestionsHtml);
+                    }
+
+                    // Initial display of all descriptions
+                    filterSuggestions('');
+
+                    // Show dropdown
+                    dropdown.show();
+
+                    // Focus on search input
+                    setTimeout(function () {
+                        searchInput.focus();
+                    }, 100);
+
+                    // Handle search input
+                    searchInput.on('input', function () {
+                        var searchTerm = $(this).val();
+                        filterSuggestions(searchTerm);
+                    });
+
+                    // Handle Enter key on search input
+                    searchInput.on('keydown', function (e) {
+                        if (e.keyCode === 13) { // Enter key
+                            e.preventDefault();
+                            var firstSuggestion = suggestionsList.find('.description-suggestion:first');
+                            if (firstSuggestion.length && firstSuggestion.data('value')) {
+                                firstSuggestion.click();
+                            }
+                        } else if (e.keyCode === 27) { // Escape key
+                            dropdown.remove();
+                        }
+                    });
+
+                    // Handle suggestion click
+                    suggestionsList.on('click', '.description-suggestion', function () {
+                        var selectedValue = $(this).data('value');
+                        if (selectedValue && window.quillEditors && window.quillEditors[rowIndex]) {
+                            // Replace the entire content with the selected description
+                            window.quillEditors[rowIndex].root.innerHTML = selectedValue;
+                        }
+                        dropdown.remove();
+                    });
+
+                    // Hide dropdown when clicking outside
+                    setTimeout(function () {
+                        $(document).one('click', function (e) {
+                            if (!$(e.target).closest('.description-container, #description-dropdown, .description-dropdown-btn').length) {
+                                dropdown.remove();
+                            }
+                        });
+                    }, 100);
+                }
+
+                // Helper function to escape HTML
+                function escapeHtml(text) {
+                    var map = {
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#039;'
+                    };
+                    return text.replace(/[&<>"']/g, function (m) { return map[m]; });
+                }
+
+                // Event handler for description dropdown buttons
+                $(document).on('click', '.description-dropdown-btn', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    var rowIndex = $(this).data('row');
+                    showDescriptionSuggestions(rowIndex);
+                });
+
+                // Function to get data from all form fields including Quill editors with validation
+                function collectFormData() {
+                    var formData = [];
+                    var validationErrors = [];
+                    var hasErrors = false;
+
+                    // Clear any previous error styling
+                    $('.navigable-input, .quill-editor-container .ql-editor').removeClass('validation-error');
+
+                    $('#edit-items-tbody tr').each(function (rowIndex) {
+                        var row = $(this);
+                        var isNewRow = row.data('is-new') === 'true' || row.data('is-new') === true;
+                        var rowErrors = [];
+
+                        var itemData = {
+                            id: row.find('td:last').text(),
+                            is_new: isNewRow
+                        };
+
+                        // Collect data from regular input fields
+                        row.find('.editable-field').each(function () {
+                            var field = $(this);
+                            var fieldName = field.data('field');
+
+                            if (fieldName !== 'description') {
+                                itemData[fieldName] = field.val();
+                            }
+                        });
+
+                        // Get SO number and item_no from table cells
+                        itemData['so_number'] = row.find('td:nth-child(1)').text();
+                        itemData['item_no'] = row.find('td:nth-child(2)').text();
+                        itemData['qty'] = row.find('td:nth-child(3)').text();
+
+                        // Get description from Quill editor
+                        if (window.quillEditors && window.quillEditors[rowIndex]) {
+                            itemData['description'] = window.quillEditors[rowIndex].root.innerHTML;
+                        } else {
+                            itemData['description'] = '';
+                        }
+
+                        // Validation - Check required fields
+                        var itemNoDisplay = itemData['item_no'];
+
+                        // Validate item_qty (Quotation Qty)
+                        if (!itemData['item_qty'] || itemData['item_qty'].trim() === '') {
+                            rowErrors.push('Quotation Qty');
+                            row.find('input[data-field="item_qty"]').addClass('validation-error');
+                            hasErrors = true;
+                        }
+
+                        // Validate unit_of_pcs
+                        if (!itemData['unit_of_pcs'] || itemData['unit_of_pcs'].trim() === '') {
+                            rowErrors.push('Unit of Pcs');
+                            row.find('input[data-field="unit_of_pcs"]').addClass('validation-error');
+                            hasErrors = true;
+                        }
+
+                        // Validate panel_name
+                        if (!itemData['panel_name'] || itemData['panel_name'].trim() === '') {
+                            rowErrors.push('Panel Name');
+                            row.find('input[data-field="panel_name"]').addClass('validation-error');
+                            hasErrors = true;
+                        }
+
+                        // Validate panel_name_desc
+                        if (!itemData['panel_name_desc'] || itemData['panel_name_desc'].trim() === '') {
+                            rowErrors.push('Panel Name Description');
+                            row.find('input[data-field="panel_name_desc"]').addClass('validation-error');
+                            hasErrors = true;
+                        }
+
+                        // Validate type
+                        if (!itemData['type'] || itemData['type'].trim() === '') {
+                            rowErrors.push('Type');
+                            row.find('input[data-field="type"]').addClass('validation-error');
+                            hasErrors = true;
+                        }
+
+                        // Validate description
+                        var descText = itemData['description'].replace(/<[^>]*>/g, '').trim();
+                        if (!descText || descText === '') {
+                            rowErrors.push('Description');
+                            if (window.quillEditors && window.quillEditors[rowIndex]) {
+                                $(window.quillEditors[rowIndex].root).addClass('validation-error');
+                            }
+                            hasErrors = true;
+                        }
+
+                        if (rowErrors.length > 0) {
+                            validationErrors.push('Item #' + itemNoDisplay + ': ' + rowErrors.join(', '));
+                        }
+
+                        formData.push(itemData);
+                    });
+
+                    return {
+                        data: formData,
+                        hasErrors: hasErrors,
+                        errors: validationErrors
+                    };
+                }
+
+                // Save changes button handler with validation
+                $('#save-changes-btn').click(function () {
+                    var result = collectFormData();
+
+                    if (result.hasErrors) {
+                        var errorMessage = 'Please complete the following required fields:\n\n';
+                        errorMessage += result.errors.join('\n');
+                        alert(errorMessage);
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '',
+                        type: 'POST',
+                        data: {
+                            action: 'update_selected_items',
+                            updated_items: JSON.stringify(result.data)
+                        },
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Success',
+                                    text: response.message
+                                });
+                                $('#editItemsModal').modal('hide');
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: response.message
+                                });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Failed to update items.'
+                            });
+                        }
+                    });
+                });
+                // end of edit boc_items function
+
+                $('#so_number').change(function () {
                     const soNumber = $(this).val();
                     $('#selected_so_number').val(soNumber);
 
@@ -733,7 +1756,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                 get_recent_items: true
                             },
                             dataType: 'json',
-                            success: function(response) {
+                            success: function (response) {
                                 // Existing code for project and customer details
                                 if (response.so_number) {
                                     $('#prject_name').val(response.so_number.prject_name);
@@ -744,7 +1767,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                 var salesOrderTbody = $('#sales-order-table tbody');
                                 salesOrderTbody.empty();
                                 if (response.items && response.items.length > 0) {
-                                    $.each(response.items, function(index, item) {
+                                    $.each(response.items, function (index, item) {
                                         salesOrderTbody.append('<tr>' +
                                             '<td style="text-align: center;">' + item.so_number + '</td>' +
                                             '<td style="text-align: center;">' + item.item_number + '</td>' +
@@ -759,7 +1782,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                 var recentItemsTbody = $('#tab2 tbody');
                                 recentItemsTbody.empty();
                                 if (response.recent_items && response.recent_items.length > 0) {
-                                    $.each(response.recent_items, function(index, item) {
+                                    $.each(response.recent_items, function (index, item) {
                                         recentItemsTbody.append('<tr>' +
                                             '<td style="text-align: center;">' + item.so_number + '</td>' +
                                             '<td style="text-align: center;">' + item.item_no + '</td>' +
@@ -781,9 +1804,9 @@ if (isset($_SESSION['upload_warning'])): ?>
                                         so_number: soNumber
                                     },
                                     dataType: 'json',
-                                    success: function(selectedItems) {
+                                    success: function (selectedItems) {
                                         if (selectedItems.length > 0) {
-                                            selectedItems.sort(function(a, b) {
+                                            selectedItems.sort(function (a, b) {
                                                 return a.item_no - b.item_no;
                                             });
 
@@ -792,7 +1815,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                             var duplicateItemNos = [];
 
                                             // Identify duplicates
-                                            $.each(selectedItems, function(index, item) {
+                                            $.each(selectedItems, function (index, item) {
                                                 // Create unique key for comparison
                                                 var key = [
                                                     item.so_number,
@@ -823,7 +1846,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                             }
 
                                             // Build table rows
-                                            $.each(selectedItems, function(index, item) {
+                                            $.each(selectedItems, function (index, item) {
                                                 // Check if current item is a duplicate
                                                 var currentKey = [
                                                     item.so_number,
@@ -891,7 +1914,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                 // Existing comparison logic
                                 compareItemsWithSalesOrder(response.items, response.recent_items);
                             },
-                            error: function() {
+                            error: function () {
                                 alert('Error fetching data');
                             }
                         });
@@ -907,7 +1930,7 @@ if (isset($_SESSION['upload_warning'])): ?>
 
 
                 // Handle file upload and form submission
-                $('.upload-form').on('submit', function(e) {
+                $('.upload-form').on('submit', function (e) {
                     e.preventDefault(); // Prevent default form submission
 
                     var formData = new FormData(this);
@@ -919,7 +1942,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                         processData: false,
                         contentType: false,
                         dataType: 'json',
-                        success: function(response) {
+                        success: function (response) {
                             if (response.success) {
                                 // Success scenario
                                 Swal.fire({
@@ -952,7 +1975,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                                 so_number: $('#selected_so_number').val()
                                             },
                                             dataType: 'json',
-                                            success: function(archiveResponse) {
+                                            success: function (archiveResponse) {
                                                 if (archiveResponse.success) {
                                                     // Resubmit the file upload
                                                     $('.upload-form').submit();
@@ -964,7 +1987,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                                     });
                                                 }
                                             },
-                                            error: function() {
+                                            error: function () {
                                                 Swal.fire({
                                                     icon: 'error',
                                                     title: 'Error',
@@ -983,7 +2006,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                 });
                             }
                         },
-                        error: function() {
+                        error: function () {
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Error',
@@ -996,12 +2019,12 @@ if (isset($_SESSION['upload_warning'])): ?>
             });
 
             // for tabs
-            $(document).ready(function() {
+            $(document).ready(function () {
                 // Initially hide all tabs except the first
                 $('.table-responsive-list').hide();
                 $('#tab1').show(); // Show the first tab by default
 
-                $('.nav-tabs a').click(function(e) {
+                $('.nav-tabs a').click(function (e) {
                     e.preventDefault();
                     var target = $(this).attr('href'); // Get the target tab
 
@@ -1034,7 +2057,7 @@ if (isset($_SESSION['upload_warning'])): ?>
 
 
             // Compare Sales Order and Recent Items
-            $(document).ready(function() {
+            $(document).ready(function () {
                 // Variable to track if comparison is possible
                 let isComparisonPossible = false;
                 let matchedItems = [];
@@ -1049,7 +2072,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                     });
                 }
 
-                $('#so_number').change(function() {
+                $('#so_number').change(function () {
                     var so_number = $(this).val();
 
                     isComparisonPossible = false;
@@ -1066,8 +2089,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                 get_recent_items: true
                             },
                             dataType: 'json',
-                            success: function(response) {
-                                console.log(response);
+                            success: function (response) {
                                 var salesOrderTbody = $('#sales-order-table tbody');
                                 var recentItemsTbody = $('#tab2 tbody');
                                 var errorListTbody = $('.error-list');
@@ -1181,7 +2203,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                                     qty: item.qty
                                                 },
                                                 dataType: 'json',
-                                                success: function(checkResponse) {
+                                                success: function (checkResponse) {
                                                     var rowClass = checkResponse.processed ? 'text-muted' : defaultClass;
                                                     var checkboxDisabled = checkResponse.processed ? 'disabled' : '';
                                                     var textStyle = checkResponse.processed ? 'style="text-decoration: line-through;"' : '';
@@ -1235,7 +2257,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                     }
                                 }
                             },
-                            error: function() {
+                            error: function () {
                                 alert('Error fetching data');
                             }
                         });
@@ -1255,7 +2277,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                     const tbody = $('.error-list');
                     const rows = tbody.find('tr').get();
 
-                    rows.sort(function(a, b) {
+                    rows.sort(function (a, b) {
                         // Check if the rows are already processed
                         const aProcessed = $(a).hasClass('text-muted');
                         const bProcessed = $(b).hasClass('text-muted');
@@ -1289,23 +2311,23 @@ if (isset($_SESSION['upload_warning'])): ?>
                 }
 
                 // Event listeners for sorting
-                $(document).ready(function() {
-                    $('.asc-icon').click(function() {
+                $(document).ready(function () {
+                    $('.asc-icon').click(function () {
                         sortErrorMatchItemsTable('asc');
                         toggleSortIcons('asc');
                     });
 
-                    $('.desc-icon').click(function() {
+                    $('.desc-icon').click(function () {
                         sortErrorMatchItemsTable('desc');
                         toggleSortIcons('desc');
                     });
                 });
 
                 // Proceed button click handler
-                $('.proceed-btn').click(function() {
+                $('.proceed-btn').click(function () {
                     // Collect checked items
                     var checkedItems = [];
-                    $('.item-checkbox:checked').each(function() {
+                    $('.item-checkbox:checked').each(function () {
                         checkedItems.push({
                             soNumber: $(this).data('so-number'),
                             itemNo: $(this).data('item-no'),
@@ -1330,7 +2352,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                             action: 'get_exclusions'
                         },
                         dataType: 'json',
-                        success: function(exclusionResponse) {
+                        success: function (exclusionResponse) {
                             // Now, get the types and brands of selected items
                             $.ajax({
                                 url: '',
@@ -1340,7 +2362,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                     matched_items: JSON.stringify(checkedItems)
                                 },
                                 dataType: 'json',
-                                success: function(itemsResponse) {
+                                success: function (itemsResponse) {
                                     // Categorize items as BOC or BOM based on exclusions
                                     var bocItems = [];
                                     var bomItems = [];
@@ -1353,16 +2375,18 @@ if (isset($_SESSION['upload_warning'])): ?>
                                             isExcluded = true;
                                         }
 
+                                        // edited by jowee 6282025
                                         // Check if brand is excluded (and brand is not empty)
-                                        if (item.brand && exclusionResponse.excludedBrands.includes(item.brand)) {
-                                            isExcluded = true;
-                                        }
+                                        // if (item.brand && exclusionResponse.excludedBrands.includes(item.brand)) {
+                                        //     isExcluded = true;
+                                        // }
 
                                         // If either type or brand is excluded (or the item has an empty value for one)
-                                        if (isExcluded || item.type === "" || item.brand === "") {
-                                            bomItems.push(item); // Categorize as BOM item
+                                        // if (isExcluded || item.type === "" || item.brand === "") {
+                                        if (isExcluded || item.type === "") {
+                                            bomItems.push(item);  // Categorize as BOM item
                                         } else {
-                                            bocItems.push(item); // Categorize as BOC item
+                                            bocItems.push(item);  // Categorize as BOC item
                                         }
                                     });
 
@@ -1410,7 +2434,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                                     matched_items: JSON.stringify(checkedItems)
                                                 },
                                                 dataType: 'json',
-                                                success: function(response) {
+                                                success: function (response) {
                                                     if (response.success) {
                                                         var successMessage = 'Items processed successfully.<br>' +
                                                             'BOC Items: ' + response.processed_boc_count + '<br>' +
@@ -1432,7 +2456,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                                         });
                                                     }
                                                 },
-                                                error: function() {
+                                                error: function () {
                                                     Swal.fire({
                                                         icon: 'error',
                                                         title: 'Error',
@@ -1443,7 +2467,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                         }
                                     });
                                 },
-                                error: function() {
+                                error: function () {
                                     Swal.fire({
                                         icon: 'error',
                                         title: 'Error',
@@ -1452,7 +2476,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                                 }
                             });
                         },
-                        error: function() {
+                        error: function () {
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Error',
@@ -1463,8 +2487,8 @@ if (isset($_SESSION['upload_warning'])): ?>
                 });
 
                 // Select all checkbox functionality
-                $('#select-all-items').change(function() {
-                    $('.item-checkbox:not(:disabled)').each(function() {
+                $('#select-all-items').change(function () {
+                    $('.item-checkbox:not(:disabled)').each(function () {
                         if ($(this).prop('checked')) {
                             $(this).closest('tr').css('background-color', '#86bafc');
                         } else {
@@ -1475,7 +2499,7 @@ if (isset($_SESSION['upload_warning'])): ?>
 
 
                 // item checkbox change color
-                $(document).on('change', '.item-checkbox', function() {
+                $(document).on('change', '.item-checkbox', function () {
                     if ($(this).is(':checked')) {
                         $(this).closest('tr').css('background-color', '#86bafc');
                     } else {
@@ -1485,20 +2509,20 @@ if (isset($_SESSION['upload_warning'])): ?>
 
             });
             // remove to para gumanawa yung iba haha
-            $(document).ready(function() {
+            $(document).ready(function () {
                 // Handle archive confirmation
-                $('#confirmArchive').click(function() {
-                    var fileName = $(this).data('file-name'); // Get file name from the data-file-name attribute
+                $('#confirmArchive').click(function () {
+                    var fileName = $(this).data('file-name');  // Get file name from the data-file-name attribute
 
                     $.ajax({
                         url: '', // Same page
                         type: 'POST',
                         data: {
                             action: 'confirm_archive',
-                            file_name: fileName // Send the file name from the data- attribute
+                            file_name: fileName  // Send the file name from the data- attribute
                         },
                         dataType: 'json',
-                        success: function(response) {
+                        success: function (response) {
                             if (response.success) {
                                 // Reload the page to continue with file upload
                                 location.reload();
@@ -1506,14 +2530,14 @@ if (isset($_SESSION['upload_warning'])): ?>
                                 alert('Error archiving file');
                             }
                         },
-                        error: function() {
+                        error: function () {
                             alert('Error sending data to server');
                         }
                     });
                 });
 
                 // Handle cancel
-                $('#cancelArchive').click(function() {
+                $('#cancelArchive').click(function () {
                     // Close the modal and clear the session
                     $('#archiveWarningModal, .modal-backdrop').remove();
                     <?php
@@ -1534,12 +2558,12 @@ if (isset($_SESSION['upload_warning'])): ?>
                         so_number: soNumber
                     },
                     dataType: 'json',
-                    success: function(response) {
+                    success: function (response) {
                         var archivedFilesTbody = $('#archived-files-tbody');
                         archivedFilesTbody.empty();
 
                         if (response.length > 0) {
-                            $.each(response, function(index, file) {
+                            $.each(response, function (index, file) {
                                 archivedFilesTbody.append('<tr>' +
                                     '<td style="text-align: center;">' + file.so_number + '</td>' +
                                     '<td style="text-align: center;">' + file.file_name + '</td>' +
@@ -1557,7 +2581,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                             archivedFilesTbody.append('<tr><td colspan="6" style="text-align: center;">No archived files found for this SO Number</td></tr>');
                         }
                     },
-                    error: function() {
+                    error: function () {
                         alert('Error fetching archived files');
                     }
                 });
@@ -1627,7 +2651,7 @@ if (isset($_SESSION['upload_warning'])): ?>
                 const rows = table.getElementsByTagName('tr');
                 const searchTerm = searchInput.value.toLowerCase();
 
-                for (let i = 1; i < rows.length; i++) { // Start from 1 to skip header row
+                for (let i = 1; i < rows.length; i++) {  // Start from 1 to skip header row
                     let row = rows[i];
                     let cells = row.getElementsByTagName('td');
                     let shouldShow = false;
@@ -1645,21 +2669,22 @@ if (isset($_SESSION['upload_warning'])): ?>
             }
 
             // event listeners for search inputs
-            document.getElementById('selected-items-search').addEventListener('input', function() {
+            document.getElementById('selected-items-search').addEventListener('input', function () {
                 performSearch('selected-items-search', 'selected-items-table');
             });
 
-            document.getElementById('compare-items-search').addEventListener('input', function() {
+            document.getElementById('compare-items-search').addEventListener('input', function () {
                 performSearch('compare-items-search', 'compare-items-table');
             });
 
-            document.getElementById('archived-items-search').addEventListener('input', function() {
+            document.getElementById('archived-items-search').addEventListener('input', function () {
                 performSearch('archived-items-search', 'archived-items-table');
             });
 
-            document.getElementById('sales-order-search').addEventListener('input', function() {
+            document.getElementById('sales-order-search').addEventListener('input', function () {
                 performSearch('sales-order-search', 'sales-order-table');
             });
+
         </script>
 
         <script src="js/jquery.min.js"></script>
@@ -1670,6 +2695,7 @@ if (isset($_SESSION['upload_warning'])): ?>
         <script src="js/jquery.dataTables.min.js"></script>
         <script src="js/matrix.js"></script>
         <script src="js/matrix.tables.js"></script>
+        <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
 
 </body>
 

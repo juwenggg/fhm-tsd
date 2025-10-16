@@ -149,7 +149,7 @@
             </ul>
         </li> 
         <li> 
-            <a href="bom_creation.php"><i class="icon icon-tasks"></i> <span>BOM Creation</span> <span class="label label-important"></span></a>
+            <a href="bom_creation1.php"><i class="icon icon-tasks"></i> <span>BOM Creation</span> <span class="label label-important"></span></a>
         </li>
         <?php } ?>
 

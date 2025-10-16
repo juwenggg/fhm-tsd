@@ -242,43 +242,6 @@ header('Content-Type: application/json');
                 WHERE rn = 1;
             ");
 
-            
-                // AND bbh.status IN (0, 1, 2)
-
-                // SELECT 
-                //     s.*, bbh.*, ibb.*, ibh.*,
-                //     bbh.batch as final_batch,
-                //     GROUP_CONCAT(DISTINCT u1.fullname) AS prepared_by_name, 
-                //     GROUP_CONCAT(DISTINCT u2.fullname) AS checked_by_name, 
-                //     GROUP_CONCAT(DISTINCT u3.fullname) AS approved_by_name,
-                //     COUNT(*) as total_records
-                // FROM boc_batch_history bbh
-                // JOIN item_boc_header ibh ON bbh.boc_header_id = ibh.id
-                // JOIN item_boc_body ibb ON ibb.header_id = ibh.id
-                // JOIN so_number s ON ibh.so_number = s.so_number
-                // LEFT JOIN user u1 ON bbh.prepared_by = u1.user_id
-                // LEFT JOIN user u2 ON bbh.checked_by = u2.user_id
-                // LEFT JOIN user u3 ON bbh.approved_by = u3.user_id
-                // WHERE s.so_number = :so_number
-                // GROUP BY bbh.batch
-                // ORDER BY bbh.batch
-
-
-                // SELECT DISTINCT s.*, bbh.*, ibb.*, ibh.*,
-                //     bbh.batch as final_batch,
-                //     u1.fullname AS prepared_by_name, 
-                //     u2.fullname AS checked_by_name, 
-                //     u3.fullname AS approved_by_name
-                // FROM boc_batch_history bbh
-                // JOIN item_boc_header ibh ON bbh.boc_header_id = ibh.id
-                // JOIN item_boc_body ibb ON ibb.header_id = ibh.id
-                // JOIN so_number s ON ibh.so_number = s.so_number
-                // LEFT JOIN user u1 ON bbh.prepared_by = u1.user_id
-                // LEFT JOIN user u2 ON bbh.checked_by = u2.user_id
-                // LEFT JOIN user u3 ON bbh.approved_by = u3.user_id
-                // WHERE s.so_number = :so_number
-                // GROUP BY bbh.batch
-
             $stmt->execute([
                 ':so_number' => $so_number
             ]);
@@ -359,76 +322,6 @@ header('Content-Type: application/json');
                 AND bbh.approved_by IS NOT NULL
                 GROUP BY bbh.batch
             ");
-
-            // AI
-            // WITH qualifying_combinations AS (
-            //     -- First, find all ibb.id and ibh.id combinations that have complete workflow data
-            //     SELECT DISTINCT ibb.id AS ibb_id, ibh.id AS ibh_id
-            //     FROM boc_batch_history bbh
-            //     JOIN item_boc_header ibh ON bbh.boc_header_id = ibh.id
-            //     JOIN item_boc_body ibb ON ibb.header_id = ibh.id
-            //     JOIN so_number s ON ibh.so_number = s.so_number
-            //     WHERE s.so_number = :so_number
-            //     AND bbh.status IN (4, 5)
-            //     AND bbh.prepared_by IS NOT NULL
-            //     AND bbh.checked_by IS NOT NULL
-            //     AND bbh.approved_by IS NOT NULL
-            //     AND ibb.current_status NOT IN (0, 1, 3, 4)
-            // ),
-            // complete_records AS (
-            //     -- Then get all records that match these combinations
-            //     SELECT DISTINCT ibb.id AS ibb_id,
-            //                     ibb.header_id,
-            //                     ibb.boc_type,
-            //                     ibb.boc_model,
-            //                     ibb.boc_ord_code,
-            //                     ibb.boc_description,
-            //                     ibb.boc_brand,
-            //                     ibb.boc_item_qty,
-            //                     ibb.comp_partial_qty,
-            //                     ibb.current_status,
-            //                     bbh.id AS bbh_id,
-            //                     bbh.boc_body_id,
-            //                     bbh.boc_remarks AS Remarks,
-            //                     bbh.prepared_by,
-            //                     bbh.date_prepared,
-            //                     bbh.checked_by,
-            //                     bbh.date_checked,
-            //                     bbh.checker_remarks,
-            //                     bbh.approved_by,
-            //                     bbh.date_approved,
-            //                     bbh.approver_remarks,
-            //                     bbh.boc_qty AS body_qty,
-            //                     ibh.id AS ibh_id,
-            //                     ibh.so_number AS header_SO,
-            //                     ibh.boc_item_no,
-            //                     ibh.boc_qty,
-            //                     ibh.boc_panel_name,
-            //                     s.so_number,
-            //                     s.prject_name,
-            //                     s.cust_name,
-            //                     bbh.batch as final_batch,
-            //                     u1.fullname AS prepared_by_name, 
-            //                     u2.fullname AS checked_by_name, 
-            //                     u3.fullname AS approved_by_name,
-            //                     ROW_NUMBER() OVER (
-            //                         PARTITION BY bbh.batch 
-            //                         ORDER BY bbh.id DESC
-            //                     ) as rn
-            //     FROM qualifying_combinations qc
-            //     JOIN item_boc_body ibb ON ibb.id = qc.ibb_id
-            //     JOIN item_boc_header ibh ON ibh.id = qc.ibh_id AND ibb.header_id = ibh.id
-            //     LEFT JOIN boc_batch_history bbh ON bbh.boc_header_id = ibh.id
-            //     JOIN so_number s ON ibh.so_number = s.so_number
-            //     LEFT JOIN user u1 ON bbh.prepared_by = u1.user_id
-            //     LEFT JOIN user u2 ON bbh.checked_by = u2.user_id
-            //     LEFT JOIN user u3 ON bbh.approved_by = u3.user_id
-            //     WHERE s.so_number = :so_number
-            //     AND (bbh.status IN (4, 5) OR bbh.status IS NULL)  -- Allow NULL status for incomplete records
-            // )
-            // SELECT *
-            // FROM complete_records
-            // WHERE rn = 1;
 
             $stmt->execute([
                 ':so_number' => $so_number
@@ -1380,7 +1273,7 @@ header('Content-Type: application/json');
                 }
             }
 
-            // // Handle partial items
+            // Handle partial items
             // if (!empty($partialItems)) {
             //     // Get the latest batch ONCE before processing any items
             //     $soNumber = $_POST['so_number'];
@@ -1512,7 +1405,361 @@ header('Content-Type: application/json');
             //     }
             // }
 
-            // Handle partial items
+            // EQUALS NA YUNG BOC_ITEM_QTY AND COMP_PARTIAL_QTY, PERO MAY REMAINING PA DIN
+            // if (!empty($partialItems)) {
+            //     // Get the latest batch ONCE before processing any items
+            //     $soNumber = $_POST['so_number'];
+                
+            //     $batchStmt = $pdo->prepare("
+            //         SELECT 
+            //             COALESCE(MAX(ibb.batch), 0) as latest_batch
+            //         FROM boc_batch_history bbh
+            //         JOIN item_boc_body ibb ON bbh.boc_body_id = ibb.id
+            //         JOIN item_boc_header ibh ON bbh.boc_header_id = ibh.id
+            //         WHERE ibh.so_number = :so_number
+            //     ");
+
+            //     $batchStmt->execute([':so_number' => $soNumber]);
+            //     $latestBatchResult = $batchStmt->fetch(PDO::FETCH_ASSOC);
+            //     $newBatch = $latestBatchResult['latest_batch'] + 1;
+
+            //     foreach ($partialItems as $partialItem) {
+            //         $stmt = $pdo->prepare("
+            //             SELECT ib.id, ib.boc_item_qty, ib.comp_partial_qty, h.id as header_id, h.boc_item_no, h.boc_qty
+            //             FROM item_boc_body ib
+            //             JOIN item_boc_header h ON ib.header_id = h.id
+            //             WHERE h.so_number = :so_number
+            //             AND h.boc_item_no = :itemNo
+            //             AND h.boc_qty = :qty
+            //             AND ib.boc_type = :orig_type 
+            //             AND ib.boc_model = :orig_model 
+            //             AND ib.boc_ord_code = :orig_ord_code
+            //             AND ib.boc_description = :orig_description 
+            //             AND ib.boc_brand = :orig_brand
+            //             AND h.assigned_to = :userId
+            //         ");
+
+            //         $stmt->execute([
+            //             ':so_number' => $soNumber,
+            //             ':itemNo' => $partialItem['item_no'],
+            //             ':qty' => $partialItem['qty'],
+            //             ':orig_type' => $partialItem['orig_type'],
+            //             ':orig_model' => $partialItem['orig_model'],
+            //             ':orig_ord_code' => $partialItem['orig_ord_code'],
+            //             ':orig_description' => $partialItem['orig_description'],
+            //             ':orig_brand' => $partialItem['orig_brand'],
+            //             ':userId' => $userId
+            //         ]);
+
+            //         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            //         // Skip if no items found
+            //         if (empty($results)) {
+            //             continue;
+            //         }
+
+            //         // Calculate total boc_item_qty for this group
+            //         $totalBocItemQty = array_sum(array_column($results, 'boc_item_qty'));
+                    
+            //         // Get existing partial qty (from first item since they should all be the same)
+            //         $existingPartialQty = $results[0]['comp_partial_qty'];
+                    
+            //         // Calculate new total partial qty
+            //         $newTotalPartialQty = $existingPartialQty + $partialItem['new_value'];
+                    
+            //         // Ensure we don't exceed the total boc_item_qty
+            //         if ($newTotalPartialQty > $totalBocItemQty) {
+            //             $newTotalPartialQty = $totalBocItemQty;
+            //         }
+
+            //         // Distribute the partial quantity proportionally
+            //         $remainingPartialQty = $newTotalPartialQty;
+            //         $processedItems = [];
+                    
+            //         // Sort results by boc_item_qty in descending order to handle rounding better
+            //         usort($results, function($a, $b) {
+            //             return $b['boc_item_qty'] - $a['boc_item_qty'];
+            //         });
+                    
+            //         foreach ($results as $index => $item) {
+            //             if ($index === count($results) - 1) {
+            //                 // Last item gets whatever is remaining to handle rounding
+            //                 $distributedQty = $remainingPartialQty;
+            //             } else {
+            //                 // Calculate proportional amount
+            //                 $proportion = $item['boc_item_qty'] / $totalBocItemQty;
+            //                 $distributedQty = floor($newTotalPartialQty * $proportion);
+                            
+            //                 // Ensure we don't exceed the item's boc_item_qty
+            //                 if ($distributedQty > $item['boc_item_qty']) {
+            //                     $distributedQty = $item['boc_item_qty'];
+            //                 }
+            //             }
+                        
+            //             $remainingPartialQty -= $distributedQty;
+            //             $processedItems[] = [
+            //                 'id' => $item['id'],
+            //                 'distributed_qty' => $distributedQty,
+            //                 'boc_item_qty' => $item['boc_item_qty']
+            //             ];
+            //         }
+
+            //         // Update each item with its distributed quantity
+            //         foreach ($processedItems as $processedItem) {
+            //             $updateStmt = $pdo->prepare("
+            //                 UPDATE item_boc_body
+            //                 SET comp_partial_qty = ?,
+            //                     batch = ?,
+            //                     current_status = 1
+            //                 WHERE id = ?
+            //             ");
+
+            //             $updateStmt->execute([
+            //                 $processedItem['distributed_qty'],
+            //                 $newBatch,
+            //                 $processedItem['id']
+            //             ]);
+            //         }
+
+            //         // Get the updated data for batch history
+            //         $groupItems = array_column($processedItems, 'id');
+            //         $placeholders = implode(',', array_fill(0, count($groupItems), '?'));
+                    
+            //         $stmt = $pdo->prepare("
+            //             SELECT 
+            //                 b.id AS boc_body_id,
+            //                 b.header_id AS boc_header_id,
+            //                 b.batch,
+            //                 h.prepared_by,
+            //                 b.comp_partial_qty AS boc_qty,
+            //                 b.general_remarks_draft_title
+            //             FROM item_boc_body b
+            //             JOIN item_boc_header h ON b.header_id = h.id
+            //             WHERE b.id IN ($placeholders)
+            //         ");
+                    
+            //         $stmt->execute($groupItems);
+            //         $currentBatchData = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                    
+            //         // Insert the current data into batch history
+            //         foreach ($currentBatchData as $data) {
+            //             $insertStmt = $pdo->prepare("
+            //                 INSERT INTO boc_batch_history (
+            //                     boc_body_id,
+            //                     boc_header_id,
+            //                     batch,
+            //                     boc_remarks,
+            //                     prepared_by,
+            //                     date_prepared,
+            //                     boc_qty,
+            //                     general_remarks
+            //                 ) VALUES (
+            //                     :boc_body_id,
+            //                     :boc_header_id,
+            //                     :batch,
+            //                     :boc_remarks,
+            //                     :prepared_by,
+            //                     NOW(),
+            //                     :boc_qty,
+            //                     :general_remarks
+            //                 )
+            //             ");
+
+            //             $insertStmt->execute([
+            //                 ':boc_body_id' => $data['boc_body_id'],
+            //                 ':boc_header_id' => $data['boc_header_id'], 
+            //                 ':batch' => $data['batch'],
+            //                 ':boc_remarks' => $partialItem['remarks'],
+            //                 ':prepared_by' => $data['prepared_by'],
+            //                 ':boc_qty' => $data['boc_qty'],
+            //                 ':general_remarks' => $data['general_remarks_draft_title']
+            //             ]);
+            //         }
+            //     }
+            // }
+
+            // OKAY NA PO (WALA PALA YUNG COMPUTATION NG SUM)
+            // if (!empty($partialItems)) {
+            //     // Get the latest batch ONCE before processing any items
+            //     $soNumber = $_POST['so_number'];
+                
+            //     $batchStmt = $pdo->prepare("
+            //         SELECT 
+            //             COALESCE(MAX(ibb.batch), 0) as latest_batch
+            //         FROM boc_batch_history bbh
+            //         JOIN item_boc_body ibb ON bbh.boc_body_id = ibb.id
+            //         JOIN item_boc_header ibh ON bbh.boc_header_id = ibh.id
+            //         WHERE ibh.so_number = :so_number
+            //     ");
+
+            //     $batchStmt->execute([':so_number' => $soNumber]);
+            //     $latestBatchResult = $batchStmt->fetch(PDO::FETCH_ASSOC);
+            //     $newBatch = $latestBatchResult['latest_batch'] + 1;
+
+            //     foreach ($partialItems as $partialItem) {
+            //         $stmt = $pdo->prepare("
+            //             SELECT ib.id, ib.boc_item_qty, ib.comp_partial_qty, h.id as header_id, h.boc_item_no, h.boc_qty
+            //             FROM item_boc_body ib
+            //             JOIN item_boc_header h ON ib.header_id = h.id
+            //             WHERE h.so_number = :so_number
+            //             AND h.boc_item_no = :itemNo
+            //             AND h.boc_qty = :qty
+            //             AND ib.boc_type = :orig_type 
+            //             AND ib.boc_model = :orig_model 
+            //             AND ib.boc_ord_code = :orig_ord_code
+            //             AND ib.boc_description = :orig_description 
+            //             AND ib.boc_brand = :orig_brand
+            //             AND h.assigned_to = :userId
+            //         ");
+
+            //         $stmt->execute([
+            //             ':so_number' => $soNumber,
+            //             ':itemNo' => $partialItem['item_no'],
+            //             ':qty' => $partialItem['qty'],
+            //             ':orig_type' => $partialItem['orig_type'],
+            //             ':orig_model' => $partialItem['orig_model'],
+            //             ':orig_ord_code' => $partialItem['orig_ord_code'],
+            //             ':orig_description' => $partialItem['orig_description'],
+            //             ':orig_brand' => $partialItem['orig_brand'],
+            //             ':userId' => $userId
+            //         ]);
+
+            //         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            //         // Skip if no items found
+            //         if (empty($results)) {
+            //             continue;
+            //         }
+
+            //         // Calculate the actual total quantity (boc_qty × boc_item_qty for each item)
+            //         $totalActualQty = 0;
+            //         foreach ($results as $item) {
+            //             $totalActualQty += ($item['boc_item_qty'] * $partialItem['qty']); // Using qty from partialItem which is h.boc_qty
+            //         }
+                    
+            //         // Get existing partial qty (from first item since they should all be the same)
+            //         $existingPartialQty = $results[0]['comp_partial_qty'];
+                    
+            //         // Calculate new total partial qty
+            //         $newTotalPartialQty = $existingPartialQty + $partialItem['new_value'];
+                    
+            //         // Ensure we don't exceed the total actual quantity (boc_qty × boc_item_qty)
+            //         if ($newTotalPartialQty > $totalActualQty) {
+            //             $newTotalPartialQty = $totalActualQty;
+            //         }
+
+            //         // Distribute the partial quantity proportionally
+            //         $remainingPartialQty = $newTotalPartialQty;
+            //         $processedItems = [];
+                    
+            //         // Sort results by (boc_item_qty × boc_qty) in descending order to handle rounding better
+            //         usort($results, function($a, $b) use ($partialItem) {
+            //             $actualQtyA = $a['boc_item_qty'] * $partialItem['qty'];
+            //             $actualQtyB = $b['boc_item_qty'] * $partialItem['qty'];
+            //             return $actualQtyB - $actualQtyA;
+            //         });
+                    
+            //         foreach ($results as $index => $item) {
+            //             // Calculate the actual quantity for this item (boc_qty × boc_item_qty)
+            //             $itemActualQty = $item['boc_item_qty'] * $partialItem['qty'];
+                        
+            //             if ($index === count($results) - 1) {
+            //                 // Last item gets whatever is remaining to handle rounding
+            //                 $distributedQty = $remainingPartialQty;
+            //             } else {
+            //                 // Calculate proportional amount based on actual quantity
+            //                 $proportion = $itemActualQty / $totalActualQty;
+            //                 $distributedQty = floor($newTotalPartialQty * $proportion);
+                            
+            //                 // Ensure we don't exceed the item's actual quantity (boc_qty × boc_item_qty)
+            //                 if ($distributedQty > $itemActualQty) {
+            //                     $distributedQty = $itemActualQty;
+            //                 }
+            //             }
+                        
+            //             $remainingPartialQty -= $distributedQty;
+            //             $processedItems[] = [
+            //                 'id' => $item['id'],
+            //                 'distributed_qty' => $distributedQty,
+            //                 'boc_item_qty' => $item['boc_item_qty'],
+            //                 'actual_qty' => $itemActualQty // Store for reference
+            //             ];
+            //         }
+
+            //         // Update each item with its distributed quantity
+            //         foreach ($processedItems as $processedItem) {
+            //             $updateStmt = $pdo->prepare("
+            //                 UPDATE item_boc_body
+            //                 SET comp_partial_qty = ?,
+            //                     batch = ?,
+            //                     current_status = 1
+            //                 WHERE id = ?
+            //             ");
+
+            //             $updateStmt->execute([
+            //                 $processedItem['distributed_qty'],
+            //                 $newBatch,
+            //                 $processedItem['id']
+            //             ]);
+            //         }
+
+            //         // Get the updated data for batch history
+            //         $groupItems = array_column($processedItems, 'id');
+            //         $placeholders = implode(',', array_fill(0, count($groupItems), '?'));
+                    
+            //         $stmt = $pdo->prepare("
+            //             SELECT 
+            //                 b.id AS boc_body_id,
+            //                 b.header_id AS boc_header_id,
+            //                 b.batch,
+            //                 h.prepared_by,
+            //                 b.comp_partial_qty AS boc_qty,
+            //                 b.general_remarks_draft_title
+            //             FROM item_boc_body b
+            //             JOIN item_boc_header h ON b.header_id = h.id
+            //             WHERE b.id IN ($placeholders)
+            //         ");
+                    
+            //         $stmt->execute($groupItems);
+            //         $currentBatchData = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                    
+            //         // Insert the current data into batch history
+            //         foreach ($currentBatchData as $data) {
+            //             $insertStmt = $pdo->prepare("
+            //                 INSERT INTO boc_batch_history (
+            //                     boc_body_id,
+            //                     boc_header_id,
+            //                     batch,
+            //                     boc_remarks,
+            //                     prepared_by,
+            //                     date_prepared,
+            //                     boc_qty,
+            //                     general_remarks
+            //                 ) VALUES (
+            //                     :boc_body_id,
+            //                     :boc_header_id,
+            //                     :batch,
+            //                     :boc_remarks,
+            //                     :prepared_by,
+            //                     NOW(),
+            //                     :boc_qty,
+            //                     :general_remarks
+            //                 )
+            //             ");
+
+            //             $insertStmt->execute([
+            //                 ':boc_body_id' => $data['boc_body_id'],
+            //                 ':boc_header_id' => $data['boc_header_id'], 
+            //                 ':batch' => $data['batch'],
+            //                 ':boc_remarks' => $partialItem['remarks'],
+            //                 ':prepared_by' => $data['prepared_by'],
+            //                 ':boc_qty' => $data['boc_qty'],
+            //                 ':general_remarks' => $data['general_remarks_draft_title']
+            //             ]);
+            //         }
+            //     }
+            // }
+
             if (!empty($partialItems)) {
                 // Get the latest batch ONCE before processing any items
                 $soNumber = $_POST['so_number'];
@@ -1532,7 +1779,7 @@ header('Content-Type: application/json');
 
                 foreach ($partialItems as $partialItem) {
                     $stmt = $pdo->prepare("
-                        SELECT ib.id, ib.boc_item_qty, ib.comp_partial_qty, h.id as header_id, h.boc_item_no
+                        SELECT ib.id, ib.boc_item_qty, ib.comp_partial_qty, h.id as header_id, h.boc_item_no, h.boc_qty
                         FROM item_boc_body ib
                         JOIN item_boc_header h ON ib.header_id = h.id
                         WHERE h.so_number = :so_number
@@ -1544,6 +1791,7 @@ header('Content-Type: application/json');
                         AND ib.boc_description = :orig_description 
                         AND ib.boc_brand = :orig_brand
                         AND h.assigned_to = :userId
+                        ORDER BY ib.id ASC
                     ");
 
                     $stmt->execute([
@@ -1559,38 +1807,73 @@ header('Content-Type: application/json');
                     ]);
 
                     $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                    $groupItems = array_column($results, 'id');
 
                     // Skip if no items found
-                    if (empty($groupItems)) {
+                    if (empty($results)) {
                         continue;
                     }
 
-                    $placeholders = implode(',', array_fill(0, count($groupItems), '?'));
-                    $firstItem = current($results);
-
-                    // Determine partial quantity
-                    if ($firstItem['comp_partial_qty'] != 0) {
-                        $partialQty = $firstItem['comp_partial_qty'] + $partialItem['new_value'];
-                    } else {
-                        $partialQty = $partialItem['new_value'];
+                    // Distribute the new_value sequentially, filling first row completely before moving to next
+                    $remainingQty = $partialItem['new_value'];
+                    $processedItems = [];
+                    
+                    foreach ($results as $item) {
+                        // Calculate the actual quantity for this item (boc_qty × boc_item_qty)
+                        $itemActualQty = $item['boc_item_qty'] * $partialItem['qty'];
+                        
+                        // Check comp_partial_qty - if not 0, sum it with new value; if 0, use new value directly
+                        $currentPartialQty = $item['comp_partial_qty'];
+                        
+                        if ($remainingQty <= 0) {
+                            // No more quantity to distribute, keep existing value
+                            $distributedQty = $currentPartialQty;
+                        } else {
+                            // Calculate how much this row can still accept
+                            $availableSpace = $itemActualQty - $currentPartialQty;
+                            
+                            // Determine how much to add to this row
+                            $qtyToAdd = min($remainingQty, $availableSpace);
+                            
+                            // If comp_partial_qty is not 0, sum it with the new value
+                            // If comp_partial_qty is 0, just use the new value being added
+                            if ($currentPartialQty != 0) {
+                                $distributedQty = $currentPartialQty + $qtyToAdd;
+                            } else {
+                                $distributedQty = $qtyToAdd;
+                            }
+                            
+                            $remainingQty -= $qtyToAdd;
+                        }
+                        
+                        $processedItems[] = [
+                            'id' => $item['id'],
+                            'distributed_qty' => $distributedQty,
+                            'boc_item_qty' => $item['boc_item_qty'],
+                            'actual_qty' => $itemActualQty
+                        ];
                     }
 
-                    // Update both comp_partial_qty AND batch in one query
-                    // All IDs in this group get the SAME batch number
-                    $updateStmt = $pdo->prepare("
-                        UPDATE item_boc_body
-                        SET comp_partial_qty = ?,
-                            batch = ?,
-                            current_status = 1
-                        WHERE id IN ($placeholders)
-                    ");
+                    // Update each item with its distributed quantity
+                    foreach ($processedItems as $processedItem) {
+                        $updateStmt = $pdo->prepare("
+                            UPDATE item_boc_body
+                            SET comp_partial_qty = ?,
+                                batch = ?,
+                                current_status = 1
+                            WHERE id = ?
+                        ");
 
-                    $params = [$partialQty, $newBatch];
-                    $params = array_merge($params, $groupItems);
-                    $updateStmt->execute($params);
+                        $updateStmt->execute([
+                            $processedItem['distributed_qty'],
+                            $newBatch,
+                            $processedItem['id']
+                        ]);
+                    }
 
-                    // Get the updated data for batch history (using the SAME $placeholders and $groupItems)
+                    // Get the updated data for batch history
+                    $groupItems = array_column($processedItems, 'id');
+                    $placeholders = implode(',', array_fill(0, count($groupItems), '?'));
+                    
                     $stmt = $pdo->prepare("
                         SELECT 
                             b.id AS boc_body_id,
@@ -1720,6 +2003,143 @@ header('Content-Type: application/json');
             $affectedBodyIds = array_unique($affectedBodyIds);
             $affectedHeaderIds = array_unique($affectedHeaderIds);
 
+            // if (!empty($partialItems)) {
+            //     // Get the latest batch ONCE before processing any items
+            //     $soNumber = $_POST['so_number'];
+                
+            //     $batchStmt = $pdo->prepare("
+            //         SELECT 
+            //             COALESCE(MAX(ibb.batch), 0) as latest_batch
+            //         FROM boc_batch_history bbh
+            //         JOIN item_boc_body ibb ON bbh.boc_body_id = ibb.id
+            //         JOIN item_boc_header ibh ON bbh.boc_header_id = ibh.id
+            //         WHERE ibh.so_number = :so_number
+            //     ");
+
+            //     $batchStmt->execute([':so_number' => $soNumber]);
+            //     $latestBatchResult = $batchStmt->fetch(PDO::FETCH_ASSOC);
+            //     $newBatch = $latestBatchResult['latest_batch'] + 1;
+
+            //     foreach ($partialItems as $partialItem) {
+            //         $stmt = $pdo->prepare("
+            //             SELECT ib.id, ib.boc_item_qty, ib.comp_partial_qty, h.id as header_id, h.boc_item_no
+            //             FROM item_boc_body ib
+            //             JOIN item_boc_header h ON ib.header_id = h.id
+            //             WHERE h.so_number = :so_number
+            //             AND h.boc_item_no = :itemNo
+            //             AND h.boc_qty = :qty
+            //             AND ib.boc_type = :orig_type 
+            //             AND ib.boc_model = :orig_model 
+            //             AND ib.boc_ord_code = :orig_ord_code
+            //             AND ib.boc_description = :orig_description 
+            //             AND ib.boc_brand = :orig_brand
+            //             AND h.assigned_to = :userId
+            //         ");
+
+            //         $stmt->execute([
+            //             ':so_number' => $soNumber,
+            //             ':itemNo' => $partialItem['item_no'],
+            //             ':qty' => $partialItem['qty'],
+            //             ':orig_type' => $partialItem['orig_type'],
+            //             ':orig_model' => $partialItem['orig_model'],
+            //             ':orig_ord_code' => $partialItem['orig_ord_code'],
+            //             ':orig_description' => $partialItem['orig_description'],
+            //             ':orig_brand' => $partialItem['orig_brand'],
+            //             ':userId' => $userId
+            //         ]);
+
+            //         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            //         $groupItems = array_column($results, 'id');
+
+            //         // Skip if no items found
+            //         if (empty($groupItems)) {
+            //             continue;
+            //         }
+
+            //         $placeholders = implode(',', array_fill(0, count($groupItems), '?'));
+            //         $firstItem = current($results);
+
+            //         // Determine partial quantity
+            //         if ($firstItem['comp_partial_qty'] != 0) {
+            //             $partialQty = $firstItem['comp_partial_qty'] + $partialItem['new_value'];
+            //         } else {
+            //             $partialQty = $partialItem['new_value'];
+            //         }
+
+            //         // Update both comp_partial_qty AND batch in one query
+            //         // All IDs in this group get the SAME batch number
+            //         $updateStmt = $pdo->prepare("
+            //             UPDATE item_boc_body
+            //             SET comp_partial_qty = ?,
+            //                 batch = ?,
+            //                 current_status = 4,
+            //                 general_remarks_draft_title = ?,
+            //                 date_time_drafted = DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s')
+            //             WHERE id IN ($placeholders)
+            //         ");
+
+            //         $params = [$partialQty, $newBatch, $draftTitle];
+            //         $params = array_merge($params, $groupItems);
+            //         $updateStmt->execute($params);
+
+            //         // Get the updated data for batch history (using the SAME $placeholders and $groupItems)
+            //         $stmt = $pdo->prepare("
+            //             SELECT 
+            //                 b.id AS boc_body_id,
+            //                 b.header_id AS boc_header_id,
+            //                 b.batch,
+            //                 h.prepared_by,
+            //                 b.comp_partial_qty AS boc_qty,
+            //                 b.general_remarks_draft_title
+            //             FROM item_boc_body b
+            //             JOIN item_boc_header h ON b.header_id = h.id
+            //             WHERE b.id IN ($placeholders)
+            //         ");
+                    
+            //         $stmt->execute($groupItems);
+            //         $currentBatchData = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                    
+            //         // Insert the current data into batch history
+            //         foreach ($currentBatchData as $data) {
+            //             $insertStmt = $pdo->prepare("
+            //                 INSERT INTO boc_batch_history (
+            //                     boc_body_id,
+            //                     boc_header_id,
+            //                     batch,
+            //                     boc_remarks,
+            //                     prepared_by,
+            //                     date_prepared,
+            //                     boc_qty,
+            //                     general_remarks,
+            //                     date_time_drafted,
+            //                     status
+            //                 ) VALUES (
+            //                     :boc_body_id,
+            //                     :boc_header_id,
+            //                     :batch,
+            //                     :boc_remarks,
+            //                     :prepared_by,
+            //                     NOW(),
+            //                     :boc_qty,
+            //                     :general_remarks,
+            //                     DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s'),
+            //                     3
+            //                 )
+            //             ");
+
+            //             $insertStmt->execute([
+            //                 ':boc_body_id' => $data['boc_body_id'],
+            //                 ':boc_header_id' => $data['boc_header_id'], 
+            //                 ':batch' => $data['batch'],
+            //                 ':boc_remarks' => $partialItem['remarks'],
+            //                 ':prepared_by' => $data['prepared_by'],
+            //                 ':boc_qty' => $data['boc_qty'],
+            //                 ':general_remarks' => $data['general_remarks_draft_title']
+            //             ]);
+            //         }
+            //     }
+            // }
+
             if (!empty($partialItems)) {
                 // Get the latest batch ONCE before processing any items
                 $soNumber = $_POST['so_number'];
@@ -1739,7 +2159,7 @@ header('Content-Type: application/json');
 
                 foreach ($partialItems as $partialItem) {
                     $stmt = $pdo->prepare("
-                        SELECT ib.id, ib.boc_item_qty, ib.comp_partial_qty, h.id as header_id, h.boc_item_no
+                        SELECT ib.id, ib.boc_item_qty, ib.comp_partial_qty, h.id as header_id, h.boc_item_no, h.boc_qty
                         FROM item_boc_body ib
                         JOIN item_boc_header h ON ib.header_id = h.id
                         WHERE h.so_number = :so_number
@@ -1766,40 +2186,91 @@ header('Content-Type: application/json');
                     ]);
 
                     $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                    $groupItems = array_column($results, 'id');
 
                     // Skip if no items found
-                    if (empty($groupItems)) {
+                    if (empty($results)) {
                         continue;
                     }
 
-                    $placeholders = implode(',', array_fill(0, count($groupItems), '?'));
-                    $firstItem = current($results);
-
-                    // Determine partial quantity
-                    if ($firstItem['comp_partial_qty'] != 0) {
-                        $partialQty = $firstItem['comp_partial_qty'] + $partialItem['new_value'];
-                    } else {
-                        $partialQty = $partialItem['new_value'];
+                    // Calculate the actual total quantity (boc_qty × boc_item_qty for each item)
+                    $totalActualQty = 0;
+                    foreach ($results as $item) {
+                        $totalActualQty += ($item['boc_item_qty'] * $partialItem['qty']); // Using qty from partialItem which is h.boc_qty
+                    }
+                    
+                    // Get existing partial qty (from first item since they should all be the same)
+                    $existingPartialQty = $results[0]['comp_partial_qty'];
+                    
+                    // Calculate new total partial qty
+                    $newTotalPartialQty = $existingPartialQty + $partialItem['new_value'];
+                    
+                    // Ensure we don't exceed the total actual quantity (boc_qty × boc_item_qty)
+                    if ($newTotalPartialQty > $totalActualQty) {
+                        $newTotalPartialQty = $totalActualQty;
                     }
 
-                    // Update both comp_partial_qty AND batch in one query
-                    // All IDs in this group get the SAME batch number
-                    $updateStmt = $pdo->prepare("
-                        UPDATE item_boc_body
-                        SET comp_partial_qty = ?,
-                            batch = ?,
-                            current_status = 4,
-                            general_remarks_draft_title = ?,
-                            date_time_drafted = DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s')
-                        WHERE id IN ($placeholders)
-                    ");
+                    // Distribute the partial quantity proportionally
+                    $remainingPartialQty = $newTotalPartialQty;
+                    $processedItems = [];
+                    
+                    // Sort results by (boc_item_qty × boc_qty) in descending order to handle rounding better
+                    usort($results, function($a, $b) use ($partialItem) {
+                        $actualQtyA = $a['boc_item_qty'] * $partialItem['qty'];
+                        $actualQtyB = $b['boc_item_qty'] * $partialItem['qty'];
+                        return $actualQtyB - $actualQtyA;
+                    });
+                    
+                    foreach ($results as $index => $item) {
+                        // Calculate the actual quantity for this item (boc_qty × boc_item_qty)
+                        $itemActualQty = $item['boc_item_qty'] * $partialItem['qty'];
+                        
+                        if ($index === count($results) - 1) {
+                            // Last item gets whatever is remaining to handle rounding
+                            $distributedQty = $remainingPartialQty;
+                        } else {
+                            // Calculate proportional amount based on actual quantity
+                            $proportion = $itemActualQty / $totalActualQty;
+                            $distributedQty = floor($newTotalPartialQty * $proportion);
+                            
+                            // Ensure we don't exceed the item's actual quantity (boc_qty × boc_item_qty)
+                            if ($distributedQty > $itemActualQty) {
+                                $distributedQty = $itemActualQty;
+                            }
+                        }
+                        
+                        $remainingPartialQty -= $distributedQty;
+                        $processedItems[] = [
+                            'id' => $item['id'],
+                            'distributed_qty' => $distributedQty,
+                            'boc_item_qty' => $item['boc_item_qty'],
+                            'actual_qty' => $itemActualQty // Store for reference
+                        ];
+                    }
 
-                    $params = [$partialQty, $newBatch, $draftTitle];
-                    $params = array_merge($params, $groupItems);
-                    $updateStmt->execute($params);
+                    // Update each item with its distributed quantity
+                    foreach ($processedItems as $processedItem) {
+                        $updateStmt = $pdo->prepare("
+                            UPDATE item_boc_body
+                            SET comp_partial_qty = ?,
+                                batch = ?,
+                                current_status = 4,
+                                general_remarks_draft_title = ?,
+                                date_time_drafted = DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s')
+                            WHERE id = ?
+                        ");
 
-                    // Get the updated data for batch history (using the SAME $placeholders and $groupItems)
+                        $updateStmt->execute([
+                            $processedItem['distributed_qty'],
+                            $newBatch,
+                            $draftTitle,
+                            $processedItem['id']
+                        ]);
+                    }
+
+                    // Get the updated data for batch history
+                    $groupItems = array_column($processedItems, 'id');
+                    $placeholders = implode(',', array_fill(0, count($groupItems), '?'));
+                    
                     $stmt = $pdo->prepare("
                         SELECT 
                             b.id AS boc_body_id,
@@ -2966,6 +3437,166 @@ header('Content-Type: application/json');
     }
 
     // ****************************************************************************************************************************************************************************************
+
+    if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete_batch'])) {
+            
+        $so_number = $_POST['so_number'];
+        $batchNumber = $_POST['batch_number'];
+
+        try {
+            $pdo->beginTransaction();
+
+            // Track affected headers and bodies
+            $affectedHeaderIds = array();
+            $affectedBodyIds = array();
+            $affectedBatchHistoryIds = array();
+
+            $stmt = $pdo->prepare("
+                SELECT ib.id, h.id as header_id, bbh.id AS batch_history_id
+                    FROM item_boc_body ib
+                    JOIN item_boc_header h ON ib.header_id = h.id
+                    LEFT JOIN boc_batch_history bbh ON ib.id = bbh.boc_body_id AND h.id = bbh.boc_header_id
+                    WHERE h.so_number = :so_number 
+                    AND ib.batch = :batch_number
+                    AND bbh.batch = :batch_number
+                    AND ib.current_status = 1 
+                    AND bbh.status = 0 
+            ");
+
+            $stmt->execute([
+                ':so_number' => $so_number,
+                ':batch_number' => $batchNumber
+            ]);
+
+            // naglalabas ng boc_body id, boc_header id AS header and boc_header so number
+            $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            foreach ($results as $result) {
+                $affectedBodyIds[] = $result['id'];
+                $affectedHeaderIds[] = $result['header_id'];
+                $affectedBatchHistoryIds[] = $result['batch_history_id'];
+            }
+
+            // Make sure we have unique IDs
+            $affectedBodyIds = array_unique($affectedBodyIds);
+            $affectedHeaderIds = array_unique($affectedHeaderIds);
+            $affectedBatchHistoryIds = array_unique($affectedBatchHistoryIds);
+
+            if (!empty($affectedBodyIds)) {
+                $updateStmt = $pdo->prepare("
+                    UPDATE item_boc_body
+                    SET current_status = 0,
+                        batch = 0,
+                        comp_partial_qty = 0
+                        
+                    WHERE id IN (" . implode(',', $affectedBodyIds) . ")
+                ");
+
+                $updateStmt->execute();
+            }
+
+            if (!empty($affectedBatchHistoryIds)) {
+                $updateStmt = $pdo->prepare("
+                    DELETE FROM boc_batch_history
+                    WHERE id IN (" . implode(',', $affectedBatchHistoryIds) . ")
+                ");
+
+                $updateStmt->execute();
+            }
+
+            // Commit transaction
+            $pdo->commit();
+
+            echo json_encode(['status' => 'success', 'message' => 'Items and quantities updated successfully']);
+        } catch (Exception $e) {
+            $pdo->rollBack();
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+        exit;
+    }
+
+    // ****************************************************************************************************************************************************************************************
+
+    if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete_drafts'])) {
+            
+        $so_number = $_POST['so_number'];
+        $batchNumber = $_POST['batch_number'];
+
+        try {
+            $pdo->beginTransaction();
+
+            // Track affected headers and bodies
+            $affectedHeaderIds = array();
+            $affectedBodyIds = array();
+            $affectedBatchHistoryIds = array();
+
+            $stmt = $pdo->prepare("
+                SELECT ib.id, h.id as header_id, bbh.id AS batch_history_id
+                    FROM item_boc_body ib
+                    JOIN item_boc_header h ON ib.header_id = h.id
+                    LEFT JOIN boc_batch_history bbh ON ib.id = bbh.boc_body_id AND h.id = bbh.boc_header_id
+                    WHERE h.so_number = :so_number 
+                    AND ib.batch = :batch_number
+                    AND bbh.batch = :batch_number
+                    AND ib.current_status = 4
+                    AND bbh.status = 3
+            ");
+
+            $stmt->execute([
+                ':so_number' => $so_number,
+                ':batch_number' => $batchNumber
+            ]);
+
+            // naglalabas ng boc_body id, boc_header id AS header and boc_header so number
+            $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            foreach ($results as $result) {
+                $affectedBodyIds[] = $result['id'];
+                $affectedHeaderIds[] = $result['header_id'];
+                $affectedBatchHistoryIds[] = $result['batch_history_id'];
+            }
+
+            // Make sure we have unique IDs
+            $affectedBodyIds = array_unique($affectedBodyIds);
+            $affectedHeaderIds = array_unique($affectedHeaderIds);
+            $affectedBatchHistoryIds = array_unique($affectedBatchHistoryIds);
+
+            if (!empty($affectedBodyIds)) {
+                $updateStmt = $pdo->prepare("
+                    UPDATE item_boc_body
+                    SET current_status = 0,
+                        batch = 0,
+                        comp_partial_qty = 0,
+                        general_remarks_draft_title = NULL,
+                        date_time_drafted = NULL
+                        
+                    WHERE id IN (" . implode(',', $affectedBodyIds) . ")
+                ");
+
+                $updateStmt->execute();
+            }
+
+            if (!empty($affectedBatchHistoryIds)) {
+                $updateStmt = $pdo->prepare("
+                    DELETE FROM boc_batch_history
+                    WHERE id IN (" . implode(',', $affectedBatchHistoryIds) . ")
+                ");
+
+                $updateStmt->execute();
+            }
+
+            // Commit transaction
+            $pdo->commit();
+
+            echo json_encode(['status' => 'success', 'message' => 'Items and quantities updated successfully']);
+        } catch (Exception $e) {
+            $pdo->rollBack();
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+        exit;
+    }
+
+    // ****************************************************************************************************************************************************************************************
     // =============================================================================================================check_partial_items.php==================================================================================================================================================
     
     if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] === 'get_partial_batches_for_checker') {
@@ -3211,19 +3842,19 @@ header('Content-Type: application/json');
 
             // Fetch data from database
             $stmt = $pdo->prepare("
-                SELECT DISTINCT s.so_number, s.prject_name, s.cust_name, bbh.id, bbh.boc_body_id, bbh.boc_header_id, bbh.prepared_by, bbh.date_prepared, bbh.checked_by, bbh.date_checked, bbh.status, ibb.id, ibb.header_id, ibb.batch, ibb.current_status, ibh.id, ibh.so_number,
-                    ibb.batch as final_batch,
+                SELECT DISTINCT s.so_number, s.prject_name, s.cust_name, bbh.id, bbh.prepared_by, bbh.date_prepared, bbh.checked_by, bbh.date_checked, bbh.status, ibb.id, ibb.current_status, ibh.id,
+                    bbh.batch AS final_batch,
                     u1.fullname AS prepared_by_name,
                     u2.fullname AS checked_by_name
                 FROM boc_batch_history bbh
                 JOIN item_boc_header ibh ON bbh.boc_header_id = ibh.id
                 JOIN item_boc_body ibb ON bbh.boc_body_id = ibb.id
                 JOIN so_number s ON ibh.so_number = s.so_number
-                LEFT JOIN user u1 ON bbh.prepared_by = u1.user_id
-                LEFT JOIN user u2 ON bbh.checked_by = u2.user_id
+                LEFT JOIN USER u1 ON bbh.prepared_by = u1.user_id
+                LEFT JOIN USER u2 ON bbh.checked_by = u2.user_id
                 WHERE s.so_number = :so_number
                 AND ibb.current_status IN (2, 3)
-                GROUP BY ibb.batch;
+                GROUP BY bbh.batch;
             ");
             $stmt->execute([
                 ':so_number' => $so_number
@@ -3717,8 +4348,8 @@ header('Content-Type: application/json');
 
             // Fetch data from database
             $stmt = $pdo->prepare("
-                SELECT DISTINCT s.so_number, s.prject_name, s.cust_name, bbh.id, bbh.boc_body_id, bbh.boc_header_id, bbh.prepared_by, bbh.date_prepared, bbh.checked_by, bbh.date_checked, bbh.approved_by, bbh.date_approved, bbh.status, ibb.id, ibb.header_id, ibb.batch, ibb.current_status, ibh.id, ibh.so_number,
-                    ibb.batch as final_batch,
+                SELECT DISTINCT s.so_number, s.prject_name, s.cust_name, bbh.id, bbh.prepared_by, bbh.date_prepared, bbh.checked_by, bbh.date_checked, bbh.approved_by, bbh.date_approved, bbh.status, ibb.id, ibb.current_status, ibh.id,
+                    bbh.batch AS final_batch,
                     u1.fullname AS prepared_by_name,
                     u2.fullname AS checked_by_name,
                     u3.fullname AS approved_by_name
@@ -3726,12 +4357,12 @@ header('Content-Type: application/json');
                 JOIN item_boc_header ibh ON bbh.boc_header_id = ibh.id
                 JOIN item_boc_body ibb ON bbh.boc_body_id = ibb.id
                 JOIN so_number s ON ibh.so_number = s.so_number
-                LEFT JOIN user u1 ON bbh.prepared_by = u1.user_id
-                LEFT JOIN user u2 ON bbh.checked_by = u2.user_id
-                LEFT JOIN user u3 ON bbh.approved_by = u3.user_id
+                LEFT JOIN USER u1 ON bbh.prepared_by = u1.user_id
+                LEFT JOIN USER u2 ON bbh.checked_by = u2.user_id
+                LEFT JOIN USER u3 ON bbh.approved_by = u3.user_id
                 WHERE s.so_number = :so_number
-                AND ibb.current_status = 3
-                GROUP BY ibb.batch;
+                AND bbh.status = 2
+                GROUP BY bbh.batch;
             ");
             $stmt->execute([
                 ':so_number' => $so_number
@@ -4087,17 +4718,87 @@ header('Content-Type: application/json');
 
     if (isset($_POST['bom_get_details']) && (isset($_POST['so_number']))) {
         $so_number = $_POST['so_number'];
+        // $projType = $_POST['projType'];
         
         // Fetch BOM header details
-        $stmt = $pdo->prepare("SELECT prject_name, cust_name FROM so_number WHERE so_number = :so_number");
+        $stmt = $pdo->prepare("SELECT prject_name, cust_name, project_type FROM so_number WHERE so_number = :so_number");
         $stmt->execute(['so_number' => $so_number]);
         $salesOrderDetails = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        // Fetch BOM body details
+        $stmt = $pdo->prepare("SELECT * FROM item_bom_body WHERE row_num <> 0");
+        $stmt->execute();
+        $bomBody = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        if (!empty($bomBody)) {
+            foreach ($bomBody as $bom) {
+                // Fetch BOM header details
+                $stmt = $pdo->prepare("SELECT id FROM item_bom_header
+                    WHERE so_number = :so_number
+                    AND item_number = :item_number
+                    AND bom_qty = :bom_qty
+                ");
+                $stmt->execute([
+                    'so_number' => $so_number,
+                    'item_number' => $bom['row_num'],
+                    'bom_qty' => $bom['comp_partial_qty'] 
+                ]);
+                $bomHeader = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                $stmt = $pdo->prepare("UPDATE item_bom_body
+                    SET bom_header_id = :bom_header_id,
+                        row_num = 0,
+                        comp_partial_qty = 0
+                    WHERE row_num = :item_number
+                    AND comp_partial_qty = :comp_partial_qty
+                ");
+                $stmt->execute([
+                    'bom_header_id' => $bomHeader['id'],
+                    'item_number' => $bom['row_num'],
+                    'comp_partial_qty' => $bom['comp_partial_qty']
+                ]);
+            }
+        }
+
         // Fetch BOM items
         $stmt = $pdo->prepare("
-            SELECT h.id as header_id, h.*, b.* 
+            SELECT 
+                h.id as header_id,
+                h.so_number,
+                h.item_number,
+                h.unit_of_pcs,
+                h.panel_name,
+                h.bom_qty,
+
+                b.id AS body_id,
+                b.bom_header_id,
+                b.qty,
+                b.comp_partial_qty,
+                b.type,
+                b.model,
+                b.brand,
+                b.description,
+                b.bom_symbol,
+                b.lugs,
+                b.remarks,
+                b.ord_code,
+                b.batch,
+                b.current_status,
+
+                a.id as amp_id,
+                a.ampacity,
+                a.wire_size,
+                a.wire_size_multiplier,
+                a.crimmping_lugs_commercial,
+                a.crimping_lugs_commercial_LVSG,
+                a.crimmping_lugs_japanese,
+                a.mechanical_lugs,
+                a.mechanical_lugs_multiplier,
+                a.ground
+
             FROM item_bom_header h
             JOIN item_bom_body b ON h.id = b.bom_header_id
+            LEFT JOIN bom_ampacity a ON a.id = b.ampacity_id
             WHERE h.so_number = :so_number
             ORDER BY b.type, b.description
         ");
@@ -4146,14 +4847,21 @@ header('Content-Type: application/json');
     // Get unique data for recommendation
     if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] === 'bom_get_recomm') {
         try {
+            $so_number = $_POST['so_number'];
             // Fetch data from database
             $brands = $pdo->query("SELECT exclude_brand FROM boc_exclude_brand ORDER BY exclude_brand")->fetchAll(PDO::FETCH_ASSOC);
             $types = $pdo->query("SELECT exclude_type FROM boc_exclude_type ORDER BY exclude_type")->fetchAll(PDO::FETCH_ASSOC);
+            $stmt = $pdo->prepare("SELECT project_type FROM so_number WHERE so_number = :so_number");
+            $stmt->execute(['so_number' => $so_number]);
+            $projectType = $stmt->fetch(PDO::FETCH_ASSOC);
+            $ampacity = $pdo->query("SELECT ampacity FROM bom_ampacity ORDER BY ampacity")->fetchAll(PDO::FETCH_ASSOC);
 
             // Combine data into a response
             $response = [
                 'brands' => $brands,
-                'types' => $types
+                'types' => $types,
+                'ampacity' => $ampacity,
+                'projectType' => $projectType
             ];
 
             // Send JSON response
