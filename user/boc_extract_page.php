@@ -2443,10 +2443,27 @@ if (isset($_SESSION['upload_warning'])): ?>
                                                         Swal.fire({
                                                             icon: 'success',
                                                             title: 'Processing Successful',
-                                                            html: successMessage
+                                                            html: successMessage,
+                                                            allowOutsideClick: false,
+                                                            allowEscapeKey: false,
+                                                            allowEnterKey: true 
                                                         }).then(() => {
                                                             // Refresh
-                                                            location.reload();
+                                                            // location.reload();
+                                                            $.ajax({
+                                                                type: "POST",
+                                                                url: '',
+                                                                data: {
+                                                                    action: 'update_bom_body',
+                                                                    so_number: $("#so_number").val()
+                                                                },
+                                                                dataType: "json",
+                                                                success: function (response) {
+                                                                    if (response.success) {
+                                                                        location.reload();
+                                                                    }
+                                                                }
+                                                            });
                                                         });
                                                     } else {
                                                         Swal.fire({

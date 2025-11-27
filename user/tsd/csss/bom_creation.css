@@ -66,7 +66,29 @@ h1 {
   border-color: #228b22;
 }
 
-.btn-danger {
+.btn-add-bom {
+  display: inline-block;
+  font-size: 1rem;
+  color: #fff !important;
+  background: rgb(var(--vs-primary) / 100%);
+  padding: 13px 25px;
+  border-radius: 10px;
+  transition: background-color 0.1s ease;
+  box-sizing: border-box;
+  transition: all 0.25s ease;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 10px 20px -10px rgb(var(--vs-primary) / 50%);
+  background-color: #464f5b;
+  border-color: #464f5b;
+}
+
+.btn-add-bom:hover {
+  background-color: #1e2124 !important;
+  border-color: #1e2124 !important;
+}
+
+.btn-delete {
   display: inline-block;
   font-size: 1rem;
   color: #fff !important;
@@ -83,382 +105,519 @@ h1 {
   border-color: #dc143c;
 }
 
+.btn-group {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  min-width: 180px;
+  padding: 5px 0;
+  margin: 2px 0 0;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+}
+
+.dropdown-menu.show {
+  display: block;
+}
+
+.dropdown-item-checkbox {
+  display: block;
+  width: 140px;
+  padding: 6px 20px;
+  clear: both;
+  font-weight: normal;
+  line-height: 1.42857143;
+  color: #333;
+  white-space: nowrap;
+  cursor: pointer;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+.dropdown-item-checkbox:hover {
+  color: #262626;
+  text-decoration: none;
+  background-color: #f5f5f5;
+  width: 140px;
+}
+
+.dropdown-item-checkbox input[type="checkbox"] {
+  margin-right: 8px;
+  margin-left: 0;
+}
+
+.caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  vertical-align: middle;
+  border-top: 4px solid;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+
+/* Dropdown styling */
+.btn-group-partial {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-menu-partial {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  min-width: 180px;
+  padding: 5px 0;
+  margin: 2px 0 0;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+  list-style: none;
+}
+
+.dropdown-menu-partial li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dropdown-menu-partial.show {
+  display: block;
+}
+
+.dropdown-item-checkbox-partial {
+  display: block;
+  width: 140px;
+  padding: 6px 20px;
+  clear: both;
+  font-weight: normal;
+  line-height: 1.42857143;
+  color: #333;
+  white-space: nowrap;
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+.dropdown-item-checkbox-partial:hover {
+  color: #262626;
+  text-decoration: none;
+  background-color: #f5f5f5;
+  width: 140px;
+}
+
+.dropdown-item-checkbox-partial input[type="checkbox"] {
+  margin-right: 8px;
+  margin-left: 0;
+}
+
+.caret-partial {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  vertical-align: middle;
+  border-top: 4px solid;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+
+/* Pagination container - highest z-index */
+#pagination-container,
+#pagination-container-partial {
+  position: relative !important;
+  z-index: 10000 !important; /* ✅ Much higher than table elements */
+  background-color: #f5f5f5 !important;
+  margin-top: 15px !important;
+}
+
+#pagination,
+#pagination-partial {
+  position: relative !important;
+  z-index: 10001 !important;
+}
+
+/* Dropdown styling */
+#rowsPerPageSelect,
+#rowsPerPageSelect-partial {
+  -webkit-appearance: menulist !important;
+  -moz-appearance: menulist !important;
+  appearance: menulist !important;
+  background-color: white !important;
+  cursor: pointer !important;
+  position: relative !important;
+  z-index: 10002 !important;
+  border: 1px solid #ccc !important;
+}
+
+/* Dropdown options */
+#rowsPerPageSelect option,
+#rowsPerPageSelect-partial option {
+  background-color: white !important;
+  color: black !important;
+  padding: 5px !important;
+}
+
+/* CRITICAL: Ensure table container doesn't clip the dropdown */
+.table-container {
+  overflow-x: auto !important;
+  overflow-y: visible !important; /* ✅ Changed from hidden */
+  position: relative !important;
+  z-index: 1 !important; /* ✅ Lower than pagination */
+}
+
+/* Ensure table sticky elements don't overlap pagination */
+#bom-itemss-table thead,
+#p-items-table thead {
+  z-index: 5 !important; /* ✅ Lower than pagination */
+}
+
+#bom-itemss-table thead td,
+#p-items-table thead td {
+  z-index: 5 !important; /* ✅ Lower than pagination */
+}
+
+#bom-itemss-table tbody td[style*="position: sticky"],
+#p-items-table tbody td[style*="position: sticky"] {
+  z-index: 4 !important; /* ✅ Even lower */
+}
+
+.swal2-select-large {
+  font-size: 16px !important;
+  padding: 10px 15px !important;
+  width: 80% !important;
+  margin: 20px auto !important;
+  display: block !important;
+  text-align: center !important;
+  height: auto !important;
+  min-height: 45px !important;
+}
+
+.swal2-select-large option {
+  font-size: 15px !important;
+  padding: 8px !important;
+}
+
+/* ================================================================================================================= */
+
 #tab1 .table thead {
-  min-width: 8rem;
-  max-width: 8rem;
+  min-width: 9rem;
+  max-width: 9rem;
   position: sticky !important;
   top: 0;
   background-color: #fff;
-  z-index: 12;
+  z-index: 13;
   /* Ensures header stays on top */
 }
 
 #tab1 .table th,
 #tab1 .table td {
-  min-width: 8rem;
-  max-width: 8rem;
+  min-width: 9rem;
+  max-width: 9rem;
 }
 
-/* Delete */
+/* Action */
 #tab1 .table thead tr:nth-child(1) th:nth-child(1),
 #tab1 .table td:nth-child(1) {
   position: sticky;
   left: 0;
   background-color: #fff;
-  z-index: 11;
+  z-index: 12;
 }
 
 /* No */
 #tab1 .table thead tr:nth-child(1) th:nth-child(2),
 #tab1 .table td:nth-child(2) {
   position: sticky;
-  left: 150px;
+  left: 161.5px;
   background-color: #fff;
-  z-index: 9;
+  z-index: 11;
 }
 
 /* Type/symbol */
 #tab1 .table thead tr:nth-child(1) th:nth-child(3),
 #tab1 .table td:nth-child(3) {
   position: sticky;
-  left: 300px;
+  left: 323px;
   background-color: #fff;
-  z-index: 8;
+  z-index: 10;
 }
 
 /* Ordering Code */
 #tab1 .table thead tr:nth-child(1) th:nth-child(4),
 #tab1 .table td:nth-child(4) {
   position: sticky;
-  left: 450px;
+  left: 484px;
   background-color: #fff;
-  z-index: 7;
+  z-index: 9;
 }
 
 /* Description */
 #tab1 .table thead tr:nth-child(1) th:nth-child(5),
 #tab1 .table td:nth-child(5) {
   position: sticky;
-  left: 600px;
+  left: 645px;
+  background-color: #fff;
+  z-index: 8;
+}
+
+/* Ampacity */
+#tab1 .table thead tr:nth-child(1) th:nth-child(6),
+#tab1 .table td:nth-child(6) {
+  position: sticky;
+  left: 806px;
+  background-color: #fff;
+  z-index: 7;
+}
+
+/* Wire Size */
+#tab1 .table thead tr:nth-child(1) th:nth-child(7),
+#tab1 .table td:nth-child(7) {
+  position: sticky;
+  left: 967px;
   background-color: #fff;
   z-index: 6;
 }
 
-/* Brand */
-#tab1 .table thead tr:nth-child(1) th:nth-child(6),
-#tab1 .table td:nth-child(6) {
-  position: sticky;
-  left: 750px;
-  background-color: #fff;
-  z-index: 5;
-}
-
-/* Ordering Unit */
-#tab1 .table thead tr:nth-child(1) th:nth-child(7),
-#tab1 .table td:nth-child(7) {
-  position: sticky;
-  left: 900px;
-  background-color: #fff;
-  z-index: 4;
-}
-
-/* Item # */
+/* Selection */
 #tab1 .table thead tr:nth-child(1) th:nth-child(8),
 #tab1 .table td:nth-child(8) {
   position: sticky;
-  left: 1050px;
-  background-color: #fff;
+  left: 1129px;
+  /* background-color: #fff; */
+  z-index: 5;
+}
+
+/* Lugs */
+#tab1 .table thead tr:nth-child(1) th:nth-child(9),
+#tab1 .table td:nth-child(9) {
+  position: sticky;
+  left: 1290px;
+  /* background-color: #fff; */
+  z-index: 4;
+}
+
+/* Ground */
+#tab1 .table thead tr:nth-child(1) th:nth-child(10),
+#tab1 .table td:nth-child(10) {
+  position: sticky;
+  left: 1451.5px;
+  /* background-color: #fff; */
+  z-index: 3;
+}
+
+/* Ordering Unit */
+#tab1 .table thead tr:nth-child(1) th:nth-child(11),
+#tab1 .table td:nth-child(11) {
+  position: sticky;
+  left: 1612.5px;
+  /* background-color: #fff; */
+  z-index: 2;
+}
+
+/* Item # */
+#tab1 .table thead tr:nth-child(1) th:nth-child(12),
+#tab1 .table td:nth-child(12) {
+  position: sticky;
+  left: 1774px;
+  /* background-color: #fff; */
   z-index: 1;
-  border-right: 5px solid #8c8c8c !important;
+  /* border-right: 5px solid #8c8c8c !important; */
 }
 
 /* QTY */
-#tab1 #final-items-table thead tr:nth-child() th:nth-child(8) {
+#tab1 #bom-itemss-table thead tr:nth-child() th:nth-child(12) {
   position: sticky;
-  left: 1050px;
-  background-color: #fff;
+  left: 1774px;
+  /* background-color: #fff; */
   z-index: 1;
-  border-right: 5px solid #8c8c8c !important;
+  /* border-right: 5px solid #8c8c8c !important; */
 }
 
 /* Total */
-#tab1 #final-items-table thead tr:nth-child(2) th:nth-child(8) {
+#tab1 #bom-itemss-table thead tr:nth-child(2) th:nth-child(12) {
   position: sticky;
-  left: 1050px;
-  background-color: #fff;
+  left: 1774px;
+  /* background-color: #fff; */
   z-index: 1;
-  border-right: 5px solid #8c8c8c !important;
+  /* border-right: 5px solid #8c8c8c !important; */
 }
 
 /* ================================================================================================================= */
 
-/* ================================================================================================================= */
-
-/* partial-items-table */
 #tab2 .table thead {
+  min-width: 9rem;
+  max-width: 9rem;
   position: sticky !important;
   top: 0;
-  z-index: 9;
-  border-top: 1px;
+  background-color: #fff;
+  z-index: 15;
   /* Ensures header stays on top */
 }
 
 #tab2 .table th,
 #tab2 .table td {
+  min-width: 9rem;
+  max-width: 9rem;
 }
 
-/* No. */
+/* Action */
 #tab2 .table thead tr:nth-child(1) th:nth-child(1),
 #tab2 .table td:nth-child(1) {
-  min-width: 20px;
-  max-width: 20px;
   position: sticky;
   left: 0;
   background-color: #fff;
-  z-index: 8;
+  z-index: 14;
 }
 
-/* Type */
+/* No */
 #tab2 .table thead tr:nth-child(1) th:nth-child(2),
 #tab2 .table td:nth-child(2) {
-  min-width: 40px;
-  max-width: 40px;
   position: sticky;
-  left: 60px;
+  left: 161.5px;
   background-color: #fff;
-  z-index: 7;
+  z-index: 13;
 }
 
-/* Model */
+/* Type/symbol */
 #tab2 .table thead tr:nth-child(1) th:nth-child(3),
 #tab2 .table td:nth-child(3) {
-  min-width: 70px;
-  max-width: 70px;
   position: sticky;
-  left: 130px;
+  left: 323px;
   background-color: #fff;
-  z-index: 6;
+  z-index: 12;
 }
 
 /* Ordering Code */
 #tab2 .table thead tr:nth-child(1) th:nth-child(4),
 #tab2 .table td:nth-child(4) {
-  min-width: 60px;
-  max-width: 60px;
   position: sticky;
-  left: 190px;
+  left: 484px;
   background-color: #fff;
-  z-index: 5;
+  z-index: 11;
 }
 
 /* Description */
 #tab2 .table thead tr:nth-child(1) th:nth-child(5),
 #tab2 .table td:nth-child(5) {
-  min-width: 100px;
-  max-width: 100px;
   position: sticky;
-  left: 390px;
-  background-color: #fff;
-  z-index: 4;
-}
-
-/* Brand */
-#tab2 .table thead tr:nth-child(1) th:nth-child(6),
-#tab2 .table td:nth-child(6) {
-  min-width: 70px;
-  max-width: 70px;
-  position: sticky;
-  left: 460px;
-  background-color: #fff;
-  z-index: 3;
-}
-
-/* Partial */
-#tab2 .table thead tr:nth-child(1) th:nth-child(7),
-#tab2 .table td:nth-child(7) {
-  min-width: 30px;
-  max-width: 30px;
-  position: sticky;
-  left: 490px;
-  background-color: #fff;
-  z-index: 2;
-}
-
-/* Remaining # */
-#tab2 .table thead tr:nth-child(1) th:nth-child(8),
-#tab2 .table td:nth-child(8) {
-  min-width: 30px;
-  max-width: 30px;
-  position: sticky;
-  left: 520px;
-  background-color: #fff;
-  z-index: 1;
-}
-
-/* Remarks # */
-#tab2 .table thead tr:nth-child(1) th:nth-child(9),
-#tab2 .table td:nth-child(9) {
-  min-width: 60px;
-  max-width: 60px;
-  position: sticky;
-  left: 580px;
-  background-color: #fff;
-  z-index: 1;
-}
-
-/* Item # */
-#tab2 .table thead tr:nth-child(1) th:nth-child(10),
-#tab2 .table td:nth-child(10) {
-  min-width: 30px;
-  max-width: 30px;
-  position: sticky;
-  left: 610px;
-  background-color: #fff;
-  z-index: 1;
-  border-right: 5px solid #8c8c8c !important;
-}
-
-/* QTY */
-
-#tab2 tbody td:nth-child(n + 11) {
-  min-width: 16px;
-  max-width: 16px;
-}
-
-/* ================================================================================================================= */
-
-#tab5 .table thead {
-  min-width: 8rem;
-  max-width: 8rem;
-  position: sticky !important;
-  top: 0;
-  background-color: #fff;
-  z-index: 12;
-  /* Ensures header stays on top */
-}
-
-#tab5 .table th,
-#tab5 .table td {
-  min-width: 8rem;
-  max-width: 8rem;
-}
-
-/* Delete */
-#tab5 .table thead tr:nth-child(1) th:nth-child(1),
-#tab5 .table td:nth-child(1) {
-  position: sticky;
-  left: 0;
-  background-color: #fff;
-  z-index: 11;
-}
-
-/* Checkbox */
-#tab5 .table thead tr:nth-child(1) th:nth-child(2),
-#tab5 .table td:nth-child(2) {
-  position: sticky;
-  left: 150px;
+  left: 646px;
   background-color: #fff;
   z-index: 10;
 }
 
-/* No */
-#tab5 .table thead tr:nth-child(1) th:nth-child(3),
-#tab5 .table td:nth-child(3) {
+/* Ampacity */
+#tab2 .table thead tr:nth-child(1) th:nth-child(6),
+#tab2 .table td:nth-child(6) {
   position: sticky;
-  left: 300px;
+  left: 807px;
   background-color: #fff;
   z-index: 9;
 }
 
-/* Type */
-#tab5 .table thead tr:nth-child(1) th:nth-child(4),
-#tab5 .table td:nth-child(4) {
+/* Wire Size */
+#tab2 .table thead tr:nth-child(1) th:nth-child(7),
+#tab2 .table td:nth-child(7) {
   position: sticky;
-  left: 450px;
+  left: 970px;
   background-color: #fff;
   z-index: 8;
 }
 
-/* Model */
-#tab5 .table thead tr:nth-child(1) th:nth-child(5),
-#tab5 .table td:nth-child(5) {
+/* Lugs */
+#tab2 .table thead tr:nth-child(1) th:nth-child(8),
+#tab2 .table td:nth-child(8) {
   position: sticky;
-  left: 600px;
+  left: 1132px;
   background-color: #fff;
   z-index: 7;
 }
 
-/* Ordering Code */
-#tab5 .table thead tr:nth-child(1) th:nth-child(6),
-#tab5 .table td:nth-child(6) {
+/* Grounds */
+#tab2 .table thead tr:nth-child(1) th:nth-child(9),
+#tab2 .table td:nth-child(9) {
   position: sticky;
-  left: 750px;
+  left: 1293px;
   background-color: #fff;
   z-index: 6;
 }
 
-/* Description */
-#tab5 .table thead tr:nth-child(1) th:nth-child(7),
-#tab5 .table td:nth-child(7) {
+/* Ordering Unit */
+#tab2 .table thead tr:nth-child(1) th:nth-child(10),
+#tab2 .table td:nth-child(10) {
   position: sticky;
-  left: 900px;
+  left: 1455px;
   background-color: #fff;
   z-index: 5;
 }
 
-/* Brand */
-#tab5 .table thead tr:nth-child(1) th:nth-child(8),
-#tab5 .table td:nth-child(8) {
+/* Partial */
+#tab2 .table thead tr:nth-child(1) th:nth-child(11),
+#tab2 .table td:nth-child(11) {
   position: sticky;
-  left: 1050px;
-  background-color: #fff;
+  left: 1615px;
+  /* background-color: #fff; */
   z-index: 4;
 }
 
-/* Partial */
-#tab5 .table thead tr:nth-child(1) th:nth-child(9),
-#tab5 .table td:nth-child(9) {
+/* Remaining */
+#tab2 .table thead tr:nth-child(1) th:nth-child(12),
+#tab2 .table td:nth-child(12) {
   position: sticky;
-  left: 1200px;
-  background-color: #fff;
+  left: 1776px;
+  /* background-color: #fff; */
   z-index: 3;
 }
 
-/* Lacking */
-#tab5 .table thead tr:nth-child(1) th:nth-child(10),
-#tab5 .table td:nth-child(10) {
+/* Remarks */
+#tab2 .table thead tr:nth-child(1) th:nth-child(13),
+#tab2 .table td:nth-child(13) {
   position: sticky;
-  left: 1350px;
-  background-color: #fff;
+  left: 1938px;
+  /* background-color: #fff; */
   z-index: 2;
 }
 
 /* Item # */
-#tab5 .table thead tr:nth-child(1) th:nth-child(11),
-#tab5 .table td:nth-child(11) {
+#tab2 .table thead tr:nth-child(1) th:nth-child(14),
+#tab2 .table td:nth-child(14) {
   position: sticky;
-  left: 1500px;
-  background-color: #fff;
+  left: 2097px;
+  /* background-color: #fff; */
   z-index: 1;
-  border-right: 5px solid #8c8c8c !important;
+  /* border-right: 5px solid #8c8c8c !important; */
 }
 
 /* QTY */
-#tab5 #final-items-table thead tr:nth-child() th:nth-child(11) {
+#tab2 #bom-itemss-table thead tr:nth-child() th:nth-child(14) {
   position: sticky;
-  left: 1500px;
-  background-color: #fff;
+  left: 2097px;
+  /* background-color: #fff; */
   z-index: 1;
-  border-right: 5px solid #8c8c8c !important;
+  /* border-right: 5px solid #8c8c8c !important; */
 }
 
 /* Total */
-#tab5 #final-items-table thead tr:nth-child(2) th:nth-child(11) {
+#tab2 #bom-itemss-table thead tr:nth-child(2) th:nth-child(14) {
   position: sticky;
-  left: 1500px;
-  background-color: #fff;
+  left: 2097px;
+  /* background-color: #fff; */
   z-index: 1;
-  border-right: 5px solid #8c8c8c !important;
+  /* border-right: 5px solid #8c8c8c !important; */
 }
 
 /* ======================================================================================================================================================== */

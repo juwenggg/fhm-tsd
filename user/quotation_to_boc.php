@@ -183,6 +183,9 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 </ul>
                                 <div class="tab-content">
                                     <div class="tab-pane active" id="tab1">
+                                        <div style="float: right; margin-bottom: .5rem;">
+                                            <input type="text" id="searchInput" placeholder="Search..." style="float:right; width: 20rem; padding: 6px 12px; border: 1px solid #ccc; border-radius: 4px;">
+                                        </div>
                                         <div style="float: left; margin-bottom: .5rem;">
                                             <button type="button" class="btn btn-default" id="display-all" style="display: none; border-top-left-radius: 4px; border-bottom-left-radius: 4px;">Display All</button>
                                             <div class="btn-group">
@@ -218,33 +221,35 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                 </ul>
                                             </div>
                                         </div>
-                                        <div class="table-container">
+                                        
+                                        <!-- Table Container -->
+                                        <div class="table-container" style="overflow-x: auto; overflow-y: visible; margin-bottom: 0;">
                                             <div id="final-items-table-div">
                                                 <table class="table table-bordered table-striped" style="width: 100%;" id="final-items-table">
                                                     <thead style="position: sticky; top: 0;">
                                                         <tr>
-                                                            <th rowspan="3" data-column="action"
+                                                            <th rowspan="3" data-column="action" onclick="sortTable(0)"
                                                                 style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
                                                                 Action</th>
-                                                            <th rowspan="3" data-column="no"
+                                                            <th rowspan="3" data-column="no" onclick="sortTable(1)"
                                                                 style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
                                                                 No.</th>
-                                                            <th rowspan="3" data-column="type"
+                                                            <th rowspan="3" data-column="type" onclick="sortTable(2)"
                                                                 style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
                                                                 Type</th>
-                                                            <th rowspan="3" data-column="model"
+                                                            <th rowspan="3" data-column="model" onclick="sortTable(3)"
                                                                 style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
                                                                 Model</th>
-                                                            <th rowspan="3" data-column="order-code"
+                                                            <th rowspan="3" data-column="order-code" onclick="sortTable(4)"
                                                                 style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
                                                                 Ordering Code</th>
-                                                            <th rowspan="3" data-column="description"
+                                                            <th rowspan="3" data-column="description" onclick="sortTable(5)"
                                                                 style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
                                                                 Description</th>
-                                                            <th rowspan="3" data-column="brand"
+                                                            <th rowspan="3" data-column="brand" onclick="sortTable(6)"
                                                                 style="font-size: .75rem; font-weight: bold; border-bottom: 5px solid #8c8c8c !important;">
                                                                 Brand</th>
-                                                            <th data-column="item" style="font-size: .75rem; font-weight: bold; border-right: 5px solid #8c8c8c !important;">Item #</th>
+                                                            <th data-column="item" onclick="sortTable(7)" style="font-size: .75rem; font-weight: bold; border-right: 5px solid #8c8c8c !important;">Item #</th>
                                                         </tr>
                                                         <tr>
                                                             <th data-column="quantity" style="font-size: .75rem; font-weight: bold; background-color: #fff; z-index: 1; border-right: 5px solid #8c8c8c !important;">QTY</th>
@@ -255,12 +260,39 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 Total</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody>
+                                                    <tbody id="final-items-table-body">
                                                         <!-- Items will be populated here via AJAX -->
                                                     </tbody>
                                                 </table>
                                             </div>
                                         </div>
+                                        
+                                        <!-- Pagination OUTSIDE table-container to prevent clipping -->
+                                        <div id="pagination-container" style="display: none;">
+                                            <div id="pagination" style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding: 10px; background-color: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; clear: both;">
+                                                <div style="display: flex; align-items: center; gap: 10px;">
+                                                    <button onclick="changePage(-1)" class="btn btn-default" style="min-width: 80px;">Previous</button>
+                                                    <span id="pageInfo" style="margin: 0 15px; white-space: nowrap; font-weight: 500;"></span>
+                                                    <button onclick="changePage(1)" class="btn btn-default" style="min-width: 80px;">Next</button>
+                                                </div>
+                                                
+                                                <div style="display: flex; align-items: center; gap: 10px;">
+                                                    <label for="rowsPerPageSelect" style="margin: 0; white-space: nowrap; font-weight: 500;">Rows per page:</label>
+                                                    <select id="rowsPerPageSelect" class="form-control" style="width: 80px; height: 34px; padding: 6px 12px; font-size: 14px; cursor: pointer; display: inline-block;">
+                                                        <option value="5">5</option>
+                                                        <option value="10" selected>10</option>
+                                                        <option value="25">25</option>
+                                                        <option value="50">50</option>
+                                                        <option value="100">100</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- <div id="pagination">
+                                            <button onclick="changePage(-1)">Previous</button>
+                                            <span id="pageInfo"></span>
+                                            <button onclick="changePage(1)">Next</button>
+                                        </div> -->
                                     </div>
                                     <div class="tab-pane" id="tab5">
                                         <div style="float: right; margin-bottom: .5rem;">
@@ -884,10 +916,182 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
             
     <!-- JQUERY CODES -->
         <script>
+            
+            let currentPage = 1;
+            let rowsPerPage = 5; // Number of rows per page (now variable)
+            let allTableRows = []; // Array to store actual DOM row elements
+            let isRowProcessingInitialized = false; // Flag to track if we've initialized row processing
+            let dropdownInitialized = false; // Flag to prevent multiple initializations
+
+            // Initialize table data from HTML - store the actual row elements
+            document.addEventListener('DOMContentLoaded', () => {
+                const tableBody = document.getElementById('final-items-table-body');
+                allTableRows = Array.from(tableBody.children);
+                renderTable();
+                
+                // Add event listener for rows per page dropdown
+                setupRowsPerPageDropdown();
+            });
+
+            // Function to setup rows per page dropdown - simplified and more reliable
+            function setupRowsPerPageDropdown() {
+                // Only initialize once unless forced
+                if (dropdownInitialized) {
+                    return;
+                }
+                
+                const rowsPerPageSelect = document.getElementById('rowsPerPageSelect');
+                if (!rowsPerPageSelect) {
+                    console.error('rowsPerPageSelect element not found');
+                    return;
+                }
+                
+                // Simple direct event listener
+                rowsPerPageSelect.onchange = function() {
+                    const newValue = parseInt(this.value);
+                    if (!isNaN(newValue) && newValue > 0) {
+                        rowsPerPage = newValue;
+                        currentPage = 1;
+                        console.log('Rows per page changed to:', rowsPerPage);
+                        renderTable();
+                    }
+                };
+                
+                dropdownInitialized = true;
+                console.log('Dropdown initialized successfully');
+            }
+
+            // Force re-initialization of dropdown (call this if needed)
+            function reinitializeDropdown() {
+                dropdownInitialized = false;
+                setupRowsPerPageDropdown();
+            }
+
+            // Helper function to get cell value (handles inputs, textareas, and text content)
+            function getCellValue(cell) {
+                const input = cell.querySelector('input');
+                const textarea = cell.querySelector('textarea');
+                
+                if (input) {
+                    return input.value || '';
+                } else if (textarea) {
+                    return textarea.value || '';
+                } else {
+                    return cell.textContent || '';
+                }
+            }
+
+            // Search function
+            document.getElementById('searchInput').addEventListener('keyup', function() {
+                currentPage = 1; // Reset to first page on search
+                renderTable();
+            });
+
+            // Sort function
+            function sortTable(columnIndex) {
+                // Get current sort direction by checking first two rows
+                let isAscending = true;
+                if (allTableRows.length > 1) {
+                    const val1 = getCellValue(allTableRows[0].children[columnIndex]).trim();
+                    const val2 = getCellValue(allTableRows[1].children[columnIndex]).trim();
+                    isAscending = val1 <= val2;
+                }
+                
+                allTableRows.sort((rowA, rowB) => {
+                    const valA = getCellValue(rowA.children[columnIndex]).trim();
+                    const valB = getCellValue(rowB.children[columnIndex]).trim();
+                    
+                    // Try to parse as numbers
+                    const numA = parseFloat(valA);
+                    const numB = parseFloat(valB);
+                    
+                    if (!isNaN(numA) && !isNaN(numB)) {
+                        return isAscending ? numB - numA : numA - numB;
+                    } else {
+                        if (isAscending) {
+                            return valB.localeCompare(valA);
+                        } else {
+                            return valA.localeCompare(valB);
+                        }
+                    }
+                });
+                
+                currentPage = 1; // Reset to first page on sort
+                renderTable();
+            }
+
+            // Pagination function
+            function changePage(direction) {
+                const searchInput = document.getElementById('searchInput').value.toLowerCase();
+                const filteredRows = allTableRows.filter(row => {
+                    const rowText = Array.from(row.children).map(cell => getCellValue(cell)).join(' ').toLowerCase();
+                    return rowText.includes(searchInput);
+                });
+                
+                const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+                currentPage += direction;
+                if (currentPage < 1) currentPage = 1;
+                if (currentPage > totalPages) currentPage = totalPages;
+                renderTable();
+            }
+
+            // Render table based on current state (search, sort, pagination)
+            function renderTable() {
+                const searchInput = document.getElementById('searchInput').value.toLowerCase();
+                
+                // Filter rows based on search
+                const filteredRows = allTableRows.filter(row => {
+                    const rowText = Array.from(row.children).map(cell => getCellValue(cell)).join(' ').toLowerCase();
+                    return rowText.includes(searchInput);
+                });
+
+                const startIndex = (currentPage - 1) * rowsPerPage;
+                const endIndex = startIndex + rowsPerPage;
+                const paginatedRows = filteredRows.slice(startIndex, endIndex);
+
+                const tableBody = document.getElementById('final-items-table-body');
+                tableBody.innerHTML = '';
+                
+                // Append the actual DOM elements (preserves all styling, inputs, and event handlers)
+                paginatedRows.forEach(row => {
+                    tableBody.appendChild(row);
+                });
+
+                // Update pagination info
+                const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+                const totalRows = filteredRows.length;
+                const startRow = filteredRows.length > 0 ? startIndex + 1 : 0;
+                const endRow = Math.min(endIndex, totalRows);
+                
+                document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages || 1}`;
+                
+                // Update the showing info
+                const showingInfo = document.getElementById('showingInfo');
+                if (showingInfo) {
+                    showingInfo.textContent = `Showing ${startRow} to ${endRow} of ${totalRows} entries`;
+                }
+                
+                // Re-apply row formatting if jQuery processing has been initialized
+                if (isRowProcessingInitialized && typeof window.applyRowFormatting === 'function') {
+                    window.applyRowFormatting();
+                }
+                
+                // Ensure dropdown value is set correctly
+                const rowsPerPageSelect = document.getElementById('rowsPerPageSelect');
+                if (rowsPerPageSelect && rowsPerPageSelect.value != rowsPerPage) {
+                    rowsPerPageSelect.value = rowsPerPage;
+                }
+            }
+
+            // This function will be called by your jQuery code to signal that row processing is ready
+            window.initializeRowProcessing = function() {
+                isRowProcessingInitialized = true;
+            };
+
             $(document).ready(function() {
 
                 let handler = "./tsd/handler/handler.php";
-
+                
                 var originalFormState = {};
                 toDeleteDrafts = [];
 
@@ -2706,6 +2910,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                 $('#text_so_number').change(function() {
                     let so_number = $(this).val();
 
+                    $('#pagination-container').show();
                     $('#display-all').show();
                     $('#display').show();
 
@@ -2995,6 +3200,12 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                 tbody.append(rowHtml);
                             });
 
+                            allTableRows = Array.from(document.getElementById('final-items-table-body').children);
+                            currentPage = 1;
+                            renderTable();
+
+                            // setupRowsPerPageDropdown();
+
                             showAllControllableColumns();
 
                             // ====================================================================================================================================================
@@ -3238,397 +3449,445 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                         $('body').append(descriptionListHtml);
                                     }
 
-                                    // Make specific columns editable for final-items-table
-                                    $('#final-items-table tbody tr').each(function () {
-                                        var $row = $(this);
-                                        var currentStatus = $row.data('current-status'); // Get the current_status from data attribute
-                                        var remaining = $row.data('orig-remaining');
-                                        var remainingStatus = (remaining === 0);
-                                        var withRemaining = (currentStatus === 3 && remaining > 0);
-                                        
-                                        // Select only Type, Model, Description, and Brand columns
-                                        var editableColumns = [2, 3, 4, 5, 6]; // Column indices (0-based)
+                                    window.applyRowFormatting = function() {
+                                        // Make specific columns editable for final-items-table
+                                        $('#final-items-table tbody tr').each(function () {
+                                            var $row = $(this);
+                                            var currentStatus = $row.data('current-status'); // Get the current_status from data attribute
+                                            var remaining = $row.data('orig-remaining');
+                                            var remainingStatus = (remaining === 0);
+                                            var withRemaining = (currentStatus === 3 && remaining > 0);
+                                            
+                                            // Select only Type, Model, Description, and Brand columns
+                                            var editableColumns = [2, 3, 4, 5, 6]; // Column indices (0-based)
 
-                                        var isEditable = (currentStatus === 0 || currentStatus === 5 || currentStatus === 6 || withRemaining);
+                                            var isEditable = (currentStatus === 0 || currentStatus === 5 || currentStatus === 6 || withRemaining);
 
-                                        $(this).find('td').each(function (index) {
-                                            // Check if this is an editable column AND current_status is 0 and 3
-                                            if (editableColumns.includes(index)) {
-                                                if (isEditable) {
-                                                    var currentText = $(this).text().trim();
+                                            $(this).find('td').each(function (index) {
 
-                                                    // Handle Type column (index 3)
-                                                    if (index === 2) { // Type column
-                                                        $(this).html(`
-                                                        <input type="text" value="${currentText}" 
-                                                            class="form-control" 
-                                                            list="type-list"
-                                                            style="width: 100%;
-                                                            background: transparent;
-                                                            border: none;
-                                                            -webkit-box-shadow: none;
-                                                            -moz-box-shadow: none;
-                                                            text-align: center;"
-                                                        >
-                                                    `);
-                                                    } else if (index === 6) { // Brand column
-                                                        $(this).html(`
-                                                        <input type="text" value="${currentText}" 
-                                                            class="form-control" 
-                                                            list="brand-list"
-                                                            style="width: 100%;
-                                                            background: transparent;
-                                                            border: none;
-                                                            -webkit-box-shadow: none;
-                                                            -moz-box-shadow: none;
-                                                            text-align: center;"
-                                                        >
-                                                    `);
-                                                    } else if (index === 3) { // Model column
-                                                        $(this).html(`
-                                                        <input type="text" value="${currentText}"
-                                                            class="form-control"
-                                                            list="model-list"
-                                                            style="width: 100%;
-                                                            background: transparent;
-                                                            border: none;
-                                                            -webkit-box-shadow: none;
-                                                            -moz-box-shadow: none;
-                                                            text-align: center;"
-                                                        >
-                                                    `);
-                                                    } else if (index === 4) { // Order Code column
-                                                        $(this).html(`
-                                                        <textarea
-                                                            class="form-control finalOrdCode"
-                                                            id=""
-                                                            style=" width: 100%; background: transparent; border: none; box-shadow: none; text-align: center;"
-                                                            rows="3"
-                                                        >${currentText}</textarea>
-                                                    `);
-                                                    } else if (index === 5) { // Description column
-                                                        var descriptions = currentText.split('- ').filter(Boolean);
-                                                        var descriptionHtml = '';
-                                                        descriptions.forEach(description => {
-                                                            descriptionHtml += `
-                                                                <div class="original-description-wrapper" style="display: flex; align-items: center; margin-bottom: 5px;">
-                                                                    <textarea
-                                                                        class="form-control original-description"
-                                                                        id="original-description"
-                                                                        style=" width: 100%; background: transparent; border: none; box-shadow: none;"
-                                                                        title="Left click on the mouse then press enter to add a new description"
-                                                                        rows="3"
-                                                                        readonly
-                                                                    >${description}</textarea>
+                                                if ($(this).find('input, textarea').length > 0) {
+                                                    return;
+                                                }
 
-                                                                    <span class="remove-current-description-btn" style="cursor: pointer; margin-left: 10px; display: none;">
-                                                                        <i class="fas fa-minus-circle text-danger"></i>
-                                                                    </span>
-                                                                    
-                                                                </div>
-                                                            `;
-                                                        });
-                                                        $(this).html(`
-                                                            <div class="description-container">
-                                                                <div class="original-description-wrapper">
-                                                                    ${descriptionHtml}
-                                                                </div>
-                                                                <div class="additional-descriptions-wrapper">
-                                                                    <!-- Additional description fields will be added here -->
-                                                                </div>
-                                                            </div>
+                                                // Check if this is an editable column AND current_status is 0 and 3
+                                                if (editableColumns.includes(index)) {
+                                                    if (isEditable) {
+                                                        var currentText = $(this).text().trim();
+
+                                                        // Handle Type column (index 3)
+                                                        if (index === 2) { // Type column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                list="type-list"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                            >
                                                         `);
-                                                    
-                                                    } else {
-                                                        // For other editable columns
-                                                        $(this).html(`
-                                                        <input type="text" value="${currentText}" 
-                                                            class="form-control" 
-                                                            style="width: 100%;
-                                                            background: transparent;
-                                                            border: none;
-                                                            -webkit-box-shadow: none;
-                                                            -moz-box-shadow: none;
-                                                            text-align: center;"
-                                                        >
-                                                    `);
-                                                    }
-                                                }
-                                            }
-                                            // If current_status is not 0 or 3, keep cells as non-editable (just text)
-                                            else if (editableColumns.includes(index)) {
-                                                if (!isEditable) {
-                                                    // Make sure the cell stays as plain text and is not editable
-                                                    $(this).attr('contenteditable', 'false');
-                                                    $(this).css({
-                                                        'cursor': 'not-allowed'
-                                                        // 'background-color': '#83d9f5ff',
-                                                    });
-                                                    $(this).prop('title', 'Unable to edit this row, it is pending for checking and approval.');
+                                                        } else if (index === 6) { // Brand column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                list="brand-list"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                            >
+                                                        `);
+                                                        } else if (index === 3) { // Model column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}"
+                                                                class="form-control"
+                                                                list="model-list"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                            >
+                                                        `);
+                                                        } else if (index === 4) { // Order Code column
+                                                            $(this).html(`
+                                                            <textarea
+                                                                class="form-control finalOrdCode"
+                                                                id=""
+                                                                style=" width: 100%; background: transparent; border: none; box-shadow: none; text-align: center;"
+                                                                rows="3"
+                                                            >${currentText}</textarea>
+                                                        `);
+                                                        } else if (index === 5) { // Description column
+                                                            var descriptions = currentText.split('- ').filter(Boolean);
+                                                            var descriptionHtml = '';
+                                                            descriptions.forEach(description => {
+                                                                descriptionHtml += `
+                                                                    <div class="original-description-wrapper" style="display: flex; align-items: center; margin-bottom: 5px;">
+                                                                        <textarea
+                                                                            class="form-control original-description"
+                                                                            id="original-description"
+                                                                            style=" width: 100%; background: transparent; border: none; box-shadow: none;"
+                                                                            title="Left click on the mouse then press enter to add a new description"
+                                                                            rows="3"
+                                                                            readonly
+                                                                        >${description}</textarea>
 
-                                                    var currentText = $(this).text().trim();
-
-                                                    // Handle Type column (index 3)
-                                                    if (index === 2) { // Type column
-                                                        $(this).html(`
-                                                        <input type="text" value="${currentText}" 
-                                                            class="form-control" 
-                                                            list="type-list"
-                                                            style="width: 100%;
-                                                            background: transparent;
-                                                            border: none;
-                                                            -webkit-box-shadow: none;
-                                                            -moz-box-shadow: none;
-                                                            text-align: center;"
-                                                            readonly
-                                                            disabled
-                                                        >
-                                                    `);
-                                                    } else if (index === 6) { // Brand column
-                                                        $(this).html(`
-                                                        <input type="text" value="${currentText}" 
-                                                            class="form-control" 
-                                                            list="brand-list"
-                                                            style="width: 100%;
-                                                            background: transparent;
-                                                            border: none;
-                                                            -webkit-box-shadow: none;
-                                                            -moz-box-shadow: none;
-                                                            text-align: center;"
-                                                            readonly
-                                                            disabled
-                                                        >
-                                                    `);
-
-                                                    } else if (index === 3) { // Model column
-                                                        $(this).html(`
-                                                        <input type="text" value="${currentText}"
-                                                            class="form-control"
-                                                            list="model-list"
-                                                            style="width: 100%;
-                                                            background: transparent;
-                                                            border: none;
-                                                            -webkit-box-shadow: none;
-                                                            -moz-box-shadow: none;
-                                                            text-align: center;"
-                                                            readonly
-                                                            disabled
-                                                        >
-                                                    `);
-                                                    } else if (index === 4) { // Order Code column
-                                                        $(this).html(`
-                                                        <textarea
-                                                            class="form-control finalOrdCode"
-                                                            id=""
-                                                            style=" width: 100%; background: transparent; border: none; box-shadow: none; text-align: center;"
-                                                            rows="5"
-                                                            readonly
-                                                            disabled
-                                                        >${currentText}</textarea>
-                                                    `);
-
-                                                    } else if (index === 5) { // Description column
-                                                        var descriptions = currentText.split('- ').filter(Boolean);
-                                                        var descriptionHtml = '';
-                                                        descriptions.forEach(description => {
-                                                            descriptionHtml += `
-                                                                <div class="original-description-wrapper" style="display: flex; align-items: center; margin-bottom: 5px;">
-                                                                    <textarea
-                                                                        class="form-control original-description"
-                                                                        id="original-description"
-                                                                        style=" width: 100%; background: transparent; border: none; box-shadow: none;"
-                                                                        title="Left click on the mouse then press enter to add a new description"
-                                                                        rows="3"
-                                                                        readonly
-                                                                    >${description}</textarea>
-                                                                    
+                                                                        <span class="remove-current-description-btn" style="cursor: pointer; margin-left: 10px; display: none;">
+                                                                            <i class="fas fa-minus-circle text-danger"></i>
+                                                                        </span>
+                                                                        
+                                                                    </div>
+                                                                `;
+                                                            });
+                                                            $(this).html(`
+                                                                <div class="description-container">
+                                                                    <div class="original-description-wrapper">
+                                                                        ${descriptionHtml}
+                                                                    </div>
+                                                                    <div class="additional-descriptions-wrapper">
+                                                                        <!-- Additional description fields will be added here -->
+                                                                    </div>
                                                                 </div>
-                                                            `;
-                                                        });
-                                                    
-                                                    } else {
-                                                        // For other editable columns
-                                                        $(this).html(`
-                                                        <input type="text" value="${currentText}" 
-                                                            class="form-control" 
-                                                            style="width: 100%;
-                                                            background: transparent;
-                                                            border: none;
-                                                            -webkit-box-shadow: none;
-                                                            -moz-box-shadow: none;
-                                                            text-align: center;"
-                                                            readonly
-                                                            disabled
-                                                        >
-                                                    `);
+                                                            `);
+                                                        
+                                                        } else {
+                                                            // For other editable columns
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                            >
+                                                        `);
+                                                        }
                                                     }
                                                 }
-                                            }
+                                                // If current_status is not 0 or 3, keep cells as non-editable (just text)
+                                                else if (editableColumns.includes(index)) {
+                                                    if (!isEditable) {
+                                                        // Make sure the cell stays as plain text and is not editable
+                                                        $(this).attr('contenteditable', 'false');
+                                                        $(this).css({
+                                                            'cursor': 'not-allowed'
+                                                            // 'background-color': '#83d9f5ff',
+                                                        });
+                                                        $(this).prop('title', 'Unable to edit this row, it is pending for checking and approval.');
 
-                                            // Make cells from column 9 onwards editable (quantity columns) ONLY if current_status is 0
-                                            if (index >= 8) {
-                                                if (isEditable) {
-                                                    var currentText = $(this).text().trim();
+                                                        var currentText = $(this).text().trim();
+
+                                                        // Handle Type column (index 3)
+                                                        if (index === 2) { // Type column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                list="type-list"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                                readonly
+                                                                disabled
+                                                            >
+                                                        `);
+                                                        } else if (index === 6) { // Brand column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                list="brand-list"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                                readonly
+                                                                disabled
+                                                            >
+                                                        `);
+
+                                                        } else if (index === 3) { // Model column
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}"
+                                                                class="form-control"
+                                                                list="model-list"
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                                readonly
+                                                                disabled
+                                                            >
+                                                        `);
+                                                        } else if (index === 4) { // Order Code column
+                                                            $(this).html(`
+                                                            <textarea
+                                                                class="form-control finalOrdCode"
+                                                                id=""
+                                                                style=" width: 100%; background: transparent; border: none; box-shadow: none; text-align: center;"
+                                                                rows="5"
+                                                                readonly
+                                                                disabled
+                                                            >${currentText}</textarea>
+                                                        `);
+
+                                                        } else if (index === 5) { // Description column
+                                                            var descriptions = currentText.split('- ').filter(Boolean);
+                                                            var descriptionHtml = '';
+                                                            descriptions.forEach(description => {
+                                                                descriptionHtml += `
+                                                                    <div class="original-description-wrapper" style="display: flex; align-items: center; margin-bottom: 5px;">
+                                                                        <textarea
+                                                                            class="form-control original-description"
+                                                                            id="original-description"
+                                                                            style=" width: 100%; background: transparent; border: none; box-shadow: none;"
+                                                                            title="Left click on the mouse then press enter to add a new description"
+                                                                            rows="3"
+                                                                            readonly
+                                                                        >${description}</textarea>
+                                                                        
+                                                                    </div>
+                                                                `;
+                                                            });
+                                                        
+                                                        } else {
+                                                            // For other editable columns
+                                                            $(this).html(`
+                                                            <input type="text" value="${currentText}" 
+                                                                class="form-control" 
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                                readonly
+                                                                disabled
+                                                            >
+                                                        `);
+                                                        }
+                                                    }
+                                                }
+
+                                                // Make cells from column 9 onwards editable (quantity columns) ONLY if current_status is 0
+                                                if (index >= 8) {
+                                                    if (isEditable) {
+                                                        var currentText = $(this).text().trim();
+                                                            $(this).html(`
+                                                            <input type="number" 
+                                                                id="item-qty"
+                                                                value="${currentText == 0 ? '' : currentText}" 
+                                                                class="form-control quantity-input" 
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;"
+                                                                min="0"
+                                                                data-original="${currentText}"
+                                                            >
+                                                        `);
+                                                    }
+                                                }
+                                                // If current_status is not 0, make quantity columns read-only
+                                                else if (index >= 8) {
+                                                    if (!isEditable) {
+                                                        var currentText = $(this).text().trim();
                                                         $(this).html(`
-                                                        <input type="number" 
-                                                            id="item-qty"
-                                                            value="${currentText == 0 ? '' : currentText}" 
-                                                            class="form-control quantity-input" 
-                                                            style="width: 100%;
-                                                            background: transparent;
-                                                            border: none;
-                                                            -webkit-box-shadow: none;
-                                                            -moz-box-shadow: none;
-                                                            text-align: center;"
-                                                            min="0"
-                                                            data-original="${currentText}"
-                                                        >
-                                                    `);
+                                                            <input type="number" 
+                                                                value="${currentText == 0 ? '' : currentText}" 
+                                                                class="form-control" 
+                                                                style="width: 100%;
+                                                                background: transparent;
+                                                                border: none;
+                                                                -webkit-box-shadow: none;
+                                                                -moz-box-shadow: none;
+                                                                text-align: center;
+                                                                color: #666;
+                                                                cursor: not-allowed;"
+                                                                readonly
+                                                                disabled
+                                                            >
+                                                        `);
+                                                    }
                                                 }
-                                            }
-                                            // If current_status is not 0, make quantity columns read-only
-                                            else if (index >= 8) {
-                                                if (!isEditable) {
-                                                    var currentText = $(this).text().trim();
-                                                    $(this).html(`
-                                                        <input type="number" 
-                                                            value="${currentText == 0 ? '' : currentText}" 
-                                                            class="form-control" 
-                                                            style="width: 100%;
-                                                            background: transparent;
-                                                            border: none;
-                                                            -webkit-box-shadow: none;
-                                                            -moz-box-shadow: none;
-                                                            text-align: center;
-                                                            color: #666;
-                                                            cursor: not-allowed;"
-                                                            readonly
-                                                            disabled
-                                                        >
-                                                    `);
+                                            });
+
+                                            var $noColumn = $row.find('td:nth-child(0)');
+                                            
+                                            // Add keypress event for special character prevention
+                                            $(this).find('input.quantity-input').on('keypress', function (e) {
+                                                var char = String.fromCharCode(e.which);
+                                                if (char === '+' || char === '-') {
+                                                    e.preventDefault(); // Prevent the character from being entered
+                                                    Swal.fire({
+                                                        title: 'Invalid Quantity!',
+                                                        text: 'Value cannot contain special characters like - or +',
+                                                        icon: 'info',
+                                                        confirmButtonText: 'OK'
+                                                    });
+                                                    return false;
                                                 }
-                                            }
-                                        });
+                                            });
 
-                                        var $noColumn = $row.find('td:nth-child(0)');
-                                        
-                                        // Add keypress event for special character prevention
-                                        $(this).find('input.quantity-input').on('keypress', function (e) {
-                                            var char = String.fromCharCode(e.which);
-                                            if (char === '+' || char === '-') {
-                                                e.preventDefault(); // Prevent the character from being entered
-                                                Swal.fire({
-                                                    title: 'Invalid Quantity!',
-                                                    text: 'Value cannot contain special characters like - or +',
-                                                    icon: 'info',
-                                                    confirmButtonText: 'OK'
-                                                });
-                                                return false;
-                                            }
-                                        });
-
-                                        // Add keydown event to trigger validation on Enter key
-                                        // $(this).find('input.quantity-input').on('keydown', function (e) {
-                                        //     if (e.which === 13 || e.keyCode === 13) { // Enter key
-                                        //         e.preventDefault(); // Prevent default Enter behavior
-                                                
-                                        //         var $input = $(this);
-                                        //         var initialValue = $input.data('original');
-                                        //         var currentValue = $input.val();
-                                                
-                                        //         // Get the column index
-                                        //         var columnIndex = $input.closest('td').index();
-                                        //         var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
-                                        //         var qtyText = secondRowHeaders.eq(columnIndex).text().trim();
-
-                                        //         // Only validate if there's a value entered
-                                        //         if (currentValue.trim() !== '') {
-                                        //             var numericValue = parseInt(currentValue);
+                                            // Add keydown event to trigger validation on Enter key
+                                            // $(this).find('input.quantity-input').on('keydown', function (e) {
+                                            //     if (e.which === 13 || e.keyCode === 13) { // Enter key
+                                            //         e.preventDefault(); // Prevent default Enter behavior
                                                     
-                                        //             // Check for special characters (backup check)
-                                        //             if (/[+-]/.test(currentValue)) {
-                                        //                 Swal.fire({
-                                        //                     title: 'Invalid Quantity!',
-                                        //                     text: 'Value cannot contain special characters like - or +',
-                                        //                     icon: 'info',
-                                        //                     confirmButtonText: 'OK'
-                                        //                 });
-                                        //                 $input.val(initialValue);
-                                        //                 return;
-                                        //             }
+                                            //         var $input = $(this);
+                                            //         var initialValue = $input.data('original');
+                                            //         var currentValue = $input.val();
+                                                    
+                                            //         // Get the column index
+                                            //         var columnIndex = $input.closest('td').index();
+                                            //         var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
+                                            //         var qtyText = secondRowHeaders.eq(columnIndex).text().trim();
 
-                                        //             // Check divisibility
-                                        //             if (!isNaN(numericValue) && numericValue % parseInt(qtyText) !== 0) {
-                                        //                 Swal.fire({
-                                        //                     title: 'Invalid Quantity!',
-                                        //                     text: 'Value must be divisible by ' + qtyText,
-                                        //                     icon: 'info',
-                                        //                     confirmButtonText: 'OK'
-                                        //                 });
-                                        //                 $input.val(initialValue);
-                                        //             }
-                                        //         }
-                                        //     }
-                                        // });
+                                            //         // Only validate if there's a value entered
+                                            //         if (currentValue.trim() !== '') {
+                                            //             var numericValue = parseInt(currentValue);
+                                                        
+                                            //             // Check for special characters (backup check)
+                                            //             if (/[+-]/.test(currentValue)) {
+                                            //                 Swal.fire({
+                                            //                     title: 'Invalid Quantity!',
+                                            //                     text: 'Value cannot contain special characters like - or +',
+                                            //                     icon: 'info',
+                                            //                     confirmButtonText: 'OK'
+                                            //                 });
+                                            //                 $input.val(initialValue);
+                                            //                 return;
+                                            //             }
 
-                                        // $(this).find('input.quantity-input').on('blur', function () {
-                                        //     var $input = $(this);
-                                        //     var initialValue = $input.data('original');
-                                        //     var currentValue = $input.val();
-                                            
-                                        //     // Get the column index
-                                        //     var columnIndex = $(this).closest('td').index();
-                                            
-                                        //     var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
+                                            //             // Check divisibility
+                                            //             if (!isNaN(numericValue) && numericValue % parseInt(qtyText) !== 0) {
+                                            //                 Swal.fire({
+                                            //                     title: 'Invalid Quantity!',
+                                            //                     text: 'Value must be divisible by ' + qtyText,
+                                            //                     icon: 'info',
+                                            //                     confirmButtonText: 'OK'
+                                            //                 });
+                                            //                 $input.val(initialValue);
+                                            //             }
+                                            //         }
+                                            //     }
+                                            // });
 
-                                        //     var qtyText = secondRowHeaders.eq(columnIndex).text().trim();
-                                            
-                                        //     // alert('Changed from ' + initialValue + ' to ' + newValue + ' for: ' + qtyText);
-
-                                        //     // Only validate if there's a value entered
-                                        //     if (currentValue.trim() !== '') {
-                                        //         var numericValue = parseInt(currentValue);
+                                            // $(this).find('input.quantity-input').on('blur', function () {
+                                            //     var $input = $(this);
+                                            //     var initialValue = $input.data('original');
+                                            //     var currentValue = $input.val();
                                                 
-                                        //         // Check for special characters (backup check)
-                                        //         if (/[+-]/.test(currentValue)) {
-                                        //             Swal.fire({
-                                        //                 title: 'Invalid Quantity!',
-                                        //                 text: 'Value cannot contain special characters like - or +',
-                                        //                 icon: 'info',
-                                        //                 confirmButtonText: 'OK'
-                                        //             });
-                                        //             $input.val(initialValue);
-                                        //             return;
-                                        //         }
-
-                                        //         // Check divisibility
-                                        //         if (!isNaN(numericValue) && numericValue % parseInt(qtyText) !== 0) {
-                                        //             Swal.fire({
-                                        //                 title: 'Invalid Quantity!',
-                                        //                 text: 'Value must be divisible by ' + qtyText,
-                                        //                 icon: 'info',
-                                        //                 confirmButtonText: 'OK'
-                                        //             });
-                                        //             $input.val(initialValue);
-                                        //         }
-                                        //     }
-                                        // });
-
-                                        $(this).find('input.quantity-input').on('keydown', function (e) {
-                                            if (e.which === 13 || e.keyCode === 13) { // Enter key
-                                                e.preventDefault(); // Prevent default Enter behavior
+                                            //     // Get the column index
+                                            //     var columnIndex = $(this).closest('td').index();
                                                 
+                                            //     var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
+
+                                            //     var qtyText = secondRowHeaders.eq(columnIndex).text().trim();
+                                                
+                                            //     // alert('Changed from ' + initialValue + ' to ' + newValue + ' for: ' + qtyText);
+
+                                            //     // Only validate if there's a value entered
+                                            //     if (currentValue.trim() !== '') {
+                                            //         var numericValue = parseInt(currentValue);
+                                                    
+                                            //         // Check for special characters (backup check)
+                                            //         if (/[+-]/.test(currentValue)) {
+                                            //             Swal.fire({
+                                            //                 title: 'Invalid Quantity!',
+                                            //                 text: 'Value cannot contain special characters like - or +',
+                                            //                 icon: 'info',
+                                            //                 confirmButtonText: 'OK'
+                                            //             });
+                                            //             $input.val(initialValue);
+                                            //             return;
+                                            //         }
+
+                                            //         // Check divisibility
+                                            //         if (!isNaN(numericValue) && numericValue % parseInt(qtyText) !== 0) {
+                                            //             Swal.fire({
+                                            //                 title: 'Invalid Quantity!',
+                                            //                 text: 'Value must be divisible by ' + qtyText,
+                                            //                 icon: 'info',
+                                            //                 confirmButtonText: 'OK'
+                                            //             });
+                                            //             $input.val(initialValue);
+                                            //         }
+                                            //     }
+                                            // });
+
+                                            $(this).find('input.quantity-input').on('keydown', function (e) {
+                                                if (e.which === 13 || e.keyCode === 13) { // Enter key
+                                                    e.preventDefault(); // Prevent default Enter behavior
+                                                    
+                                                    var $input = $(this);
+                                                    var initialValue = $input.data('original');
+                                                    var currentValue = $input.val();
+                                                    
+                                                    var columnIndex = $input.closest('td').index();
+
+                                                    // Get ALL th elements from the second row (including dynamically added ones)
+                                                    var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
+                                                    
+                                                    // Adjust index: subtract 7 (rowspan columns) to get the correct header position
+                                                    // Column 8 in tbody = index 1 in second row (after the "QTY" header at index 0)
+                                                    var adjustedIndex = columnIndex - 7;
+                                                    var qtyText = secondRowHeaders.eq(adjustedIndex).text().trim();
+
+                                                    // Only validate if there's a value entered
+                                                    if (currentValue.trim() !== '') {
+                                                        var numericValue = parseInt(currentValue);
+                                                        
+                                                        // Check for special characters (backup check)
+                                                        if (/[+-]/.test(currentValue)) {
+                                                            Swal.fire({
+                                                                title: 'Invalid Quantity!',
+                                                                text: 'Value cannot contain special characters like - or +',
+                                                                icon: 'info',
+                                                                confirmButtonText: 'OK'
+                                                            });
+                                                            $input.val(initialValue);
+                                                            return;
+                                                        }
+
+                                                        // Check divisibility
+                                                        if (!isNaN(numericValue) && numericValue % parseInt(qtyText) !== 0) {
+                                                            Swal.fire({
+                                                                title: 'Invalid Quantity!',
+                                                                text: 'Value must be divisible by ' + qtyText,
+                                                                icon: 'info',
+                                                                confirmButtonText: 'OK'
+                                                            });
+                                                            $input.val(initialValue);
+                                                        }
+                                                    }
+                                                }
+                                            });
+
+                                            $(this).find('input.quantity-input').on('blur', function () {
                                                 var $input = $(this);
                                                 var initialValue = $input.data('original');
                                                 var currentValue = $input.val();
                                                 
                                                 var columnIndex = $input.closest('td').index();
 
-                                                // Get ALL th elements from the second row (including dynamically added ones)
+                                                // Get ALL th elements from the second row
                                                 var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
-                                                
-                                                // Adjust index: subtract 7 (rowspan columns) to get the correct header position
-                                                // Column 8 in tbody = index 1 in second row (after the "QTY" header at index 0)
                                                 var adjustedIndex = columnIndex - 7;
                                                 var qtyText = secondRowHeaders.eq(adjustedIndex).text().trim();
 
@@ -3659,131 +3918,101 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                         $input.val(initialValue);
                                                     }
                                                 }
-                                            }
-                                        });
+                                            });
 
-                                        $(this).find('input.quantity-input').on('blur', function () {
-                                            var $input = $(this);
-                                            var initialValue = $input.data('original');
-                                            var currentValue = $input.val();
-                                            
-                                            var columnIndex = $input.closest('td').index();
+                                            // Add paste event handling
+                                            $(this).find('input.quantity-input').on('paste', function () {
+                                                var $input = $(this);
+                                                var initialValue = $input.data('original');
 
-                                            // Get ALL th elements from the second row
-                                            var secondRowHeaders = $('#final-items-table thead tr:nth-child(2) th');
-                                            var adjustedIndex = columnIndex - 7;
-                                            var qtyText = secondRowHeaders.eq(adjustedIndex).text().trim();
+                                                setTimeout(function() {
+                                                    var currentValue = $input.val();
+                                                    
+                                                    // Check for special characters in pasted content
+                                                    if (/[+-]/.test(currentValue)) {
+                                                        Swal.fire({
+                                                            title: 'Invalid Quantity!',
+                                                            text: 'Value cannot contain special characters like - or +',
+                                                            icon: 'info',
+                                                            confirmButtonText: 'OK'
+                                                        });
+                                                        $input.val(initialValue);
+                                                    }
+                                                }, 10);
+                                            });
 
-                                            // Only validate if there's a value entered
-                                            if (currentValue.trim() !== '') {
-                                                var numericValue = parseInt(currentValue);
-                                                
-                                                // Check for special characters (backup check)
-                                                if (/[+-]/.test(currentValue)) {
-                                                    Swal.fire({
-                                                        title: 'Invalid Quantity!',
-                                                        text: 'Value cannot contain special characters like - or +',
-                                                        icon: 'info',
-                                                        confirmButtonText: 'OK'
-                                                    });
-                                                    $input.val(initialValue);
-                                                    return;
-                                                }
-
-                                                // Check divisibility
-                                                if (!isNaN(numericValue) && numericValue % parseInt(qtyText) !== 0) {
-                                                    Swal.fire({
-                                                        title: 'Invalid Quantity!',
-                                                        text: 'Value must be divisible by ' + qtyText,
-                                                        icon: 'info',
-                                                        confirmButtonText: 'OK'
-                                                    });
-                                                    $input.val(initialValue);
-                                                }
-                                            }
-                                        });
-
-                                        // Add paste event handling
-                                        $(this).find('input.quantity-input').on('paste', function () {
-                                            var $input = $(this);
-                                            var initialValue = $input.data('original');
-
-                                            setTimeout(function() {
-                                                var currentValue = $input.val();
-                                                
-                                                // Check for special characters in pasted content
-                                                if (/[+-]/.test(currentValue)) {
-                                                    Swal.fire({
-                                                        title: 'Invalid Quantity!',
-                                                        text: 'Value cannot contain special characters like - or +',
-                                                        icon: 'info',
-                                                        confirmButtonText: 'OK'
-                                                    });
-                                                    $input.val(initialValue);
-                                                }
-                                            }, 10);
-                                        });
-
-                                        // delete button functionality
-                                        $row.find('.delete-row-btn').click(function () {
-                                            var $currentRow = $(this).closest('tr');
-                                            var rowId = $currentRow.data('id');
-                                            console.log('Row ID:', rowId);
+                                            // delete button functionality
+                                            $row.find('.delete-row-btn').click(function () {
+                                                var $currentRow = $(this).closest('tr');
+                                                var rowId = $currentRow.data('id');
+                                                console.log('Row ID:', rowId);
 
 
-                                            // SweetAlert confirmation
-                                            Swal.fire({
-                                                title: 'Do you want to delete the selected item?',
-                                                icon: 'warning',
-                                                showCancelButton: true,
-                                                confirmButtonColor: '#3085d6',
-                                                cancelButtonColor: '#d33',
-                                                confirmButtonText: 'Yes'
-                                            }).then((result) => {
-                                                if (result.isConfirmed) {
-                                                    // AJAX call to delete the item
-                                                    $.ajax({
-                                                        url: handler,
-                                                        type: 'POST',
-                                                        data: {
-                                                            delete_item: true,
-                                                            item_id: rowId
-                                                        },
-                                                        dataType: 'json',
-                                                        success: function (response) {
-                                                            if (response.status === 'success') {
-                                                                // Remove the row from the table
-                                                                $currentRow.remove();
+                                                // SweetAlert confirmation
+                                                Swal.fire({
+                                                    title: 'Do you want to delete the selected item?',
+                                                    icon: 'warning',
+                                                    showCancelButton: true,
+                                                    confirmButtonColor: '#3085d6',
+                                                    cancelButtonColor: '#d33',
+                                                    confirmButtonText: 'Yes'
+                                                }).then((result) => {
+                                                    if (result.isConfirmed) {
+                                                        // AJAX call to delete the item
+                                                        $.ajax({
+                                                            url: handler,
+                                                            type: 'POST',
+                                                            data: {
+                                                                delete_item: true,
+                                                                item_id: rowId
+                                                            },
+                                                            dataType: 'json',
+                                                            success: function (response) {
+                                                                if (response.status === 'success') {
+                                                                    // Remove the row from the table
+                                                                    $currentRow.remove();
 
-                                                                // Show success message
-                                                                Swal.fire({
-                                                                    title: 'Deleted!',
-                                                                    text: 'The item has been successfully deleted.',
-                                                                    icon: 'success'
-                                                                });
-                                                                $('#so_number').trigger('change');
+                                                                    // Show success message
+                                                                    Swal.fire({
+                                                                        title: 'Deleted!',
+                                                                        text: 'The item has been successfully deleted.',
+                                                                        icon: 'success'
+                                                                    });
+                                                                    $('#so_number').trigger('change');
 
-                                                            } else {
-                                                                // Show error message
+                                                                } else {
+                                                                    // Show error message
+                                                                    Swal.fire({
+                                                                        title: 'Error!',
+                                                                        text: response.message || 'Failed to delete the item.',
+                                                                        icon: 'error'
+                                                                    });
+                                                                }
+                                                            },
+                                                            error: function (xhr, status, error) {
                                                                 Swal.fire({
                                                                     title: 'Error!',
-                                                                    text: response.message || 'Failed to delete the item.',
+                                                                    text: 'An error occurred while deleting the item: ' + error,
                                                                     icon: 'error'
                                                                 });
                                                             }
-                                                        },
-                                                        error: function (xhr, status, error) {
-                                                            Swal.fire({
-                                                                title: 'Error!',
-                                                                text: 'An error occurred while deleting the item: ' + error,
-                                                                icon: 'error'
-                                                            });
-                                                        }
-                                                    });
-                                                }
+                                                        });
+                                                    }
+                                                });
                                             });
                                         });
-                                    });
+                                    }
+
+                                    // Apply formatting initially
+                                    window.applyRowFormatting();
+                                    
+                                    // Signal that row processing is initialized
+                                    window.initializeRowProcessing();
+
+                                    // Setup dropdown AFTER everything is initialized
+                                    setTimeout(function() {
+                                        setupRowsPerPageDropdown();
+                                    }, 100);
 
                                     // // Make specific columns editable for p-items-table
                                     $('#p-items-table tbody tr').each(function () {
@@ -4336,7 +4565,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                             // Initialize matrix entry if not exists
                                                             if (!matrix[key]) {
                                                                 matrix[key] = {
-                                                                    id: item.id,
+                                                                    id: item.ibb_id,
                                                                     partial: 0,
                                                                     type: item.boc_type,
                                                                     model: item.boc_model,
@@ -4352,7 +4581,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 };
                                                             }
 
-                                                            matrix[key].partial += item.comp_partial_qty || 0;
+                                                            matrix[key].partial += item.body_qty || 0;
 
                                                             // Track unique item numbers and panel names
                                                             if (!itemNumbers.includes(item.boc_item_no)) {
@@ -4374,14 +4603,14 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                     panel: item.boc_panel_name,
                                                                     initial_qty: item.boc_item_qty || 0,
                                                                     comp_partial_qty: item.comp_partial_qty || 0,
-                                                                    body_qty: item.body_qty,
+                                                                    body_qty: item.body_qty || 0,
                                                                     grouped_items: [item]
                                                                 };
                                                             } else {
                                                                 // Add to existing initial quantity
                                                                 matrix[key].items[itemPanelKey].initial_qty += item.boc_item_qty || 0;
                                                                 matrix[key].items[itemPanelKey].grouped_items.push(item);
-                                                                matrix[key].items[itemPanelKey].comp_partial_qty += item.comp_partial_qty || 0;
+                                                                matrix[key].items[itemPanelKey].body_qty += item.body_qty || 0;
                                                             }
 
                                                             // Calculate final quantity after grouping
@@ -4390,7 +4619,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 matrix[key].items[itemPanelKey].qty;
 
                                                             matrix[key].items[itemPanelKey].calculated_partial_qty =
-                                                                matrix[key].items[itemPanelKey].comp_partial_qty *
+                                                                matrix[key].items[itemPanelKey].body_qty *
                                                                 matrix[key].items[itemPanelKey].qty;
 
                                                             // Update panel totals with new calculated quantity
@@ -4398,7 +4627,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 matrix[key].items[itemPanelKey].calculated_qty;
 
                                                             // Update panel totals with accumulated comp_partial_qty
-                                                            matrix[key].panels[item.boc_panel_name + '_comp_partial'] =
+                                                            matrix[key].panels[item.boc_panel_name + '_body_qty'] =
                                                                 matrix[key].items[itemPanelKey].calculated_partial_qty;
                                                         });
 
@@ -4822,7 +5051,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                             // Initialize matrix entry if not exists
                                                             if (!matrix[key]) {
                                                                 matrix[key] = {
-                                                                    id: item.id,
+                                                                    id: item.ibb_id,
                                                                     partial: 0,
                                                                     type: item.boc_type,
                                                                     model: item.boc_model,
@@ -4838,7 +5067,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 };
                                                             }
 
-                                                            matrix[key].partial += item.comp_partial_qty || 0;
+                                                            matrix[key].partial += item.body_qty || 0;
 
                                                             // Track unique item numbers and panel names
                                                             if (!itemNumbers.includes(item.boc_item_no)) {
@@ -4867,7 +5096,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 // Add to existing initial quantity
                                                                 matrix[key].items[itemPanelKey].initial_qty += item.boc_item_qty || 0;
                                                                 matrix[key].items[itemPanelKey].grouped_items.push(item);
-                                                                matrix[key].items[itemPanelKey].comp_partial_qty += item.comp_partial_qty || 0;
+                                                                matrix[key].items[itemPanelKey].body_qty += item.body_qty || 0;
                                                             }
 
                                                             // Calculate final quantity after grouping
@@ -4876,7 +5105,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 matrix[key].items[itemPanelKey].qty;
 
                                                             matrix[key].items[itemPanelKey].calculated_partial_qty =
-                                                                matrix[key].items[itemPanelKey].comp_partial_qty *
+                                                                matrix[key].items[itemPanelKey].body_qty *
                                                                 matrix[key].items[itemPanelKey].qty;
 
                                                             // Update panel totals with new calculated quantity
@@ -4884,7 +5113,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                                                 matrix[key].items[itemPanelKey].calculated_qty;
 
                                                             // Update panel totals with accumulated comp_partial_qty
-                                                            matrix[key].panels[item.boc_panel_name + '_comp_partial'] =
+                                                            matrix[key].panels[item.boc_panel_name + '_body_qty'] =
                                                                 matrix[key].items[itemPanelKey].calculated_partial_qty;
                                                         });
 
@@ -6538,17 +6767,17 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
 // ****************************************************************************************************************************************************************************************
 
                 function formatDescription(description) {
-                    // Remove text within parentheses that contains "in lieu"
-                    description = description.replace(/\s*\(.*in\s+lieu.*\)/i, '');
+                    // Remove text within parentheses that contains "in lieu" or "*used as*"
+                    description = description.replace(/\s*\([^)]*\(.*in\s+lieu.*\)|\*used\s+as\*.*\)/gi, '');
 
-                    // Replace line breaks with <br>
+                    // replace line breaks with <br>
                     return description.replace(/\n/g, '<br>');
                 }
 
                 // Helper function to format description (if you have one)
                 function formatDescription(description) {
                     // Remove text within parentheses that contains "in lieu"
-                    description = description.replace(/\s*\(.*in\s+lieu.*\)/i, '');
+                    description = description.replace(/\s*\(.*in\s+lieu.*\)|\*used\s+as\*.*\)/i, '');
                     return description;
                 }
 

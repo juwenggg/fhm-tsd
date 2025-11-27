@@ -512,7 +512,8 @@ if (isset($_POST['action']) && $_POST['action'] === 'get_full_item_details') {
         panel_name, 
         panel_name_desc, 
         item_qty, 
-        s.section_name as section, 
+        s.section_name as section,
+        (SELECT id FROM item_category WHERE category = s.section_name) AS category_id,
         type, 
         model, 
         brand, 
@@ -594,12 +595,15 @@ if (isset($_POST['action']) && $_POST['action'] === 'get_items_details') {
         foreach ($matchedItems as $matchedItem) {
             // Fetch item details from boc_items
             $stmt = $pdo->prepare("SELECT 
-                so_number, 
-                item_no, 
-                qty, 
-                type, 
-                brand
-            FROM boc_items 
+                b.so_number, 
+                b.item_no, 
+                b.qty, 
+                b.type, 
+                b.brand,
+                s.section_name as section,
+                (SELECT id FROM item_category WHERE category = s.section_name) AS category_id
+            FROM boc_items b
+            LEFT JOIN boc_sections s ON b.section_id = s.id
             WHERE 
                 so_number = :so_number 
                 AND item_no = :item_no 
@@ -679,7 +683,7 @@ function processItemsForBOM($pdo, $items, $userId) {
             if ($existingHeader) {
                 // Update existing header record
                 $updateHeaderStmt = $pdo->prepare("UPDATE item_bom_header SET 
-                    unit_of_pcs = :unit_of_pcs, 
+                    -- unit_of_pcs = :unit_of_pcs, 
                     panel_name = :panel_name, 
                     bom_file_name = :bom_file_name,
                     created_at = NOW(),
@@ -688,7 +692,7 @@ function processItemsForBOM($pdo, $items, $userId) {
                 WHERE id = :header_id");
 
                 $updateHeaderStmt->execute([
-                    ':unit_of_pcs' => $headerItem['unit_of_pcs'],
+                    // ':unit_of_pcs' => $headerItem['unit_of_pcs'],
                     ':panel_name' => $headerItem['panel_name'],
                     ':bom_file_name' => 'BOM_' . $headerItem['so_number'],
                     ':created_by' => $userId,
@@ -705,7 +709,7 @@ function processItemsForBOM($pdo, $items, $userId) {
                 $insertHeaderStmt = $pdo->prepare("INSERT INTO item_bom_header (
                     so_number, 
                     item_number, 
-                    unit_of_pcs, 
+                    -- unit_of_pcs, 
                     panel_name, 
                     bom_qty, 
                     bom_file_name, 
@@ -716,7 +720,7 @@ function processItemsForBOM($pdo, $items, $userId) {
                 ) VALUES (
                     :so_number, 
                     :item_number, 
-                    :unit_of_pcs, 
+                    -- :unit_of_pcs, 
                     :panel_name, 
                     :bom_qty, 
                     :bom_file_name,
@@ -729,7 +733,7 @@ function processItemsForBOM($pdo, $items, $userId) {
                 $insertHeaderStmt->execute([
                     ':so_number' => $headerItem['so_number'],
                     ':item_number' => $headerItem['item_no'],
-                    ':unit_of_pcs' => $headerItem['unit_of_pcs'],
+                    // ':unit_of_pcs' => $headerItem['unit_of_pcs'],
                     ':panel_name' => $headerItem['panel_name'],
                     ':bom_qty' => $headerItem['qty'],
                     ':bom_file_name' => 'BOM_' . $headerItem['so_number'],
@@ -745,32 +749,51 @@ function processItemsForBOM($pdo, $items, $userId) {
                 $insertBodyStmt = $pdo->prepare("INSERT INTO item_bom_body (
                     bom_header_id, 
                     qty, 
+                    ordering_unit,
                     type, 
                     model, 
                     brand, 
+                    category_id,
                     description, 
                     remarks,
-                    ord_code
+                    ord_code,
+                    bom_symbol,
+                    lugs,
+                    ampacity_id,
+                    w_multiplier,
+                    pole_multiplier,
+                    ground_multiplier
                 ) VALUES (
                     :bom_header_id, 
                     :qty, 
+                    :ordering_unit,
                     :type, 
                     :model, 
                     :brand, 
+                    :category_id,
                     :description, 
                     :remarks,
-                    :ord_code
+                    :ord_code,
+                    'N/A',
+                    'N/A',
+                    :ampacity_id,
+                    1,
+                    1,
+                    1
                 )");
 
                 $insertBodyStmt->execute([
                     ':bom_header_id' => $headerId,
                     ':qty' => $item['item_qty'],
+                    ':ordering_unit' => $headerItem['unit_of_pcs'],
                     ':type' => $item['type'],
                     ':model' => $item['model'],
                     ':brand' => $item['brand'],
+                    ':category_id' => $item['category_id'],
                     ':description' => $item['description'],
                     ':remarks' => $item['remarks'],
-                    ':ord_code' => isset($item['ord_code']) ? $item['ord_code'] : ''
+                    ':ord_code' => isset($item['ord_code']) ? $item['ord_code'] : '',
+                    ':ampacity_id' => 32
                 ]);
             }
         }
@@ -921,6 +944,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
                 b.panel_name, 
                 b.panel_name_desc, 
                 s.section_name as section,
+                (SELECT id FROM item_category WHERE category = s.section_name) AS category_id,
                 b.type, 
                 b.model, 
                 b.description, 
@@ -1035,6 +1059,76 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
         $prod = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         // Fetch lugs from boc_items table
+        // $stmt = $pdo->prepare("
+        //     SELECT DISTINCT 
+        //         b.description,
+        //         SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1) AS Ampacity,
+        //         TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) AS Poles,
+        //         b.item_no,
+        //         b.qty,
+        //         b.type,
+        //         b.model,
+        //         b.brand,
+        //         b.section_id AS boc_section,
+        //         (SELECT id FROM item_category WHERE category = (SELECT section_name FROM boc_sections WHERE id = b.section_id)) AS category_id,
+        //         b.so_number,
+        //         b.item_qty,
+        //         a.id AS amp_id,
+        //         a.ampacity,
+        //         a.wire_size,
+        //         a.wire_size_multiplier,
+        //         a.ground,
+        //         i.prod_line,
+        //         CASE 
+        //             WHEN a.wire_size >= 125 THEN
+        //                 CASE 
+        //                     WHEN i.prod_line = 'LVSG' OR i.prod_line LIKE '%LVSG%' THEN 
+        //                         COALESCE(NULLIF(a.crimping_lugs_commercial_LVSG, ''), a.crimmping_lugs_commercial)
+        //                     WHEN i.prod_line IN ('LP', 'DP', 'ECB', 'METER CENTER') OR i.prod_line LIKE '%LP%' OR i.prod_line LIKE '%DP%' OR i.prod_line LIKE '%ECB%' OR i.prod_line LIKE '%METER CENTER%' THEN 
+        //                         a.crimmping_lugs_commercial
+        //                     ELSE 
+        //                         IF(:projType = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial)
+        //                 END
+        //             ELSE
+        //                 IF(:projType = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial)
+        //         END AS crimping_lugs,
+        //         a.crimping_lugs_commercial_multiplier,
+        //         a.crimping_lugs_japanese_multiplier,
+        //         a.mechanical_lugs,
+        //         a.mechanical_lugs_multiplier,
+        //         CASE 
+        //             WHEN TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) IN ('3', '4') 
+        //             THEN m.4p_3p_multiplier
+        //             WHEN TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) IN ('1', '2') 
+        //             THEN m.2p_1p_multiplier
+        //             ELSE NULL
+        //         END AS pole_multiplier,
+        //         m.ground_multiplier AS grounds_multiplier
+        //     FROM boc_items b
+        //     LEFT JOIN bom_ampacity a ON a.id = (
+        //         SELECT ba.id
+        //         FROM bom_ampacity ba
+        //         WHERE ba.ampacity > 0
+        //         ORDER BY ABS(ba.ampacity - CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1) AS DECIMAL(10,2)))
+        //         LIMIT 1
+        //     )
+        //     LEFT JOIN item i ON i.item_number = b.item_no
+        //     LEFT JOIN bom_lugs_multiplier m ON m.product_line = (
+        //         CASE 
+        //             WHEN i.prod_line LIKE '%LVSG%' THEN 'LVSG'
+        //             WHEN i.prod_line LIKE '%METER CENTER%' THEN 'METER CENTER'
+        //             WHEN i.prod_line LIKE '%ECB%' THEN 'ECB'
+        //             WHEN i.prod_line LIKE '%DP%' THEN 'DP'
+        //             WHEN i.prod_line LIKE '%LP%' THEN 'LP'
+        //             ELSE i.prod_line
+        //         END
+        //     )
+        //     WHERE b.so_number = :so_number
+        //     AND b.description LIKE '%AT%'
+        //     AND b.description LIKE '%P%'
+        //     AND b.description REGEXP '^[0-9]'
+        // ");
+
         $stmt = $pdo->prepare("
             SELECT DISTINCT 
                 b.description,
@@ -1046,11 +1140,32 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
                 b.model,
                 b.brand,
                 b.section_id AS boc_section,
+                (SELECT id FROM item_category WHERE category = (SELECT section_name FROM boc_sections WHERE id = b.section_id)) AS category_id,
                 b.so_number,
                 b.item_qty,
                 a.id AS amp_id,
-                a.*,
-                IF(:projType = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial) AS crimping_lugs,
+                a.ampacity,
+                a.wire_size,
+                a.wire_size_multiplier,
+                a.ground,
+                i.prod_line,
+                CASE 
+                    WHEN a.wire_size >= 125 THEN
+                        CASE 
+                            WHEN i.prod_line = 'LVSG' OR i.prod_line LIKE '%LVSG%' THEN 
+                                COALESCE(NULLIF(a.crimping_lugs_commercial_LVSG, ''), a.crimmping_lugs_commercial)
+                            WHEN i.prod_line IN ('LP', 'DP', 'ECB', 'METER CENTER') OR i.prod_line LIKE '%LP%' OR i.prod_line LIKE '%DP%' OR i.prod_line LIKE '%ECB%' OR i.prod_line LIKE '%METER CENTER%' THEN 
+                                COALESCE(NULLIF(a.crimmping_lugs_commercial, ''), a.crimping_lugs_commercial_LVSG)
+                            ELSE 
+                                IF(:projType = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial)
+                        END
+                    ELSE
+                        IF(:projType = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial)
+                END AS crimping_lugs,
+                a.crimping_lugs_commercial_multiplier,
+                a.crimping_lugs_japanese_multiplier,
+                a.mechanical_lugs,
+                a.mechanical_lugs_multiplier,
                 CASE 
                     WHEN TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) IN ('3', '4') 
                     THEN m.4p_3p_multiplier
@@ -1060,48 +1175,104 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
                 END AS pole_multiplier,
                 m.ground_multiplier AS grounds_multiplier
             FROM boc_items b
-            LEFT JOIN bom_ampacity a ON a.ampacity = SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1)
-            LEFT JOIN item i ON i.item_number = b.item_no
-            LEFT JOIN bom_lugs_multiplier m ON m.product_line = i.prod_line
+            LEFT JOIN bom_ampacity a ON a.id = (
+                SELECT ba.id
+                FROM bom_ampacity ba
+                WHERE ba.ampacity > 0
+                ORDER BY ABS(ba.ampacity - CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1) AS DECIMAL(10,2)))
+                LIMIT 1
+            )
+            LEFT JOIN item i ON i.item_number = b.item_no AND i.so_number = b.so_number
+            LEFT JOIN bom_lugs_multiplier m ON m.product_line = (
+                CASE 
+                    WHEN i.prod_line LIKE '%LVSG%' THEN 'LVSG'
+                    WHEN i.prod_line LIKE '%METER CENTER%' THEN 'METER CENTER'
+                    WHEN i.prod_line LIKE '%ECB%' THEN 'ECB'
+                    WHEN i.prod_line LIKE '%DP%' THEN 'DP'
+                    WHEN i.prod_line LIKE '%LP%' THEN 'LP'
+                    ELSE i.prod_line
+                END
+            )
             WHERE b.so_number = :so_number
+            AND b.description LIKE '%AT%'
+            AND b.description LIKE '%P%'
             AND b.description REGEXP '^[0-9]'
         ");
         $stmt->execute(['so_number' => $soNumber, 'projType' => $so['project_type']]);
         $lugs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // $groundLugs = [];
+        // foreach ($lugs as $lug) {
+        //     if (!empty($lug['ground'])) {  // Add validation
+        //         $groundLugs[] = $lug['ground'];
+        //     }
+        // }
+
+        $groundLugs = [];
+        foreach ($lugs as $lug) {
+            $groundLugs[] = $lug;  // Store entire lug array
+        }
 
         foreach ($lugs as $lug) {
             $stmt = $pdo->prepare("
                 INSERT INTO item_bom_body (
                     qty,
                     comp_partial_qty,
+                    ordering_unit,
+                    type,
+                    model,
+                    brand,
+                    category_id,
+                    description,
                     bom_symbol,
                     ampacity_id,
                     lugs,
-                    row_num,
+                    lugs_type,
+                    w_multiplier,
+                    temp_id,
                     pole_multiplier,
-                    ground_multiplier
+                    ground_multiplier,
+                    ord_code
                 )
                 VALUES (
-                    :boc_item_qty,
+                    :bom_item_qty,
                     :comp_partial_qty,
+                    :ordering_unit,
+                    :type,
+                    :model,
+                    :brand,
+                    :category_id,
+                    :description,
                     :bom_symbol,
                     :amp_id,
                     :crimping_lugs,
+                    :lugs_type,
+                    :w_multiplier,
                     :header_id,
                     :pole_multiplier,
-                    :ground_multiplier
+                    :ground_multiplier,
+                    :ord_code
                 )
             ");
             
             $stmt->execute([
                 'header_id' => $lug['item_no'],
-                'boc_item_qty' => $lug['item_qty'],
+                'bom_item_qty' => $lug['item_qty'],
+                'ordering_unit' => "pcs",
                 'comp_partial_qty' => $lug['qty'],
+                'type' => $lug['type'],
+                'w_multiplier' => $lug['wire_size_multiplier'],
+                'model' => $lug['model'],
+                'brand' => $lug['brand'],
+                'category_id' => $lug['category_id'],
+                'description' => $lug['description'],
                 'bom_symbol' => "CL",
                 'amp_id' => $lug['amp_id'],
                 'crimping_lugs' => $lug['crimping_lugs'],
+                'lugs_type' => "CL",
                 'pole_multiplier' => $lug['pole_multiplier'],
-                'ground_multiplier' => $lug['grounds_multiplier']
+                'ground_multiplier' => $lug['grounds_multiplier'],
+                'ord_code' => ""
             ]);
         }
 
@@ -1116,8 +1287,13 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
             ]);
         }
 
-        // foreach ($lugs as $lug2) {
-        //     // Fetch ground lugs from boc_items table
+        // if (!empty($groundLugs)) {
+        //     // Remove duplicates
+        //     $groundLugs = array_unique($groundLugs);
+            
+        //     // Create placeholders for prepared statement
+        //     $placeholders = implode(',', array_fill(0, count($groundLugs), '?'));
+            
         //     $stmt = $pdo->prepare("
         //         SELECT DISTINCT 
         //             b.description,
@@ -1129,108 +1305,405 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
         //             b.model,
         //             b.brand,
         //             b.section_id AS boc_section,
+        //             (SELECT id FROM item_category WHERE category = (SELECT section_name FROM boc_sections WHERE id = b.section_id)) AS category_id,
         //             b.so_number,
         //             b.item_qty,
         //             a.id AS amp_id,
-        //             a.*,
-        //             IF(:projType = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial) AS crimping_lugs
+        //             a.ampacity,
+        //             a.wire_size,
+        //             a.wire_size_multiplier,
+        //             a.crimmping_lugs_commercial,
+        //             a.crimping_lugs_commercial_LVSG,
+        //             a.crimping_lugs_commercial_multiplier,
+        //             a.crimmping_lugs_japanese,
+        //             a.crimping_lugs_japanese_multiplier,
+        //             a.mechanical_lugs,
+        //             a.mechanical_lugs_multiplier,
+        //             a.ground,
+        //             CASE
+        //                 WHEN i.prod_line = 'ECB' THEN a.mechanical_lugs
+        //                 ELSE IF(? = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial)
+        //             END AS crimping_lugs,
+        //             CASE 
+        //                 WHEN TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) IN ('3', '4') 
+        //                 THEN m.4p_3p_multiplier
+        //                 WHEN TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) IN ('1', '2') 
+        //                 THEN m.2p_1p_multiplier
+        //                 ELSE NULL
+        //             END AS pole_multiplier,
+        //             m.ground_multiplier AS grounds_multiplier
         //         FROM boc_items b
-        //         LEFT JOIN bom_ampacity a ON a.ampacity = SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1)
-        //         WHERE b.so_number = :so_number
+        //         LEFT JOIN bom_ampacity orig_amp ON orig_amp.ampacity = SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1)
+        //         LEFT JOIN bom_ampacity a ON a.id = (
+        //             SELECT ba.id
+        //             FROM bom_ampacity ba
+        //             WHERE ba.wire_size = CASE 
+        //                 WHEN orig_amp.ground = 50 THEN 38
+        //                 ELSE orig_amp.ground
+        //             END
+        //             AND orig_amp.ground IN ($placeholders)
+        //             ORDER BY ba.id
+        //             LIMIT 1
+        //         )
+        //         LEFT JOIN item i ON i.item_number = b.item_no
+        //         LEFT JOIN bom_lugs_multiplier m ON m.product_line = (
+        //             CASE 
+        //                 WHEN i.prod_line LIKE '%LVSG%' THEN 'LVSG'
+        //                 WHEN i.prod_line LIKE '%METER CENTER%' THEN 'METER CENTER'
+        //                 WHEN i.prod_line LIKE '%ECB%' THEN 'ECB'
+        //                 WHEN i.prod_line LIKE '%DP%' THEN 'DP'
+        //                 WHEN i.prod_line LIKE '%LP%' THEN 'LP'
+        //                 ELSE i.prod_line
+        //             END
+        //         )
+        //         WHERE b.so_number = ?
+        //         AND b.description LIKE '%AT%'
+        //         AND b.description LIKE '%P%'
         //         AND b.description REGEXP '^[0-9]'
-        //         AND a.wire_size = :wire_size
+        //         AND a.wire_size IS NOT NULL
         //     ");
-        //     $stmt->execute(['so_number' => $soNumber, 'projType' => $so['project_type'], 'wire_size' => $lug2['ground']]);
-        //     $lugs2 = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            
+        //     // Merge parameters: projType, ground lugs, then so_number
+        //     $params = array_merge(
+        //         [$so['project_type']], 
+        //         $groundLugs,
+        //         [$soNumber]
+        //     );
+            
+        //     $stmt->execute($params);
+        //     $ground = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        // } else {
+        //     $ground = [];
+        // }
 
-        //     foreach ($lugs2 as $lug2) {
+        // // Create a mapping of wire_size to GL counter
+        // $wireSizeMap = [];
+        // $ground_counter = 1;
+
+        // foreach ($ground as $groundLug) {
+        //     $wireSize = $groundLug['wire_size'];
+            
+        //     // If this wire_size hasn't been seen before, assign it a new counter
+        //     if (!isset($wireSizeMap[$wireSize])) {
+        //         $wireSizeMap[$wireSize] = $ground_counter++;
+        //     }
+            
+        //     // Use the mapped counter for this wire_size
+        //     $glDescription = "GL-" . $wireSizeMap[$wireSize];
+            
+        //     $stmt = $pdo->prepare("
+        //         INSERT INTO item_bom_body (
+        //             qty,
+        //             comp_partial_qty,
+        //             ordering_unit,
+        //             type,
+        //             model,
+        //             brand,
+        //             category_id,
+        //             description,
+        //             bom_symbol,
+        //             ampacity_id,
+        //             lugs,
+        //             lugs_type,
+        //             temp_id,
+        //             pole_multiplier,
+        //             ground_multiplier,
+        //             ord_code
+        //         )
+        //         VALUES (
+        //             :boc_item_qty,
+        //             :comp_partial_qty,
+        //             :ordering_unit,
+        //             :type,
+        //             :model,
+        //             :brand,
+        //             :category_id,
+        //             :description,
+        //             :bom_symbol,
+        //             :amp_id,
+        //             :crimping_lugs,
+        //             :lugs_type,
+        //             :header_id,
+        //             :pole_multiplier,
+        //             :ground_multiplier,
+        //             :ord_code
+        //         )
+        //     ");
+            
+        //     $stmt->execute([
+        //         'header_id' => $groundLug['item_no'],      
+        //         'boc_item_qty' => $groundLug['item_qty'],  
+        //         'comp_partial_qty' => $groundLug['qty'],   
+        //         'ordering_unit' => "pcs",
+        //         'type' => $groundLug['type'],              
+        //         'model' => $groundLug['model'],            
+        //         'brand' => $groundLug['brand'],  
+        //         'category_id' => $groundLug['category_id'],          
+        //         'description' => $groundLug['description'] . " | Grounds",
+        //         'bom_symbol' => strpos($groundLug['crimping_lugs'], 'A-') === 0 ? 'ML' : 'CL',
+        //         'amp_id' => $groundLug['amp_id'],          
+        //         'crimping_lugs' => $groundLug['crimping_lugs'], 
+        //         'lugs_type' => "GL",
+        //         'pole_multiplier' => $groundLug['pole_multiplier'],
+        //         'ground_multiplier' => $groundLug['grounds_multiplier'],
+        //         'ord_code' => ""
+        //     ]);
+        // }
+
+        // foreach ($groundLugs as $groundLug) {
+        //     // Always process all lugs, regardless of whether they have ground value or not
+        //     $groundAmpacity = null;
+            
+        //     if (!empty($groundLug['ground'])) {
         //         $stmt = $pdo->prepare("
-        //             INSERT INTO item_bom_body (
-        //                 qty,
-        //                 comp_partial_qty,
-        //                 bom_symbol,
-        //                 ampacity_id,
-        //                 lugs,
-        //                 row_num
-        //             )
-        //             VALUES (
-        //                 :boc_item_qty,
-        //                 :comp_partial_qty,
-        //                 :bom_symbol,
-        //                 :amp_id,
-        //                 :crimping_lugs,
-        //                 :header_id
-        //             )
+        //             SELECT 
+        //                 a.id AS amp_id,
+        //                 a.ampacity,
+        //                 a.wire_size,
+        //                 a.wire_size_multiplier,
+        //                 a.crimmping_lugs_commercial,
+        //                 a.crimping_lugs_commercial_LVSG,
+        //                 a.crimping_lugs_commercial_multiplier,
+        //                 a.crimmping_lugs_japanese,
+        //                 a.crimping_lugs_japanese_multiplier,
+        //                 a.mechanical_lugs,
+        //                 a.mechanical_lugs_multiplier,
+        //                 a.ground
+        //             FROM bom_ampacity a
+        //             WHERE a.ampacity > 0
+        //             ORDER BY 
+        //                 CASE 
+        //                     WHEN :ground_value = 50 AND a.wire_size = 38 THEN 0
+        //                     ELSE ABS(a.wire_size - :ground_value)
+        //                 END,
+        //                 a.id
+        //             LIMIT 1
         //         ");
                 
-        //         $stmt->execute([
-        //             'header_id' => $lug2['item_no'],
-        //             'boc_item_qty' => $lug2['item_qty'],
-        //             'comp_partial_qty' => $lug2['qty'],
-        //             'bom_symbol' => "GL",
-        //             'amp_id' => $lug2['amp_id'],
-        //             'crimping_lugs' => $lug2['crimping_lugs']
-        //         ]);
+        //         $stmt->execute(['ground_value' => $groundLug['ground']]);
+        //         $groundAmpacity = $stmt->fetch(PDO::FETCH_ASSOC);
         //     }
-        // } wala
+            
+        //     // Determine which crimping lug to use based on prod_line and project type
+        //     $groundCrimpingLug = '';
+        //     $groundAmpId = null;
+            
+        //     if ($groundAmpacity) {
+        //         $groundAmpId = $groundAmpacity['amp_id'];
+                
+        //         if ($groundAmpacity['wire_size'] >= 125) {
+        //             if ($groundLug['prod_line'] == 'LVSG' || strpos($groundLug['prod_line'], 'LVSG') !== false) {
+        //                 $groundCrimpingLug = !empty($groundAmpacity['crimping_lugs_commercial_LVSG']) 
+        //                     ? $groundAmpacity['crimping_lugs_commercial_LVSG'] 
+        //                     : $groundAmpacity['crimmping_lugs_commercial'];
+        //             } elseif (in_array($groundLug['prod_line'], ['LP', 'DP', 'ECB', 'METER CENTER']) || 
+        //                       strpos($groundLug['prod_line'], 'LP') !== false ||
+        //                       strpos($groundLug['prod_line'], 'DP') !== false ||
+        //                       strpos($groundLug['prod_line'], 'ECB') !== false ||
+        //                       strpos($groundLug['prod_line'], 'METER CENTER') !== false) {
+        //                 $groundCrimpingLug = $groundAmpacity['crimmping_lugs_commercial'];
+        //             } else {
+        //                 $groundCrimpingLug = ($so['project_type'] == 1) 
+        //                     ? $groundAmpacity['crimmping_lugs_japanese'] 
+        //                     : $groundAmpacity['crimmping_lugs_commercial'];
+        //             }
+        //         } else {
+        //             $groundCrimpingLug = ($so['project_type'] == 1) 
+        //                 ? $groundAmpacity['crimmping_lugs_japanese'] 
+        //                 : $groundAmpacity['crimmping_lugs_commercial'];
+        //         }
+        //     }
+            
+        //     // Insert ground lug into item_bom_body - ALWAYS insert, even if no match found
+        //     $stmt = $pdo->prepare("
+        //         INSERT INTO item_bom_body (
+        //             qty,
+        //             comp_partial_qty,
+        //             ordering_unit,
+        //             type,
+        //             model,
+        //             brand,
+        //             category_id,
+        //             description,
+        //             bom_symbol,
+        //             ampacity_id,
+        //             lugs,
+        //             lugs_type,
+        //             temp_id,
+        //             pole_multiplier,
+        //             ground_multiplier,
+        //             ord_code
+        //         )
+        //         VALUES (
+        //             :boc_item_qty,
+        //             :comp_partial_qty,
+        //             :ordering_unit,
+        //             :type,
+        //             :model,
+        //             :brand,
+        //             :category_id,
+        //             :description,
+        //             :bom_symbol,
+        //             :amp_id,
+        //             :crimping_lugs,
+        //             :lugs_type,
+        //             :header_id,
+        //             :pole_multiplier,
+        //             :ground_multiplier,
+        //             :ord_code
+        //         )
+        //     ");
+            
+        //     $stmt->execute([
+        //         'header_id' => $groundLug['item_no'],
+        //         'boc_item_qty' => $groundLug['item_qty'],
+        //         'ordering_unit' => "pcs",
+        //         'comp_partial_qty' => $groundLug['qty'],
+        //         'type' => $groundLug['type'],
+        //         'model' => $groundLug['model'],
+        //         'brand' => $groundLug['brand'],
+        //         'category_id' => $groundLug['category_id'],
+        //         'description' => $groundLug['description'],
+        //         // 'description' => $groundLug['description'] . " | Grounds",
+        //         'bom_symbol' => "CL",
+        //         'amp_id' => $groundAmpId,
+        //         'crimping_lugs' => $groundCrimpingLug,
+        //         'lugs_type' => "GL",
+        //         'pole_multiplier' => $groundLug['pole_multiplier'],
+        //         'ground_multiplier' => $groundLug['grounds_multiplier'],
+        //         'ord_code' => ""
+        //     ]);
+        // }
 
-        foreach ($lugs as $glug) {
-            // Fetch ground lugs from boc_items table
-            $stmt = $pdo->prepare("
-                SELECT DISTINCT 
-                    b.description,
-                    SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1) AS Ampacity,
-                    TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) AS Poles,
-                    b.item_no,
-                    b.qty,
-                    b.type,
-                    b.model,
-                    b.brand,
-                    b.section_id AS boc_section,
-                    b.so_number,
-                    b.item_qty,
-                    a.id AS amp_id,
-                    a.*,
-                    IF(:projType = 1, a.crimmping_lugs_japanese, a.crimmping_lugs_commercial) AS crimping_lugs
-                FROM boc_items b
-                LEFT JOIN bom_ampacity a ON a.ampacity = SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, 'AT', 1), '/', -1)
-                WHERE b.so_number = :so_number
-                AND b.description REGEXP '^[0-9]'
-                AND a.wire_size = :wire_size
-                GROUP BY a.ampacity
-            ");
-            $stmt->execute(['so_number' => $soNumber, 'projType' => $so['project_type'], 'wire_size' => $glug['ground']]);
-            $ground = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-            foreach ($ground as $groundLug) {  // Changed from $glug to $groundLug
+        foreach ($groundLugs as $groundLug) {
+            // Always process all lugs, regardless of whether they have ground value or not
+            $groundAmpacity = null;
+            
+            if (!empty($groundLug['ground'])) {
                 $stmt = $pdo->prepare("
-                    INSERT INTO item_bom_body (
-                        qty,
-                        comp_partial_qty,
-                        bom_symbol,
-                        ampacity_id,
-                        lugs,
-                        row_num
-                    )
-                    VALUES (
-                        :boc_item_qty,
-                        :comp_partial_qty,
-                        :bom_symbol,
-                        :amp_id,
-                        :crimping_lugs,
-                        :header_id
-                    )
+                    SELECT 
+                        a.id AS amp_id,
+                        a.ampacity,
+                        a.wire_size,
+                        a.wire_size_multiplier,
+                        a.crimmping_lugs_commercial,
+                        a.crimping_lugs_commercial_LVSG,
+                        a.crimping_lugs_commercial_multiplier,
+                        a.crimmping_lugs_japanese,
+                        a.crimping_lugs_japanese_multiplier,
+                        a.mechanical_lugs,
+                        a.mechanical_lugs_multiplier,
+                        a.ground
+                    FROM bom_ampacity a
+                    WHERE a.ampacity > 0
+                    ORDER BY 
+                        CASE 
+                            WHEN :ground_value = 50 AND a.wire_size = 38 THEN 0
+                            ELSE ABS(a.wire_size - :ground_value)
+                        END,
+                        a.id
+                    LIMIT 1
                 ");
                 
-                $stmt->execute([
-                    'header_id' => $groundLug['item_no'],      // Changed
-                    'boc_item_qty' => $groundLug['item_qty'],  // Changed
-                    'comp_partial_qty' => $groundLug['qty'],   // Changed
-                    'bom_symbol' => "GL",
-                    'amp_id' => $groundLug['amp_id'],          // Changed
-                    'crimping_lugs' => $groundLug['crimping_lugs'] // Changed
-                ]);
+                $stmt->execute(['ground_value' => $groundLug['ground']]);
+                $groundAmpacity = $stmt->fetch(PDO::FETCH_ASSOC);
             }
+            
+            // Determine which crimping lug to use based on prod_line and project type
+            $groundCrimpingLug = '';
+            $groundAmpId = null;
+            
+            if ($groundAmpacity) {
+                $groundAmpId = $groundAmpacity['amp_id'];
+                
+                // Check if prod_line is ECB first
+                if ($groundLug['prod_line'] == 'ECB' || strpos($groundLug['prod_line'], 'ECB') !== false) {
+                    // For ECB, use mechanical_lugs
+                    $groundCrimpingLug = $groundAmpacity['mechanical_lugs'];
+                } elseif ($groundAmpacity['wire_size'] >= 125) {
+                    if ($groundLug['prod_line'] == 'LVSG' || strpos($groundLug['prod_line'], 'LVSG') !== false) {
+                        $groundCrimpingLug = !empty($groundAmpacity['crimping_lugs_commercial_LVSG']) 
+                            ? $groundAmpacity['crimping_lugs_commercial_LVSG'] 
+                            : $groundAmpacity['crimmping_lugs_commercial'];
+                    } elseif (in_array($groundLug['prod_line'], ['LP', 'DP', 'METER CENTER']) || 
+                            strpos($groundLug['prod_line'], 'LP') !== false ||
+                            strpos($groundLug['prod_line'], 'DP') !== false ||
+                            strpos($groundLug['prod_line'], 'METER CENTER') !== false) {
+                        $groundCrimpingLug = $groundAmpacity['crimmping_lugs_commercial'];
+                    } else {
+                        $groundCrimpingLug = ($so['project_type'] == 1) 
+                            ? $groundAmpacity['crimmping_lugs_japanese'] 
+                            : $groundAmpacity['crimmping_lugs_commercial'];
+                    }
+                } else {
+                    $groundCrimpingLug = ($so['project_type'] == 1) 
+                        ? $groundAmpacity['crimmping_lugs_japanese'] 
+                        : $groundAmpacity['crimmping_lugs_commercial'];
+                }
+            }
+            
+            // Insert ground lug into item_bom_body - ALWAYS insert, even if no match found
+            $stmt = $pdo->prepare("
+                INSERT INTO item_bom_body (
+                    qty,
+                    comp_partial_qty,
+                    ordering_unit,
+                    type,
+                    model,
+                    brand,
+                    category_id,
+                    description,
+                    bom_symbol,
+                    ampacity_id,
+                    lugs,
+                    lugs_type,
+                    w_multiplier,
+                    temp_id,
+                    pole_multiplier,
+                    ground_multiplier,
+                    ord_code
+                )
+                VALUES (
+                    :boc_item_qty,
+                    :comp_partial_qty,
+                    :ordering_unit,
+                    :type,
+                    :model,
+                    :brand,
+                    :category_id,
+                    :description,
+                    :bom_symbol,
+                    :amp_id,
+                    :crimping_lugs,
+                    :lugs_type,
+                    :w_multiplier,
+                    :header_id,
+                    :pole_multiplier,
+                    :ground_multiplier,
+                    :ord_code
+                )
+            ");
+            
+            $stmt->execute([
+                'header_id' => $groundLug['item_no'],
+                'boc_item_qty' => $groundLug['item_qty'],
+                'ordering_unit' => "pcs",
+                'comp_partial_qty' => $groundLug['qty'],
+                'type' => $groundLug['type'],
+                'model' => $groundLug['model'],
+                'brand' => $groundLug['brand'],
+                'category_id' => $groundLug['category_id'],
+                'description' => $groundLug['description'],
+                // 'description' => $groundLug['description'] . " | Grounds",
+                'bom_symbol' => (strpos($groundCrimpingLug, 'A-') === 0) ? 'ML' : 'CL',
+                'amp_id' => $groundAmpId,
+                'crimping_lugs' => $groundCrimpingLug,
+                'lugs_type' => "GL",
+                'w_multiplier' => $groundLug['wire_size_multiplier'],
+                'pole_multiplier' => $groundLug['pole_multiplier'],
+                'ground_multiplier' => $groundLug['grounds_multiplier'],
+                'ord_code' => ""
+            ]);
         }
 
         // END OF JOWEE UPDATE FOR LUGS
@@ -1248,10 +1721,13 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
             'success' => ($bocResult && $bomResult),
             'message' => ($bocResult && $bomResult) ? 'Items processed successfully' : 'Error processing items',
             'processed_boc_count' => count($bocItems),
-            'processed_bom_count' => count($bomItems),
+            'processed_bom_count' => count($bomItems) + count($lugs) + count($groundLugs),
             'total_processed' => count($itemsToProcess),
             'processed_lugs_count' => count($lugs),
-            'processed_lugs2_count' => count($lugs2)
+            'processed_gl_count' => count($groundLugs),
+            'total_ground_lugs' => $groundLugs,
+            'total_lugs' => $lugs
+            // 'total_lugs_count' => $hihi
         ]);
         exit;
     } catch (Exception $e) {
@@ -1264,6 +1740,199 @@ if (isset($_POST['action']) && $_POST['action'] === 'process_boc_items') {
         exit;
     }
 }
+
+if (isset($_POST['action']) && $_POST['action'] === 'update_bom_body') {
+    try {
+        // Decode the matched items
+        $so_number = $_POST['so_number'];
+
+        // Fetch BOM header details
+        $stmt = $pdo->prepare("SELECT prject_name, cust_name, project_type FROM so_number WHERE so_number = :so_number");
+        $stmt->execute(['so_number' => $so_number]);
+        $salesOrderDetails = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // Fetch BOM body details
+        $stmt = $pdo->prepare("SELECT * FROM item_bom_body WHERE temp_id <> 0");
+        $stmt->execute();
+        $bomBody = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        if (!empty($bomBody)) {
+            foreach ($bomBody as $bom) {
+                // Fetch BOM header details
+                $stmt = $pdo->prepare("SELECT id FROM item_bom_header
+                    WHERE so_number = :so_number
+                    AND item_number = :item_number
+                    AND bom_qty = :bom_qty
+                ");
+                $stmt->execute([
+                    'so_number' => $so_number,
+                    'item_number' => $bom['temp_id'],
+                    'bom_qty' => $bom['comp_partial_qty'] 
+                ]);
+                $bomHeader = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                // get the id from item_boc_body
+                $stmt = $pdo->prepare("SELECT b.id FROM item_boc_body b
+                    LEFT JOIN item_boc_header h ON b.header_id = h.id
+                    WHERE so_number = :so_number
+                    AND h.boc_item_no = :item_number
+                    AND b.boc_item_qty = :item_qty
+                    AND b.boc_type = :item_type
+                    AND b.boc_model = :item_model
+                    AND b.boc_brand = :item_brand
+                    AND b.boc_description = :item_description
+                ");
+                $stmt->execute([
+                    'so_number' => $so_number,
+                    'item_number' => $bom['temp_id'],
+                    'item_qty' => $bom['qty'],
+                    'item_type' => $bom['type'],
+                    'item_model' => $bom['model'],
+                    'item_brand' => $bom['brand'],
+                    'item_description' => $bom['description']
+                ]);
+                $bomDescId = $stmt->fetch(PDO::FETCH_COLUMN);
+
+                $stmt = $pdo->prepare("UPDATE item_bom_body
+                    SET bom_header_id = :bom_header_id,
+                        boc_desc_id = :bom_desc_id,
+                        temp_id = 0,
+                        comp_partial_qty = 0
+                    WHERE temp_id = :item_number
+                    AND comp_partial_qty = :comp_partial_qty
+                ");
+                $stmt->execute([
+                    'bom_header_id' => $bomHeader['id'],
+                    'bom_desc_id' => $bomDescId,
+                    'item_number' => $bom['temp_id'],
+                    'comp_partial_qty' => $bom['comp_partial_qty']
+                ]);
+            }
+        }
+
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'message' => 'BOM body updated successfully',
+            'updated_count' => count($bomBody)
+        ]);
+        exit;
+
+    } catch (Exception $e) {
+        // Send error response
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage()
+        ]);
+        exit;
+    }
+}
+
+// if (isset($_POST['action']) && $_POST['action'] === 'update_bom_body') {
+//     try {
+//         // Fetch BOM body details where temp_id is not 0
+//         $stmt = $pdo->prepare("SELECT * FROM item_bom_body WHERE temp_id <> 0");
+//         $stmt->execute();
+//         $bomBody = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+//         $updatedCount = 0;
+
+//         if (!empty($bomBody)) {
+//             foreach ($bomBody as $bom) {
+//                 // First, get the so_number from item_boc_header using the temp_id
+//                 $stmt = $pdo->prepare("
+//                     SELECT h.so_number 
+//                     FROM item_boc_header h
+//                     WHERE h.boc_item_no = :item_number
+//                     LIMIT 1
+//                 ");
+//                 $stmt->execute(['item_number' => $bom['temp_id']]);
+//                 $so_number = $stmt->fetch(PDO::FETCH_COLUMN);
+                
+//                 // Skip if no matching so_number found
+//                 if (!$so_number) {
+//                     continue;
+//                 }
+
+//                 // Fetch BOM header details using the correct so_number
+//                 $stmt = $pdo->prepare("SELECT id FROM item_bom_header
+//                     WHERE so_number = :so_number
+//                     AND item_number = :item_number
+//                     AND bom_qty = :bom_qty
+//                 ");
+//                 $stmt->execute([
+//                     'so_number' => $so_number,
+//                     'item_number' => $bom['temp_id'],
+//                     'bom_qty' => $bom['comp_partial_qty'] 
+//                 ]);
+//                 $bomHeader = $stmt->fetch(PDO::FETCH_ASSOC);
+
+//                 // Skip if no matching header found
+//                 if (!$bomHeader) {
+//                     continue;
+//                 }
+
+//                 // Get the id from item_boc_body
+//                 $stmt = $pdo->prepare("SELECT b.id FROM item_boc_body b
+//                     LEFT JOIN item_boc_header h ON b.header_id = h.id
+//                     WHERE h.so_number = :so_number
+//                     AND h.boc_item_no = :item_number
+//                     AND b.boc_item_qty = :item_qty
+//                     AND b.boc_type = :item_type
+//                     AND b.boc_model = :item_model
+//                     AND b.boc_brand = :item_brand
+//                     AND b.boc_description = :item_description
+//                 ");
+//                 $stmt->execute([
+//                     'so_number' => $so_number,
+//                     'item_number' => $bom['temp_id'],
+//                     'item_qty' => $bom['qty'],
+//                     'item_type' => $bom['type'],
+//                     'item_model' => $bom['model'],
+//                     'item_brand' => $bom['brand'],
+//                     'item_description' => $bom['description']
+//                 ]);
+//                 $bomDescId = $stmt->fetch(PDO::FETCH_COLUMN);
+
+//                 // Update the specific record by ID
+//                 $stmt = $pdo->prepare("UPDATE item_bom_body
+//                     SET bom_header_id = :bom_header_id,
+//                         boc_desc_id = :bom_desc_id,
+//                         temp_id = 0,
+//                         comp_partial_qty = 0
+//                     WHERE id = :bom_body_id
+//                 ");
+//                 $stmt->execute([
+//                     'bom_header_id' => $bomHeader['id'],
+//                     'bom_desc_id' => $bomDescId,
+//                     'bom_body_id' => $bom['id']
+//                 ]);
+                
+//                 $updatedCount++;
+//             }
+//         }
+
+//         // Send JSON success response
+//         header('Content-Type: application/json');
+//         echo json_encode([
+//             'success' => true,
+//             'message' => 'BOM body updated successfully',
+//             'updated_count' => $updatedCount,
+//             'total_records' => count($bomBody)
+//         ]);
+//         exit;
+        
+//     } catch (Exception $e) {
+//         // Send error response
+//         header('Content-Type: application/json');
+//         echo json_encode([
+//             'success' => false,
+//             'message' => 'Error: ' . $e->getMessage()
+//         ]);
+//         exit;
+//     }
+// }
 
 
 

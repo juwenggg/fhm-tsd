@@ -1754,6 +1754,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                     }
 
                     console.log("batches:", batches);
+                    sessionStorage.setItem('selectedSoNumber', soNum);
 
                     // Send both edited items and quantity updates to server
                     $.ajax({
@@ -1786,14 +1787,18 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                             swalContainer.style.zIndex = '99999';
                                         }
                                     }
+                                }).then((result) => {
+                                    location.reload();
                                 });
+                                // });
 
-                                $('#remarks_batch').val("");
-                                $('#text_so_number').trigger('change');
-                                $('#batch-modal').removeClass('in');
-                                $('.modal-backdrop').remove();
-                                $('body').removeClass('modal-open');
-                                $('#batch-modal').hide();
+                                // $('#remarks_batch').val("");
+                                // // $('#text_so_number').trigger('change');
+                                // $('#batch-modal').removeClass('in');
+                                // $('.modal-backdrop').remove();
+                                // $('body').removeClass('modal-open');
+                                // $('#batch-modal').hide();
+                                // location.reload();
                             } else {
                                 Swal.fire({
                                     icon: 'error',
@@ -1903,6 +1908,8 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
 
                     console.log("batches:", batches);
 
+                    sessionStorage.setItem('selectedSoNumber', soNum);
+
                     // Send both edited items and quantity updates to server
                     $.ajax({
                         url: handler,
@@ -1934,14 +1941,17 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                                             swalContainer.style.zIndex = '99999';
                                         }
                                     }
+                                }).then((result) => {
+                                    location.reload();
                                 });
+                                // });
 
-                                $('#remarks_batch').val("");
-                                $('#text_so_number').trigger('change');
-                                $('#batch-modal').removeClass('in');
-                                $('.modal-backdrop').remove();
-                                $('body').removeClass('modal-open');
-                                $('#batch-modal').hide();
+                                // $('#remarks_batch').val("");
+                                // $('#text_so_number').trigger('change');
+                                // $('#batch-modal').removeClass('in');
+                                // $('.modal-backdrop').remove();
+                                // $('body').removeClass('modal-open');
+                                // $('#batch-modal').hide();
                             } else {
                                 Swal.fire({
                                     icon: 'error',
@@ -2091,9 +2101,9 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
             });
 
             
-            function toggleCheckedReason(show) {
-                $('input[name="is_checked"]').css('display', show ? 'block' : 'none');
-            }
+            // function toggleCheckedReason(show) {
+            //     $('input[name="is_checked"]').css('display', show ? 'block' : 'none');
+            // }
 
             
 
@@ -2112,7 +2122,7 @@ if (isset($_SESSION['username']) && $_SESSION['department'] == "tsd") {
                 // Clean up
                 sessionStorage.removeItem('selectedSoNumber');
                 
-                console.log('SO number has been restored and triggered'); // Debug log
+                // console.log('SO number has been restored and triggered'); // Debug log
             }
         });
         </script>

@@ -66,6 +66,33 @@ h1 {
   border-color: #dc143c;
 }
 
+.table-container {
+  overflow-x: auto;
+  overflow-y: visible;
+  margin-bottom: 0;
+}
+
+#rowsPerPageSelect {
+  -webkit-appearance: menulist !important;
+  -moz-appearance: menulist !important;
+  appearance: menulist !important;
+  background-color: white !important;
+  cursor: pointer !important;
+  position: relative !important;
+  z-index: 1000 !important;
+}
+
+#rowsPerPageSelect option {
+  background-color: white !important;
+  color: black !important;
+  padding: 5px !important;
+}
+
+#pagination {
+  position: relative !important;
+  z-index: 10 !important;
+}
+
 /* Hide Partial (9th) and Remaining (10th) columns in final-items-table */
 /* #tab1 th:nth-child(8),
 #tab1 th:nth-child(9),

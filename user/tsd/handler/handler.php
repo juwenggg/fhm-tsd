@@ -4725,65 +4725,9 @@ header('Content-Type: application/json');
         $stmt->execute(['so_number' => $so_number]);
         $salesOrderDetails = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // Fetch BOM body details
-        $stmt = $pdo->prepare("SELECT * FROM item_bom_body WHERE row_num <> 0");
-        $stmt->execute();
-        $bomBody = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        if (!empty($bomBody)) {
-            foreach ($bomBody as $bom) {
-                // Fetch BOM header details
-                $stmt = $pdo->prepare("SELECT id FROM item_bom_header
-                    WHERE so_number = :so_number
-                    AND item_number = :item_number
-                    AND bom_qty = :bom_qty
-                ");
-                $stmt->execute([
-                    'so_number' => $so_number,
-                    'item_number' => $bom['row_num'],
-                    'bom_qty' => $bom['comp_partial_qty'] 
-                ]);
-                $bomHeader = $stmt->fetch(PDO::FETCH_ASSOC);
-
-                $stmt = $pdo->prepare("UPDATE item_bom_body
-                    SET bom_header_id = :bom_header_id,
-                        row_num = 0,
-                        comp_partial_qty = 0
-                    WHERE row_num = :item_number
-                    AND comp_partial_qty = :comp_partial_qty
-                ");
-                $stmt->execute([
-                    'bom_header_id' => $bomHeader['id'],
-                    'item_number' => $bom['row_num'],
-                    'comp_partial_qty' => $bom['comp_partial_qty']
-                ]);
-            }
-        }
-
-        // Fetch BOM items
         $stmt = $pdo->prepare("
             SELECT 
-                h.id as header_id,
-                h.so_number,
-                h.item_number,
-                h.unit_of_pcs,
-                h.panel_name,
-                h.bom_qty,
-
-                b.id AS body_id,
-                b.bom_header_id,
-                b.qty,
-                b.comp_partial_qty,
-                b.type,
-                b.model,
-                b.brand,
-                b.description,
-                b.bom_symbol,
-                b.lugs,
-                b.remarks,
-                b.ord_code,
-                b.batch,
-                b.current_status,
+                h.*, b.*, bh.bom_remarks,
 
                 a.id as amp_id,
                 a.ampacity,
@@ -4795,12 +4739,20 @@ header('Content-Type: application/json');
                 a.mechanical_lugs,
                 a.mechanical_lugs_multiplier,
                 a.ground
-
             FROM item_bom_header h
             JOIN item_bom_body b ON h.id = b.bom_header_id
             LEFT JOIN bom_ampacity a ON a.id = b.ampacity_id
+            LEFT JOIN (
+                SELECT bh1.*
+                FROM bom_batch_history bh1
+                WHERE bh1.batch = (
+                    SELECT MAX(bh2.batch) 
+                    FROM bom_batch_history bh2 
+                    WHERE bh2.bom_header_id = bh1.bom_header_id 
+                    AND bh2.bom_body_id = bh1.bom_body_id
+                )
+            ) bh ON bh.bom_header_id = h.id AND bh.bom_body_id = b.id
             WHERE h.so_number = :so_number
-            ORDER BY b.type, b.description
         ");
         $stmt->execute(['so_number' => $so_number]);
         $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -4841,6 +4793,259 @@ header('Content-Type: application/json');
             ]);
         }
     }
+    
+    // ****************************************************************************************************************************************************************************************
+    
+    // Get unique data for partial-batches-table
+    if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] === 'get_crimping_lugs_comm') {
+        try {
+
+            $ampId = $_POST['amp_id'];
+            $prodLine = $_POST['prod_line'];
+
+            // Fetch data from database
+            $stmt = $pdo->prepare("
+                SELECT 
+                    CASE 
+                        WHEN :prod_line IN ('DP', 'LP', 'ECB', 'METER CENTER') 
+                            OR :prod_line LIKE '%DP%' 
+                            OR :prod_line LIKE '%LP%' 
+                            OR :prod_line LIKE '%ECB%' 
+                            OR :prod_line LIKE '%METER CENTER%' 
+                        THEN a.crimmping_lugs_commercial
+                        WHEN :prod_line IN ('LVSG') 
+                            OR :prod_line LIKE '%LVSG%' 
+                        THEN a.crimping_lugs_commercial_LVSG
+                        ELSE NULL
+                    END AS crimping_lugs_commercial
+                FROM bom_ampacity a
+                WHERE a.id = :amp_id
+            ");
+
+            $stmt->execute([
+                'prod_line' => $prodLine, 
+                'amp_id' => $ampId
+            ]);
+            $response = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            // Send JSON response
+            header('Content-Type: application/json');
+            echo json_encode($response);
+            exit;
+        } catch (Exception $e) {
+            // Send error response
+            header('Content-Type: application/json');
+            echo json_encode([
+                'error' => $e->getMessage()
+            ]);
+            exit;
+        }
+    }
+    
+    // ****************************************************************************************************************************************************************************************
+    
+    // Get unique data for partial-batches-table
+    if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] === 'get_crimping_lugs_jap') {
+        try {
+
+            $ampId = $_POST['amp_id'];
+            $prodLine = $_POST['prod_line'];
+
+            // Fetch data from database
+            $stmt = $pdo->prepare("
+                SELECT 
+                    crimmping_lugs_japanese AS crimping_lugs_jap
+                FROM bom_ampacity a
+                WHERE a.id = :amp_id
+            ");
+
+            $stmt->execute([
+                'amp_id' => $ampId
+            ]);
+            $response = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            // Send JSON response
+            header('Content-Type: application/json');
+            echo json_encode($response);
+            exit;
+        } catch (Exception $e) {
+            // Send error response
+            header('Content-Type: application/json');
+            echo json_encode([
+                'error' => $e->getMessage()
+            ]);
+            exit;
+        }
+    }
+    
+    // ****************************************************************************************************************************************************************************************
+    
+    // Get unique data for partial-batches-table
+    if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] === 'get_amp_data') {
+        try {
+            $amp = $_POST['ampacity'];
+
+            // Fetch data from database
+            $stmt = $pdo->prepare("
+                SELECT 
+                    *
+                FROM bom_ampacity
+                WHERE ampacity = :amp
+                LIMIT 1
+            ");
+
+            $stmt->execute([
+                'amp' => $amp
+            ]);
+            $data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            // Send JSON response
+            header('Content-Type: application/json');
+            if ($data) {
+                echo json_encode([
+                    'success' => true,
+                    'data' => $data
+                ]);
+            } else {
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'No data found for the selected ampacity'
+                ]);
+            }
+            exit;
+        } catch (Exception $e) {
+            // Send error response
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => false,
+                'error' => $e->getMessage()
+            ]);
+            exit;
+        }
+    }
+    
+    // ****************************************************************************************************************************************************************************************
+    
+    // Get unique data for partial-batches-table
+    if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] === 'get_prod_line') {
+        try {
+
+            $itemNo = $_POST['item_no'];
+
+            // Fetch data from database
+            $stmt = $pdo->prepare("
+                SELECT 
+                    prod_line
+                FROM item_bom_header
+                WHERE item_number = :ItemNo
+            ");
+
+            $stmt->execute([
+                'ItemNo' => $itemNo
+            ]);
+            $response = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            // Send JSON response
+            header('Content-Type: application/json');
+            echo json_encode($response);
+            exit;
+        } catch (Exception $e) {
+            // Send error response
+            header('Content-Type: application/json');
+            echo json_encode([
+                'error' => $e->getMessage()
+            ]);
+            exit;
+        }
+    }
+
+    // ****************************************************************************************************************************************************************************************
+
+    // original code / not working kasi di nakatanggal constraints
+    if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete_bom_item'])) {
+        try {
+            // Start a transaction
+            $pdo->beginTransaction();
+
+            // Get the item ID to delete
+            $itemId = $_POST['item_id'];
+
+            // First, find the details of the item to be deleted
+            $stmt = $pdo->prepare("
+                SELECT h.so_number, b.id, b.type, b.model, b.ord_code, b.description, b.brand, b.bom_header_id
+                FROM item_bom_body b
+                JOIN item_bom_header h ON b.bom_header_id = h.id
+                WHERE b.id = :id
+            ");
+            $stmt->execute(['id' => $itemId]);
+            $itemDetails = $stmt->fetch(PDO::FETCH_ASSOC);  // CHANGED: fetch() instead of fetchAll()
+
+            if ($itemDetails) {
+                // Find and delete all items in the same group
+                $deleteGroupStmt = $pdo->prepare("
+                    DELETE b FROM item_bom_body b
+                    JOIN item_bom_header h ON b.bom_header_id = h.id
+                    WHERE h.so_number = :so_number
+                    AND b.id = :id
+                ");
+                $deleteGroupStmt->execute([
+                    'so_number' => $itemDetails['so_number'],
+                    'id' => $itemDetails['id'],
+                ]);
+
+                // Check how many rows were deleted
+                $deletedCount = $deleteGroupStmt->rowCount();
+
+                if ($deletedCount === 0) {
+                    // No rows were deleted
+                    throw new Exception("Selected Item not Deleted");
+                }
+
+                // Check remaining items for this header_id
+                $remainingItemsStmt = $pdo->prepare("
+                    SELECT COUNT(*) as remaining_items
+                    FROM item_bom_body
+                    WHERE bom_header_id = :header_id
+                ");
+                $remainingItemsStmt->execute(['header_id' => $itemDetails['bom_header_id']]);
+                $remainingItemsCount = $remainingItemsStmt->fetch(PDO::FETCH_ASSOC)['remaining_items'];
+
+                // If no items remain, delete the header and set is_bocUpload to 'no'
+                if ($remainingItemsCount == 0) {
+                    // Delete the header
+                    $deleteHeaderStmt = $pdo->prepare("DELETE FROM item_bom_header WHERE id = :header_id");
+                    $deleteHeaderStmt->execute(['header_id' => $itemDetails['bom_header_id']]);
+
+                    // Update is_bocUpload status in item table for the specific SO number
+                    $updateItemStmt = $pdo->prepare("UPDATE item SET is_bocUpload = 'no' WHERE so_number = :so_number");
+                    $updateItemStmt->execute(['so_number' => $itemDetails['so_number']]);
+                }
+
+                // Commit the transaction
+                $pdo->commit();
+
+                // Return success response
+                echo json_encode([
+                    'status' => 'success',
+                    'message' => 'Item deleted successfully',
+                    'deleted_count' => $deletedCount
+                ]);
+            } else {
+                // Item not found
+                throw new Exception("Selected Item not Deleted");
+            }
+        } catch (Exception $e) {
+            // Rollback the transaction
+            $pdo->rollBack();
+
+            // Return error response
+            echo json_encode([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ]);
+        }
+        exit;
+    }
 
     // ****************************************************************************************************************************************************************************************
 
@@ -4849,8 +5054,13 @@ header('Content-Type: application/json');
         try {
             $so_number = $_POST['so_number'];
             // Fetch data from database
+            $boc_brands = $pdo->query("SELECT brand_name FROM boc_brand ORDER BY brand_name")->fetchAll(PDO::FETCH_ASSOC);
+            $boc_types = $pdo->query("SELECT type_name FROM boc_type ORDER BY type_name")->fetchAll(PDO::FETCH_ASSOC);
+            $boc_models = $pdo->query("SELECT model_name FROM boc_model ORDER BY model_name")->fetchAll(PDO::FETCH_ASSOC);
+
             $brands = $pdo->query("SELECT exclude_brand FROM boc_exclude_brand ORDER BY exclude_brand")->fetchAll(PDO::FETCH_ASSOC);
             $types = $pdo->query("SELECT exclude_type FROM boc_exclude_type ORDER BY exclude_type")->fetchAll(PDO::FETCH_ASSOC);
+            $descriptions = $pdo->query("SELECT desc_name FROM boc_description ORDER BY desc_name")->fetchAll(PDO::FETCH_ASSOC);
             $stmt = $pdo->prepare("SELECT project_type FROM so_number WHERE so_number = :so_number");
             $stmt->execute(['so_number' => $so_number]);
             $projectType = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -4858,8 +5068,12 @@ header('Content-Type: application/json');
 
             // Combine data into a response
             $response = [
+                'boc_brands' => $boc_brands,
+                'boc_types' => $boc_types,
+                'boc_models' => $boc_models,
                 'brands' => $brands,
                 'types' => $types,
+                'descriptions' => $descriptions,
                 'ampacity' => $ampacity,
                 'projectType' => $projectType
             ];
@@ -5112,6 +5326,1026 @@ header('Content-Type: application/json');
             ]);
             exit;
         }
+    }
+
+    // ****************************************************************************************************************************************************************************************
+        
+    if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save_bom_edited_items'])) {
+        $editedItems = json_decode($_POST['edited_items'], true);
+        $quantityUpdates = json_decode($_POST['quantity_updates'], true);
+        $quantityAddition = json_decode($_POST['quantity_addition'], true);
+        $addedItems = json_decode($_POST['added_items'], true);
+        $partialItems = json_decode($_POST['partial_items'], true);
+        $userId = $_SESSION['id'];
+
+        try {
+            $pdo->beginTransaction();
+
+            // Track affected headers and bodies
+            $affectedHeaderIds = array();
+            $affectedSoNumbers = array();
+
+            // Track affected item_bom_body IDs for batch update
+            $affectedBodyIds = array();
+
+            // First, collect all affected body IDs from both edits and quantity updates
+            // For edited items
+            foreach ($editedItems as $editedItem) {
+                $stmt = $pdo->prepare("
+                    SELECT ib.id, h.id as header_id, h.so_number
+                    FROM item_bom_body ib
+                    JOIN item_bom_header h ON ib.bom_header_id = h.id
+                    WHERE ib.type = :orig_type 
+                    AND ib.model = :orig_model 
+                    AND ib.ord_code = :orig_ord_code 
+                    AND ib.description = :orig_description 
+                    AND ib.brand = :orig_brand
+                    AND ib.ampacity_id = :orig_amp_id
+                    AND ib.bom_symbol = :orig_bom_symbol
+                    AND h.prepared_by = :userId 
+                ");
+
+                $stmt->execute([
+                    ':orig_type' => $editedItem['orig_type'],
+                    ':orig_model' => $editedItem['orig_model'],
+                    ':orig_ord_code' => $editedItem['orig_ord_code'],
+                    ':orig_description' => $editedItem['orig_description'],
+                    ':orig_brand' => $editedItem['orig_brand'],
+                    ':orig_amp_id' => $editedItem['orig_amp_id'],
+                    ':orig_bom_symbol' => $editedItem['orig_symbol'],
+                    ':userId' => $userId
+                ]);
+
+                // naglalabas ng boc_body id, boc_header id AS header and boc_header so number
+                $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                foreach ($results as $result) {
+                    $affectedBodyIds[] = $result['id'];
+                    $affectedHeaderIds[] = $result['header_id'];
+
+                    if (!in_array($result['so_number'], $affectedSoNumbers)) {
+                        $affectedSoNumbers[] = $result['so_number'];
+                    }
+                }
+            }
+
+            // For quantity updates
+            foreach ($quantityUpdates as $update) {
+                $originalFields = [
+                    ':type' => $update['orig_type'],
+                    ':model' => $update['orig_model'],
+                    ':ord_code' => $update['orig_ord_code'],
+                    ':description' => $update['orig_description'],
+                    ':brand' => $update['orig_brand'],
+                    ':amp_id' => $update['orig_amp_id'],
+                    ':bom_symbol' => $update['orig_symbol']
+                ];
+
+                $stmt = $pdo->prepare("
+                    SELECT 
+                        b.id as body_id, 
+                        b.bom_header_id,
+                        h.so_number
+                    FROM item_bom_body b
+                    JOIN item_bom_header h ON b.bom_header_id = h.id
+                    WHERE b.type = :type 
+                    AND b.model = :model 
+                    AND b.ord_code = :ord_code 
+                    AND b.description = :description 
+                    AND b.brand = :brand
+                    AND b.ampacity_id = :amp_id
+                    AND b.bom_symbol = :bom_symbol
+                    AND h.item_number = :item_no
+                    AND h.prepared_by = :userId
+                ");
+
+                $stmt->execute(array_merge($originalFields, [
+                    ':item_no' => $update['item_no'],
+                    ':userId' => $userId
+                ]));
+
+                $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                foreach ($items as $item) {
+                    $affectedBodyIds[] = $item['body_id'];
+                    $affectedHeaderIds[] = $item['bom_header_id'];
+
+                    if (!in_array($item['so_number'], $affectedSoNumbers)) {
+                        $affectedSoNumbers[] = $item['so_number'];
+                    }
+                }
+            }
+
+            // For partial items
+            foreach ($partialItems as $partialItem) {
+                $originalFields = [
+                    ':qty' => $partialItem['qty'],
+                    ':orig_type' => $partialItem['orig_type'],
+                    ':orig_model' => $partialItem['orig_model'],
+                    ':orig_ord_code' => $partialItem['orig_ord_code'],
+                    ':orig_description' => $partialItem['orig_description'],
+                    ':orig_lugs' => $partialItem['orig_lugs'],
+                    ':orig_lugs_type' => $partialItem['orig_lugs_type'],
+                    ':orig_symbol' => $partialItem['orig_symbol'],
+                    ':orig_ordering_unit' => $partialItem['orig_ordering_unit'],
+                    ':orig_brand' => $partialItem['orig_brand']
+                ];
+
+                $stmt = $pdo->prepare("
+                    SELECT 
+                        b.id as body_id, 
+                        b.bom_header_id,
+                        h.so_number
+                    FROM item_bom_body b
+                    JOIN item_bom_header h ON b.bom_header_id = h.id
+                    WHERE b.type = :orig_type 
+                    AND b.model = :orig_model 
+                    AND b.ord_code = :orig_ord_code 
+                    AND b.description = :orig_description 
+                    AND b.lugs = :orig_lugs
+                    AND b.lugs_type = :orig_lugs_type
+                    AND b.bom_symbol = :orig_symbol
+                    AND b.ordering_unit = :orig_ordering_unit
+                    AND b.brand = :orig_brand
+                    AND h.bom_qty = :qty
+                    AND h.created_by = :userId
+                ");
+
+                $stmt->execute(array_merge($originalFields, [
+                    ':userId' => $userId
+                ]));
+
+                $partials = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                foreach ($partials as $partial) {
+                    $affectedBodyIds[] = $partial['body_id'];
+                    $affectedHeaderIds[] = $partial['bom_header_id'];
+
+                    if (!in_array($partial['so_number'], $affectedSoNumbers)) {
+                        $affectedSoNumbers[] = $partial['so_number'];
+                    }
+                }
+            }
+
+            // Make sure we have unique IDs
+            $affectedBodyIds = array_unique($affectedBodyIds);
+            $affectedHeaderIds = array_unique($affectedHeaderIds);
+
+            // STEP 1: SAVE ORIGINAL DATA TO HISTORY BEFORE ANY UPDATES
+            // Get the current suffix letters for each SO number
+            $soSuffixes = [];
+            foreach ($affectedSoNumbers as $soNumber) {
+                $stmt = $pdo->prepare("
+                    SELECT MAX(addendum_file_name) as last_file
+                    FROM bom_add_deduc
+                    WHERE addendum_file_name LIKE CONCAT('%_', ?, '_%')
+                ");
+                $stmt->execute([$soNumber]);
+                $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                if ($result && $result['last_file']) {
+                    // Extract the suffix from the last file name
+                    $lastFile = $result['last_file'];
+                    // Pattern to extract suffix - looks for the last underscore and gets what follows
+                    if (preg_match('/_([A-Z]\d*|\d+)\.xlsx$/', $lastFile, $matches)) {
+                        $lastSuffix = $matches[1];
+
+                        // Determine the next suffix
+                        if ($lastSuffix === 'R') {
+                            $nextSuffix = 'R1';
+                        } elseif (preg_match('/^R(\d+)$/', $lastSuffix, $numMatches)) {
+                            $num = (int) $numMatches[1];
+                            $nextSuffix = 'R' . ($num + 1);
+                        } else {
+                            // Handle A-Q suffixes
+                            $nextChar = chr(ord($lastSuffix) + 1);
+                            $nextSuffix = $nextChar;
+                        }
+                    } else {
+                        $nextSuffix = 'A'; // Default if pattern doesn't match
+                    }
+                } else {
+                    $nextSuffix = 'A'; // First file for this SO
+                }
+
+                $soSuffixes[$soNumber] = $nextSuffix;
+            }
+
+            // Collect all items for quantity updates
+            $allItems = [];
+
+            if (!empty($quantityUpdates)) {
+                foreach ($quantityUpdates as $update) {
+                    $originalFields = [
+                        ':type' => $update['orig_type'],
+                        ':model' => $update['orig_model'],
+                        ':ord_code' => $update['orig_ord_code'],
+                        ':description' => $update['orig_description'],
+                        ':brand' => $update['orig_brand'],
+                        ':amp_id' => $update['orig_amp_id'],
+                        ':bom_symbol' => $update['orig_symbol'],
+                        ':lugs' => $update['orig_lugs'],
+                        ':lugs_type' => $update['orig_lugs_type']
+                    ];
+
+                    // Find all items in the group assigned to current user
+                    $stmt = $pdo->prepare("
+                        SELECT 
+                            b.id as body_id, 
+                            b.bom_header_id, 
+                            (b.qty * h.bom_qty * b.w_multiplier *
+                                CASE 
+                                    WHEN b.lugs_type = 'CL' THEN b.pole_multiplier
+                                    WHEN b.lugs_type = 'GL' THEN b.ground_multiplier
+                                    ELSE 1
+                                END
+                            ) as orig_qty,
+                            CASE 
+                                WHEN b.lugs_type = 'CL' THEN b.pole_multiplier
+                                WHEN b.lugs_type = 'GL' THEN b.ground_multiplier
+                                ELSE 1
+                            END as multiplier,
+                            b.w_multiplier,
+                            h.bom_qty,
+                            h.bom_file_name, 
+                            h.so_number
+                        FROM item_bom_body b
+                        JOIN item_bom_header h ON b.bom_header_id = h.id
+                        WHERE b.type = :type 
+                        AND b.model = :model 
+                        AND b.ord_code = :ord_code 
+                        AND b.description = :description 
+                        AND b.brand = :brand
+                        AND b.ampacity_id = :amp_id
+                        AND b.bom_symbol = :bom_symbol
+                        AND h.item_number = :item_no
+                        AND b.lugs = :lugs
+                        AND b.lugs_type = :lugs_type
+                        AND h.prepared_by = :userId
+                    ");
+
+                    $stmt->execute(array_merge($originalFields, [
+                        ':item_no' => $update['item_no'],
+                        ':userId' => $userId
+                    ]));
+
+                    $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                    foreach ($items as $item) {
+                        $item['new_qty'] = $update['new_value'];
+                        $allItems[] = $item;
+                    }
+
+                    // echo json_encode($allItems);
+                }
+
+                // Group items by SO number for processing
+                $itemsBySO = [];
+                foreach ($allItems as $item) {
+                    $soNumber = $item['so_number'];
+                    if (!isset($itemsBySO[$soNumber])) {
+                        $itemsBySO[$soNumber] = [];
+                    }
+                    $itemsBySO[$soNumber][] = $item;
+                }
+
+                // Process items by SO group for add/deduc tracking
+                foreach ($itemsBySO as $soNumber => $items) {
+                    $suffix = $soSuffixes[$soNumber];
+
+                    foreach ($items as $item) {
+                        // Calculate the difference
+                        $newQty = $item['new_qty'] / $item['bom_qty'] / $item['multiplier'] / $item['w_multiplier'] / count($items);
+                        $origQty = $item['orig_qty'];
+                        $difference = $newQty - $origQty;
+
+                        // Determine if it's additive or deductive
+                        $isAdditive = $difference > 0 ? 1 : 0;
+                        $isDeductive = $difference < 0 ? 1 : 0;
+
+                        // Generate addendum_file_name
+                        $bocFileName = $item['bom_file_name'];
+                        $baseName = pathinfo($bocFileName, PATHINFO_FILENAME);
+                        $addendumFileName = "{$baseName}_{$soNumber}_{$suffix}.xlsx";
+
+                        // Insert into boc_add_deduc
+                        $trackStmt = $pdo->prepare("
+                        INSERT INTO bom_add_deduc (
+                            bom_header_id,
+                            bom_body_id,
+                            bom_orig_qty,
+                            bom_new_qty,
+                            bom_dif_qty,
+                            additive,
+                            deductive,
+                            user_id,
+                            addendum_file_name
+                        ) VALUES (
+                            :header_id,
+                            :body_id,
+                            :orig_qty,
+                            :new_qty,
+                            :dif_qty,
+                            :additive,
+                            :deductive,
+                            :user_id,
+                            :addendum_file_name
+                        )
+                    ");
+
+                        $trackStmt->execute([
+                            ':header_id' => $item['bom_header_id'],
+                            ':body_id' => $item['body_id'],
+                            ':orig_qty' => $origQty,
+                            ':new_qty' => $newQty,
+                            ':dif_qty' => $difference,
+                            ':additive' => $isAdditive,
+                            ':deductive' => $isDeductive,
+                            ':user_id' => $userId,
+                            ':addendum_file_name' => $addendumFileName
+                        ]);
+
+                        // Update the quantity in item_boc_body
+                        $updateStmt = $pdo->prepare("
+                            UPDATE item_bom_body 
+                            SET qty = :new_value
+                            WHERE id = :body_id
+                        ");
+
+                        // current_status = 1
+
+                        $updateStmt->execute([
+                            ':new_value' => $newQty, // Convert back to per-unit quantity
+                            ':body_id' => $item['body_id']
+                        ]);
+                    }
+                }
+            }
+
+            if (!empty($quantityAddition)) {
+                foreach ($quantityAddition as $addition) {
+                    $originalFields = [
+                        ':type' => $addition['orig_type'],
+                        ':model' => $addition['orig_model'],
+                        ':ord_code' => $addition['orig_ord_code'],
+                        ':description' => $addition['orig_description'],
+                        ':brand' => $addition['orig_brand'],
+                        ':lugs' => $addition['orig_lugs'],
+                        ':lugs_type' => $addition['orig_lugs_type']
+                    ];
+
+                    // Find all items in the group assigned to current user
+                    $stmt = $pdo->prepare("
+                        SELECT 
+                            b.id as body_id, 
+                            b.bom_header_id, 
+                            (b.qty * h.bom_qty) as orig_qty,
+                            b.w_multiplier,
+                            b.ordering_unit,
+                            h.bom_qty,
+                            h.bom_file_name, 
+                            h.so_number
+                        FROM item_bom_body b
+                        JOIN item_bom_header h ON b.bom_header_id = h.id
+                        WHERE b.type = :type 
+                        AND b.model = :model 
+                        AND b.ord_code = :ord_code 
+                        AND b.description = :description 
+                        AND b.brand = :brand
+                        AND h.item_number = :item_no
+                        AND b.lugs = :lugs
+                        AND b.lugs_type = :lugs_type
+                        AND h.prepared_by = :userId
+                    ");
+
+                    $stmt->execute(array_merge($originalFields, [
+                        ':item_no' => $addition['item_no'],
+                        ':userId' => $userId
+                    ]));
+
+                    $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                    if (!empty($items)) {
+                        foreach ($items as $item) {
+                            $newQty = $addition['qty'];
+                            $updateStmt = $pdo->prepare("
+                                UPDATE item_bom_body 
+                                SET qty = :new_value
+                                WHERE id = :body_id
+                            ");
+                            $updateStmt->execute([
+                                ':new_value' => $newQty / $item['bom_qty'], // Convert back to per-unit quantity
+                                ':body_id' => $addition['item_id']
+                            ]);
+
+                            // current_status = 1
+                        }
+                    } else {
+                        $soNumber = $_POST['so_number'];
+                        $item_no = $addition['item_no'];
+
+                        // Check if header already exists
+                        $stmt = $pdo->prepare("
+                            SELECT h.id, h.bom_qty, b.category_id
+                            FROM item_bom_header h
+                            JOIN item_bom_body b ON h.id = b.bom_header_id
+                            WHERE so_number = :so_number AND item_number = :item_no
+                        ");
+                        $stmt->execute([
+                            ':so_number' => $soNumber,
+                            ':item_no' => $item_no
+                        ]);
+
+                        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                        if ($result) {
+                            $headerId = $result['id'];
+                            $boc_qty = $result['bom_qty'];
+                            $bocSection = $result['category_id'];
+                        }
+
+                        // validation for header id
+                        if (!$headerId) {
+                            echo("Header ID not found for item number: " . $item_no);
+                            continue;
+                        }
+
+                        $stmt = $pdo->prepare("
+                            SELECT batch
+                            FROM item_bom_body 
+                            WHERE bom_header_id = :header_id
+                        ");
+                        $stmt->execute([
+                            ':header_id' => $headerId
+                        ]);
+
+                        $batch = $stmt->fetch(PDO::FETCH_COLUMN);
+                        // $newBatch = $batch + 1;
+
+                        // Insert into body table
+                        $stmt = $pdo->prepare("
+                            INSERT INTO item_bom_body 
+                            (bom_header_id, qty, ordering_unit, type, model, ord_code, description, 
+                            brand, category_id, ampacity_id, lugs, lugs_type, w_multiplier, pole_multiplier, ground_multiplier, bom_symbol, remarks, batch) 
+                            VALUES 
+                            (:header_id, :item_qty, :ordering_unit, :type, :model, :ord_code, :description, 
+                            :brand, :bocSection, :amp_id, :lugs, :lugs_type, :w_multiplier, :pole, :ground, :bom_symbol, :remarks, :new_batch)
+                        ");
+
+                        // current_status = 1
+
+                        $stmt->execute([
+                            ':header_id' => $headerId,
+                            ':item_qty' => $addition['item_qty'] / $boc_qty, // Convert to per-unit quantity
+                            ':type' => $addition['orig_type'],
+                            ':ordering_unit' => $addition['orig_ordering_unit'],
+                            ':model' => $addition['orig_model'],
+                            ':ord_code' => $addition['orig_ord_code'],
+                            ':description' => $addition['orig_description'],
+                            ':brand' => $addition['orig_brand'],
+                            ':bocSection' => $bocSection,
+                            ':amp_id' => $addition['orig_amp_id'],
+                            ':lugs' => $addition['orig_lugs'],
+                            ':lugs_type' => $addition['orig_lugs_type'],
+                            ':w_multiplier' => $addition['orig_wire_size_multi'],
+                            ':pole' => $addition['orig_pole_multi'],
+                            ':ground' => $addition['orig_ground_multi'],
+                            ':bom_symbol' => $addition['orig_symbol'],
+                            ':remarks' => '', // or set based on other input
+                            ':new_batch' => $batch
+                        ]);
+                    }
+                }
+            }
+
+            // STEP 2: NOW PROCEED WITH REGULAR UPDATES
+
+            if (!empty($editedItems)) {
+                foreach ($editedItems as $editedItem) {
+                    $stmt = $pdo->prepare("
+                        SELECT ib.id, ib.qty, ib.comp_partial_qty, h.id as header_id, h.item_number
+                        FROM item_bom_body ib
+                        JOIN item_bom_header h ON ib.bom_header_id = h.id
+                        WHERE h.so_number = :so_number
+                        AND ib.type = :orig_type 
+                        AND ib.model = :orig_model 
+                        AND ib.ord_code = :orig_ord_code 
+                        AND ib.description = :orig_description 
+                        AND ib.brand = :orig_brand
+                        AND ib.ampacity_id = :orig_amp_id
+                        AND ib.bom_symbol = :orig_bom_symbol
+                        AND ib.lugs = :orig_lugs
+                        AND ib.lugs_type = :orig_lugs_type
+                        AND h.prepared_by = :userId 
+                    ");
+
+                    $stmt->execute([
+                        ':so_number' => $editedItem['so_number'],
+                        ':orig_type' => $editedItem['orig_type'],
+                        ':orig_model' => $editedItem['orig_model'],
+                        ':orig_ord_code' => $editedItem['orig_ord_code'],
+                        ':orig_description' => $editedItem['orig_description'],
+                        ':orig_brand' => $editedItem['orig_brand'],
+                        ':orig_amp_id' => $editedItem['orig_amp_id'],
+                        ':orig_bom_symbol' => $editedItem['orig_symbol'],
+                        ':orig_lugs' => $editedItem['orig_lugs'],
+                        ':orig_lugs_type' => $editedItem['orig_lugs_type'],
+                        ':userId' => $userId
+                    ]);
+
+                    $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                    $groupItems = array_column($results, 'id');
+
+                    if (!empty($groupItems)) {
+                        $updateStmt = $pdo->prepare("
+                            UPDATE item_bom_body
+                            SET bom_symbol = :symbol,
+                                ord_code = :ord_code,
+                                lugs = :lugs,
+                                description = :description
+                                
+                            WHERE id IN (" . implode(',', $groupItems) . ")
+                        ");
+
+                        // current_status = 1
+
+                        $updateStmt->execute([
+                            ':symbol' => $editedItem['symbol'],
+                            ':ord_code' => $editedItem['ord_code'],
+                            ':lugs' => $editedItem['lugs'],
+                            // ':lugs_type' => $editedItem['lugs_type'],
+                            ':description' => $editedItem['description']
+                        ]);
+                    }
+                }
+            }
+
+            // STEP 4: Update prepared_by using header IDs
+            if (!empty($affectedHeaderIds)) {
+                $placeholders = implode(',', array_fill(0, count($affectedHeaderIds), '?'));
+                $updatePreparedByStmt = $pdo->prepare("
+                    UPDATE item_bom_header 
+                    SET prepared_by = ? 
+                    WHERE id IN ({$placeholders})
+                ");
+                $params = array_merge([$userId], $affectedHeaderIds);
+                $updatePreparedByStmt->execute($params);
+            }
+
+            // Handle newly added row
+            if(!empty($addedItems)){
+                foreach ($addedItems as $addedItem) {
+                    $soNumber = $_POST['so_number'];
+                    $item_no = $addedItem['item_no'];
+
+                    if ($addedItem['symbol'] !== "CL" && $addedItem['symbol'] !== "ML") {
+                        // Check if header already exists
+                        $stmt = $pdo->prepare("
+                            SELECT h.id, h.bom_qty, h.prod_line, b.category_id
+                            FROM item_bom_header h
+                            JOIN item_bom_body b ON h.id = b.bom_header_id
+                            WHERE so_number = :so_number AND item_number = :item_no
+                        ");
+                        $stmt->execute([
+                            ':so_number' => $soNumber,
+                            ':item_no' => $item_no
+                        ]);
+
+                        // $headerId = $stmt->fetch(PDO::FETCH_COLUMN);
+
+                        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                        if ($result) {
+                            $headerId = $result['id'];
+                            $bom_qty = $result['bom_qty'];
+                            $bocSection = $result['category_id'];
+                            $prodLine = $result['prod_line'];
+                        }
+
+                        // validation for header id
+                        if (!$headerId) {
+                            echo("Header ID not found for item number: " . $item_no);
+                            continue;
+                        }
+
+                        // =============================================================
+
+                        $stmt = $pdo->prepare("
+                            SELECT batch
+                            FROM item_bom_body 
+                            WHERE bom_header_id = :header_id
+                        ");
+                        $stmt->execute([
+                            ':header_id' => $headerId
+                        ]);
+
+                        $batch = $stmt->fetch(PDO::FETCH_COLUMN);
+                        // $newBatch = $batch + 1;
+
+                        // =============================================================
+
+                        $calculated_qty = $addedItem['item_qty'] / $bom_qty;
+
+                        // =============================================================
+
+                        // Insert into body table
+                        $stmt = $pdo->prepare("
+                            INSERT INTO item_bom_body 
+                            (bom_header_id, qty, ordering_unit, type, model, ord_code, description, 
+                            brand, category_id, bom_symbol, ampacity_id, lugs, lugs_type, remarks, batch) 
+                            VALUES 
+                            (:header_id, :item_qty, :ordering_unit, :type, :model, :ord_code, :description, 
+                            :brand, :section, :symbol, :ampacity_id, :lugs, :lugs_type, :remarks, :new_batch)
+                        ");
+
+                        // current_status = 1
+
+                        $stmt->execute([
+                            ':header_id' => $headerId,
+                            ':item_qty' => $calculated_qty, // Convert to per-unit quantity
+                            ':section' => $bocSection,
+                            ':ordering_unit' => $addedItem['ordering_unit'],
+                            ':type' => $addedItem['type'],
+                            ':model' => $addedItem['model'],
+                            ':ord_code' => $addedItem['ord_code'],
+                            ':description' => $addedItem['description'],
+                            ':brand' => $addedItem['brand'],
+                            ':symbol' => "N/A",
+                            ':ampacity_id' => 32,
+                            ':lugs' => "",
+                            ':lugs_type' => "",
+                            ':remarks' => '', // or set based on other input
+                            ':new_batch' => $batch
+                        ]);
+                    } else {
+                        // Check if header already exists
+                        $stmt = $pdo->prepare("
+                            SELECT h.id, h.bom_qty, h.prod_line, b.category_id
+                            FROM item_bom_header h
+                            JOIN item_bom_body b ON h.id = b.bom_header_id
+                            WHERE so_number = :so_number AND item_number = :item_no
+                        ");
+                        $stmt->execute([
+                            ':so_number' => $soNumber,
+                            ':item_no' => $item_no
+                        ]);
+
+                        // $headerId = $stmt->fetch(PDO::FETCH_COLUMN);
+
+                        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                        if ($result) {
+                            $headerId = $result['id'];
+                            $bom_qty = $result['bom_qty'];
+                            $bocSection = $result['category_id'];
+                            $prodLine = $result['prod_line'];
+                        }
+
+                        // validation for header id
+                        if (!$headerId) {
+                            echo("Header ID not found for item number: " . $item_no);
+                            continue;
+                        }
+
+                        // =============================================================
+
+                        $stmt = $pdo->prepare("
+                            SELECT batch
+                            FROM item_bom_body 
+                            WHERE bom_header_id = :header_id
+                        ");
+                        $stmt->execute([
+                            ':header_id' => $headerId
+                        ]);
+
+                        $batch = $stmt->fetch(PDO::FETCH_COLUMN);
+                        // $newBatch = $batch + 1;
+
+                        // =============================================================
+                        
+                        $stmt = $pdo->prepare("
+                            SELECT id, wire_size_multiplier
+                            FROM bom_ampacity 
+                            WHERE ampacity = :ampacity AND wire_size = :wire_size
+                        ");
+                        $stmt->execute([
+                            ':ampacity' => $addedItem['ampacity'],
+                            ':wire_size' => $addedItem['wire_size']
+                        ]);
+
+                        $amp_details = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                        // =============================================================
+                        
+                        // $stmt = $pdo->prepare("
+                        //     SELECT b.description,
+                        //     CASE 
+                        //         WHEN TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) IN ('3', '4') 
+                        //         THEN m.4p_3p_multiplier
+                        //         WHEN TRIM(TRAILING 'P' FROM SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ', ', 2), ', ', -1)) IN ('1', '2') 
+                        //         THEN m.2p_1p_multiplier
+                        //         ELSE NULL
+                        //     END AS pole_multiplier,
+                        //     m.ground_multiplier AS grounds_multiplier
+                        //     FROM item_bom_body b
+                        //     JOIN item_bom_header h ON b.bom_header_id = h.id
+                        //     JOIN bom_lugs_multiplier m ON h.prod_line = m.product_line
+                        //     WHERE h.so_number = :so_number
+                        //     AND h.item_number = :item_no
+                        //     AND b.description = :description
+                        // ");
+                        // $stmt->execute([
+                        //     ':so_number' => $soNumber,
+                        //     ':item_no' => $addedItem['item_no'],
+                        //     ':description' => $addedItem['description']
+                        // ]);
+
+                        // $lugs_multiplier = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                        // if ($lugs_multiplier) {
+                        //     $pole_multiplier = $lugs_multiplier['pole_multiplier'];
+                        //     $grounds_multiplier = $lugs_multiplier['grounds_multiplier'];
+                        // }
+
+                        // // validation for multipliers
+                        // if (!$pole_multiplier || !$grounds_multiplier) {
+                        //     echo("multipliers not found for item number: " . $addedItem['item_no']);
+                        //     continue;
+                        // }
+
+                        $description = $addedItem['description'];
+                        $pole_multiplier = null;
+                        $ground_multiplier = null;
+                        
+                        // Extract pole value from description (assumes format like "4P" or "3P")
+                        if (preg_match('/(\d)P/i', $description, $matches)) {
+                            $pole_value = $matches[1]; // Gets the number before 'P'
+                            
+                            // Get multipliers from bom_lugs_multiplier based on product line
+                            $stmt = $pdo->prepare("
+                                SELECT 
+                                    CASE 
+                                        WHEN :pole_value IN ('3', '4') THEN m.4p_3p_multiplier
+                                        WHEN :pole_value IN ('1', '2') THEN m.2p_1p_multiplier
+                                        ELSE NULL
+                                    END AS pole_multiplier,
+                                    m.ground_multiplier AS grounds_multiplier
+                                FROM bom_lugs_multiplier m
+                                WHERE m.product_line = :prod_line
+                                LIMIT 1
+                            ");
+                            $stmt->execute([
+                                ':pole_value' => $pole_value,
+                                ':prod_line' => $prodLine
+                            ]);
+                            
+                            $lugs_multiplier = $stmt->fetch(PDO::FETCH_ASSOC);
+                            
+                            if ($lugs_multiplier !== false) {
+                                $pole_multiplier = $lugs_multiplier['pole_multiplier'];
+                                $ground_multiplier = $lugs_multiplier['grounds_multiplier'];
+                            } else {
+                                error_log("Multipliers not found for product line: " . $prodLine);
+                            }
+                        } else {
+                            error_log("Could not extract pole value from description: " . $description);
+                        }
+
+                        // =============================================================
+
+                        $calculated_qty = $addedItem['item_qty'] / $pole_multiplier;
+                        $calculated_qty = $calculated_qty / $amp_details['wire_size_multiplier'];
+
+                        // =============================================================
+
+                        // Insert into body table
+                        $stmt = $pdo->prepare("
+                            INSERT INTO item_bom_body 
+                            (bom_header_id, qty, ordering_unit, type, model, ord_code, description, 
+                            brand, category_id, bom_symbol, ampacity_id, lugs, lugs_type, w_multiplier, pole_multiplier, ground_multiplier, remarks, batch) 
+                            VALUES 
+                            (:header_id, :item_qty, :ordering_unit, :type, :model, :ord_code, :description, 
+                            :brand, :section, :symbol, :ampacity_id, :lugs, :lugs_type, :w_multiplier, :pole_multiplier, :ground_multiplier, :remarks, :new_batch)
+                        ");
+
+                        // current_status = 1
+
+                        $stmt->execute([
+                            ':header_id' => $headerId,
+                            ':item_qty' => $calculated_qty / $bom_qty, // Convert to per-unit quantity
+                            ':section' => $bocSection,
+                            ':ordering_unit' => $addedItem['ordering_unit'],
+                            ':type' => $addedItem['type'],
+                            ':model' => $addedItem['model'],
+                            ':ord_code' => $addedItem['ord_code'],
+                            ':description' => $addedItem['description'],
+                            ':brand' => $addedItem['brand'],
+                            ':symbol' => $addedItem['symbol'],
+                            ':ampacity_id' => $amp_details['id'],
+                            ':lugs' => $addedItem['lugs'],
+                            ':lugs_type' => "CL",
+                            ':w_multiplier' => $amp_details['wire_size_multiplier'],
+                            ':pole_multiplier' => $pole_multiplier,
+                            ':ground_multiplier' => $ground_multiplier,
+                            ':remarks' => '', // or set based on other input
+                            ':new_batch' => $batch
+                        ]);
+                    }
+                }
+            }
+
+            // Handle partial items
+            if (!empty($partialItems)) {
+                // Get the latest batch ONCE before processing any items
+                $soNumber = $_POST['so_number'];
+                
+                $batchStmt = $pdo->prepare("
+                    SELECT 
+                        COALESCE(MAX(ibb.batch), 0) as latest_batch
+                    FROM bom_batch_history bbh
+                    JOIN item_bom_body ibb ON bbh.bom_body_id = ibb.id
+                    JOIN item_bom_header ibh ON bbh.bom_header_id = ibh.id
+                    WHERE ibh.so_number = :so_number
+                ");
+
+                $batchStmt->execute([':so_number' => $soNumber]);
+                $latestBatchResult = $batchStmt->fetch(PDO::FETCH_ASSOC);
+                $newBatch = $latestBatchResult['latest_batch'] + 1;
+
+                foreach ($partialItems as $partialItem) {
+                    $stmt = $pdo->prepare("
+                        SELECT ib.id,
+                            ib.qty,
+                            ib.comp_partial_qty,
+                            CASE 
+                                WHEN ib.bom_symbol = 'N/A' THEN 1
+                                WHEN ib.lugs_type = 'CL' THEN ib.pole_multiplier
+                                WHEN ib.lugs_type = 'GL' THEN ib.ground_multiplier
+                                ELSE 1
+                            END AS multiplier,
+                            ib.w_multiplier,
+                            h.id as header_id,
+                            h.item_number,
+                            h.bom_qty AS header_bom_qty
+                        FROM item_bom_body ib
+                        JOIN item_bom_header h ON ib.bom_header_id = h.id
+                        WHERE h.so_number = :so_number
+                        AND h.item_number = :itemNo
+                        AND h.bom_qty = :qty
+                        AND ib.type = :orig_type 
+                        AND ib.model = :orig_model 
+                        AND ib.ord_code = :orig_ord_code
+                        AND ib.description = :orig_description
+                        AND ib.lugs = :orig_lugs
+                        AND ib.lugs_type = :orig_lugs_type
+                        AND ib.bom_symbol = :orig_bom_symbol
+                        AND ib.ordering_unit = :orig_ordering_unit
+                        AND ib.brand = :orig_brand
+                        AND h.prepared_by = :userId
+                        ORDER BY ib.id ASC
+                    ");
+
+                    $stmt->execute([
+                        ':so_number' => $soNumber,
+                        ':itemNo' => $partialItem['item_no'],
+                        ':qty' => $partialItem['qty'],
+                        ':orig_type' => $partialItem['orig_type'],
+                        ':orig_model' => $partialItem['orig_model'],
+                        ':orig_ord_code' => $partialItem['orig_ord_code'],
+                        ':orig_description' => $partialItem['orig_description'],
+                        ':orig_lugs' => $partialItem['orig_lugs'],
+                        ':orig_lugs_type' => $partialItem['orig_lugs_type'],
+                        ':orig_bom_symbol' => $partialItem['orig_symbol'],
+                        ':orig_ordering_unit' => $partialItem['orig_ordering_unit'],
+                        ':orig_brand' => $partialItem['orig_brand'],
+                        ':userId' => $userId
+                    ]);
+
+                    $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                    // Skip if no items found
+                    if (empty($results)) {
+                        continue;
+                    }
+
+                    // Distribute the new_value sequentially, filling first row completely before moving to next
+                    // Divide new_value by bom_qty first (from header)
+                    $dividedValue = $partialItem['new_value'] / $results[0]['header_bom_qty']; // 220 / 1 = 220
+                    $processedItems = [];
+
+                    foreach ($results as $item) {
+                        // Calculate the actual quantity for this item using qty from item_bom_body
+                        $itemActualQty = $item['qty'] * $item['multiplier'] * $item['w_multiplier'];
+                        
+                        $currentPartialQty = $item['comp_partial_qty'];
+                        
+                        if ($dividedValue <= 0) {
+                            $distributedQty = $currentPartialQty;
+                        } else {
+                            $availableSpace = $itemActualQty - $currentPartialQty;
+                            $qtyToAdd = min($dividedValue, $availableSpace);
+                            
+                            if ($currentPartialQty != 0) {
+                                $distributedQty = $currentPartialQty + $qtyToAdd;
+                            } else {
+                                $distributedQty = $qtyToAdd;
+                            }
+                            
+                            $dividedValue -= $qtyToAdd;
+                        }
+                        
+                        $processedItems[] = [
+                            'id' => $item['id'],
+                            'distributed_qty' => $distributedQty,
+                            'qty' => $item['header_bom_qty'],
+                            'actual_qty' => $itemActualQty
+                        ];
+                    }
+
+                    // Update each item with its distributed quantity
+                    foreach ($processedItems as $processedItem) {
+                        $updateStmt = $pdo->prepare("
+                            UPDATE item_bom_body
+                            SET comp_partial_qty = ?,
+                                batch = ?,
+                                current_status = 1
+                            WHERE id = ?
+                        ");
+
+                        $updateStmt->execute([
+                            $processedItem['distributed_qty'],
+                            $newBatch,
+                            $processedItem['id']
+                        ]);
+                    }
+
+                    // Get the updated data for batch history
+                    $groupItems = array_column($processedItems, 'id');
+                    $placeholders = implode(',', array_fill(0, count($groupItems), '?'));
+                    
+                    $stmt = $pdo->prepare("
+                        SELECT 
+                            b.id AS bom_body_id,
+                            b.bom_header_id AS bom_header_id,
+                            b.batch,
+                            h.prepared_by,
+                            b.comp_partial_qty AS bom_qty,
+                            b.draft_title
+                        FROM item_bom_body b
+                        JOIN item_bom_header h ON b.bom_header_id = h.id
+                        WHERE b.id IN ($placeholders)
+                    ");
+                    
+                    $stmt->execute($groupItems);
+                    $currentBatchData = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                    
+                    // Insert the current data into batch history
+                    foreach ($currentBatchData as $data) {
+                        $insertStmt = $pdo->prepare("
+                            INSERT INTO bom_batch_history (
+                                bom_body_id,
+                                bom_header_id,
+                                batch,
+                                bom_remarks,
+                                prepared_by,
+                                date_prepared,
+                                bom_qty,
+                                general_remarks
+                            ) VALUES (
+                                :bom_body_id,
+                                :bom_header_id,
+                                :batch,
+                                :bom_remarks,
+                                :prepared_by,
+                                NOW(),
+                                :bom_qty,
+                                :general_remarks
+                            )
+                        ");
+
+                        $insertStmt->execute([
+                            ':bom_body_id' => $data['bom_body_id'],
+                            ':bom_header_id' => $data['bom_header_id'], 
+                            ':batch' => $data['batch'],
+                            ':bom_remarks' => $partialItem['remarks'],
+                            ':prepared_by' => $data['prepared_by'],
+                            ':bom_qty' => $data['bom_qty'],
+                            ':general_remarks' => $data['draft_title']
+                        ]);
+                    }
+                }
+            }
+
+            // Commit transaction
+            $pdo->commit();
+
+            echo json_encode(['status' => 'success', 'message' => 'Items and quantities updated successfully']);
+        } catch (Exception $e) {
+            $pdo->rollBack();
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+        exit;
     }
 
 ?>
